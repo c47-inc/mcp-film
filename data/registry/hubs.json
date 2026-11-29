@@ -1,5 +1,29 @@
 [
   {
+    "slug": "apixo-ai",
+    "name": "APIXO AI",
+    "vendor": "APIXO AI",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Inspect a model’s inputs, then generate a still, a video clip or audio through one hosted MCP server.",
+    "description": "Look up the inputs a model accepts before preparing a shot. For example, the Kling 2.6 schema exposes a sound switch a filmmaker can check when planning a clip with separate narration. Once a generation starts, use the task ID to check on the result.",
+    "capabilities": ["model-search", "schema-inspection", "text-to-image", "image-to-video", "text-to-video", "async-jobs"],
+    "tools_sample": ["apixo_list_models", "apixo_get_model_schema", "apixo_generate_task", "apixo_get_task_status"],
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://mcp.apixo.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {"type": "oauth", "env_var": null, "key_url": "https://apixo.ai/mcp"},
+    "pricing": "credits",
+    "pricing_note": "Model and schema lookup is free. Media generation consumes account credits at the selected model’s rate.",
+    "links": {"repo": null, "docs": "https://apixo.ai/mcp", "site": "https://apixo.ai/"},
+    "added": "2026-11-29",
+    "verified": "2026-11-29",
+    "notes": "The provider hosts a Streamable HTTP endpoint. Sign in with an APIXO AI account for generation. Accepted image inputs, clip durations and sound options vary by model."
+  },
+  {
     "slug": "hedra-official",
     "name": "Hedra MCP (Official)",
     "vendor": "Hedra",
