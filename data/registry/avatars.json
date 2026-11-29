@@ -28,6 +28,34 @@
     "notes": "Endpoint, OAuth flow and plan terms re-confirmed against HeyGen's own MCP docs on 2026-10-20: unchanged, available on all HeyGen plans, generation consumes plan credits, no API key. There is still no local option: HeyGen's own heygen-com/heygen-mcp still 404s, and the community fork this entry used to recommend (sbroenne/heygen-mcp) has 404'd too — its PyPI package heygen-mcp-sbroenne is still installable but frozen at 0.3.1 from 2026-01-31 with its source gone, so treat it as abandoned. The hosted remote is the only maintained route. HeyGen's official Agent Skills (heygen-com/skills) remain active — 506 stars but last pushed 2026-07-14, so attention keeps growing while commits stopped three months ago."
   },
   {
+    "slug": "synthesia",
+    "name": "Synthesia MCP",
+    "vendor": "Synthesia",
+    "official": true,
+    "category": "avatars-performance",
+    "featured": false,
+    "tagline": "Hosted MCP for creating, editing and sharing Synthesia avatar videos from chat.",
+    "description": "Synthesia's own hosted endpoint, signed in with your Synthesia account over OAuth. The vendor pitches it as describing a video, attaching a file or pointing at a connected source, then refining, publishing as a link or download, or scheduling runs. For a film pipeline it is the presenter-led corporate and explainer lane — scripted avatar delivery in 160+ languages via Studio — not cinematic generation.",
+    "capabilities": ["avatar-video", "video-translation", "talking-head"],
+    "tools_sample": null,
+    "install": {
+      "claude_code": "claude mcp add --transport http synthesia https://mcp.synthesia.io/mcp",
+      "remote_url": "https://mcp.synthesia.io/mcp",
+      "stdio_command": null
+    },
+    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth with your Synthesia account (login.synthesia.io)" },
+    "pricing": "credits",
+    "links": { "repo": null, "docs": "https://developers.synthesia.io/docs/synthesia-mcp", "site": "https://www.synthesia.io/mcp" },
+    "added": "2026-11-29",
+    "verified": "2026-11-29",
+    "caveats": [
+      "Vendor pages disagree on access: the launch note says paid plans only, the product page says all plans with a free first video.",
+      "Generation draws on your Synthesia plan credits; tool names are not published.",
+      "Synthesia tests ChatGPT and Claude only; other MCP clients may work but are unsupported."
+    ],
+    "notes": "Endpoint confirmed live on 29 Nov 2026: https://mcp.synthesia.io/mcp answers an anonymous initialize with 401 and an OAuth protected-resource pointer to login.synthesia.io, so it is an OAuth server, not an API-key one. The vendor documents setup for Claude as a custom connector with that URL; the `claude mcp add` line above is the standard Claude Code form of the same URL, not a command Synthesia documents. The vendor's own pages disagree on who gets it — the update post calls it a public beta for creators on all paid plans, while synthesia.io/mcp says it is available on all plans with the first video free — so assume a paid plan until you have seen it work on a free one. Creating and editing videos uses plan credits with no extra MCP charge. Brand kits for Syren (chat-made) videos are listed as coming soon. Synthesia says it tests and supports ChatGPT and Claude only. The developer docs page (developers.synthesia.io/docs/synthesia-mcp) returned HTTP 503 from here, so no tool list is given. Ignore the third-party wrappers (Vinkius, keithazz/synthesia-mcp, Zapier) now that the official endpoint exists. For avatar work with a published tool surface and batch jobs, HeyGen's hosted MCP is the closer comparison."
+  },
+  {
     "slug": "hedra",
     "name": "Hedra MCP Server",
     "vendor": "Community (pasie15)",
