@@ -554,13 +554,13 @@
       "site": "https://promptibus.com/mcp"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-05",
+    "verified": "2026-11-29",
     "caveats": [
       "Stale: npm 0.9.0 dates from May 2026 and its free-tier list still includes Sora after OpenAI's shutdown, so do not take a Sora recommendation from it.",
       "A catalogue and preflight layer; nothing here renders a frame.",
-      "Anonymous mode is capped at 25 calls a day and 500 a month."
+      "Free use is capped at 25 calls a day and 500 a month; Pro ($9.99/mo) and Studio ($29.99/mo) raise the caps."
     ],
-    "notes": "MIT, npm @promptibus/mcp 0.9.0 — still the latest of twelve releases, published May 11 2026, and neither the package nor the repo has moved since; 3 stars. The vendor page still advertises the hosted endpoint at https://promptibus.com/api/mcp alongside the npm package. Anonymous mode needs no key at 25 calls/day and 500/month across 10 free-tier models, and a free account raises that to 100/day. The staleness is the whole caveat, and the vendor's own page proves it: as of 5 Oct 2026 the free-tier list still includes Sora, whose API OpenAI scheduled for shutdown on 2026-09-24, next to Claude 4 Sonnet, GPT-4o, DALL-E 3 and Midjourney v6.1. Confirm pricing and prompt syntax at the model vendor before you spend against its advice, and do not take a Sora recommendation from it. It is a catalogue and preflight layer, not a generation router — nothing here renders a frame."
+    "notes": "MIT, npm @promptibus/mcp 0.9.0 — still the latest of twelve releases, published May 11 2026, and neither the package nor the repo has moved since; 3 stars. The hosted endpoint at https://promptibus.com/api/mcp still answers an anonymous initialize (server 0.4.2, seven tools listed without a key, re-checked 29 Nov 2026) — note it reports a different version from the npm package, so the two may not behave identically. Per the vendor page on 29 Nov 2026, anonymous and Free use is 25 calls/day and 500/month across 10 popular models; Pro is $9.99/month (500/day, 10,000/month) and Studio $29.99/month (2,000/day, 50,000/month). The page no longer mentions the 100/day free-account tier this listing used to quote. The staleness is the whole caveat, and the vendor's own page proves it: as of 29 Nov 2026 the free-tier list still includes Sora, whose API OpenAI scheduled for shutdown on 2026-09-24, next to Claude 4 Sonnet, GPT-4o, DALL-E 3 and Midjourney v6.1. Confirm pricing and prompt syntax at the model vendor before you spend against its advice, and do not take a Sora recommendation from it. It is a catalogue and preflight layer, not a generation router — nothing here renders a frame."
   },
   {
     "slug": "comfy-mcp",
@@ -725,14 +725,14 @@
       "site": "https://piapi.ai"
     },
     "added": "2026-06-11",
-    "verified": "2026-10-05",
+    "verified": "2026-11-29",
     "caveats": [
       "Unofficial Midjourney access is a ToS gray area, and only imagine is implemented.",
       "No published npm package: clone and build, or install via Smithery; there is no hosted endpoint yet.",
       "The catalog sync now runs on the maintainer's own machine, so quiet weeks mean nobody ran it, not that nothing changed upstream.",
       "Long video jobs can exceed MCP client timeouts, so raise them."
     ],
-    "notes": "MIT, 75 stars. main has not moved since the Aug 10 2026 catalog refresh. That refresh came from a drift detector that diffs PiAPI's contract, but its scheduled CI job was switched to manual-only in Jul 2026 and the sync now runs on the maintainer's own machine, so eight quiet weeks mean nobody ran it, not that nothing changed upstream. The maintainers are still working on it: an unmerged branch (codex/mcp-apps-media-preview, pushed Sep 17 2026) adds remote OAuth deployment adapters. Nothing is released from it, so there is no hosted endpoint yet. There is still no published npm package: install is clone plus npm run build, or `npx -y @smithery/cli install piapi-mcp-server --client claude`. Contract tools are named piapi_<model>_<task_type> (e.g. piapi_qubico_flux1_schnell_txt2img) alongside 23 hand-written convenience tools. Caveats: unofficial Midjourney access is a ToS gray area and only `imagine` is implemented, and long video jobs can exceed MCP client timeouts — raise them. Hosted Midjourney alternative: AceDataCloud/MidjourneyMCP."
+    "notes": "MIT, 76 stars. Re-checked 29 Nov 2026: main has not moved since the Aug 10 2026 catalog refresh. That refresh came from a drift detector that diffs PiAPI's contract, but its scheduled CI job was switched to manual-only in Jul 2026 and the sync now runs on the maintainer's own machine, so sixteen quiet weeks mean nobody ran it, not that nothing changed upstream. The maintainers are still working on it: an unmerged branch (codex/mcp-apps-media-preview, pushed Sep 17 2026 and untouched since) adds remote OAuth deployment adapters. Nothing is released from it, so there is no hosted endpoint yet. There is still no published npm package: install is clone plus npm run build, or `npx -y @smithery/cli install piapi-mcp-server --client claude`. Contract tools are named piapi_<model>_<task_type> (e.g. piapi_qubico_flux1_schnell_txt2img) alongside 23 hand-written convenience tools. Caveats: unofficial Midjourney access is a ToS gray area and only `imagine` is implemented, and long video jobs can exceed MCP client timeouts — raise them. Hosted Midjourney alternative: AceDataCloud/MidjourneyMCP."
   },
   {
     "slug": "griptape-nodes",
