@@ -531,5 +531,61 @@
       "No public tool list: tools/list needs auth and the docs describe capabilities, not tool names."
     ],
     "notes": "Checked 27 Nov 2026 against mstudio.ai's MCP page, auth.md, API docs and pricing page. The endpoint answers initialize with a 401 Bearer challenge pointing at protected-resource metadata (scope mcp:use), and the server card lists one streamable-HTTP remote supporting protocol revisions up to 2025-11-25. tools_sample is null because tools/list needs an account and no page names the tools; the MCP page lists capabilities only (films, scripts and shot lists, characters, director styles, storyboard pictures, clips, voiceover, music and SFX, timeline re-cuts, export). The vendor's documented setup is a connector URL with OAuth sign-in; the Claude Code command here is the standard HTTP form for that URL, not one the vendor publishes. Clients that cannot open a browser can use an sk_live_ API key as a Bearer token. Pricing does not match across the site: the MCP page says plans from $27/mo, but the pricing page offers only a $1 24-hour trial (script, 10-shot storyboard and 10 clips; exports carry the mstudio.ai watermark) that becomes a $99/mo plan ($79.20 billed yearly, 75 min of AI video a month) unless cancelled, with $199 and $249 tiers above it. MCP generation draws on the same plan quota and wallet as the editor; the vendor says the assistant is instructed to confirm before bulk renders, which is a prompt, not a server-enforced gate. The Unlimited plan has no REST API but does get MCP, capped at 30 create or generate calls a minute. Video comes from MiniMax H3 (self-hosted) or Gemini Omni 1.1 Flash; images from FLUX, GPT Image, Nano Banana 2, Grok Image or Seedream; voice from ElevenLabs, GPULab or OpenAI. Built by ModelsLab, launched June 2026, closed source and hosted only. For a pay-as-you-go alternative with server-enforced spend quotes, see reverie-movies; for a larger model shelf, martini."
+  },
+  {
+    "slug": "plot-party",
+    "name": "Plot Party MCP",
+    "vendor": "Plot Party (Third Space AI Inc.)",
+    "official": true,
+    "category": "studio",
+    "featured": false,
+    "tagline": "Hosted microdrama studio MCP: inspect 13 image/video/audio models, upload references, and render shots.",
+    "description": "Plot Party's hosted Streamable HTTP server exposes its multi-model generation layer and live model catalog to Claude, ChatGPT, Cursor, Codex, OpenClaw and Hermes. Agents browse `plotparty://models` resources for parameter schemas across 13 hosted engines (Seedance 2.5 4K, Kling 4.0, Google Veo 3.1, MiniMax H3, Gemini Omni Flash, Nano Banana 2, GPT Image 2.5, Midjourney and Grok Imagine), upload character or scene references, check workspace credits, dispatch async image, video or voice jobs, and poll signed media URLs that also land in the user's Plot Party workspace.",
+    "capabilities": [
+      "text-to-image",
+      "text-to-video",
+      "image-to-video",
+      "tts",
+      "multi-model-generation",
+      "character-consistency",
+      "storyboarding",
+      "file-upload",
+      "async-jobs",
+      "credit-balance",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "generate_image",
+      "generate_video",
+      "generate_audio",
+      "upload_image",
+      "create_image_upload_link",
+      "get_tool_result",
+      "get_credit_balance"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http plotparty https://plotparty.ai/mcp",
+      "remote_url": "https://plotparty.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth against your Plot Party account (scopes mcp:read, mcp:tools), or a scoped account token generated at https://plotparty.ai/guide/mcp sent as a Bearer token"
+    },
+    "pricing": "freemium",
+    "links": {
+      "repo": "https://github.com/kayee-rgb/plot-party-mcp",
+      "docs": "https://plotparty.ai/guide/mcp",
+      "site": "https://plotparty.ai"
+    },
+    "added": "2026-11-30",
+    "verified": "2026-11-30",
+    "caveats": [
+      "MCP covers image, video and audio generation, uploads and polling; Drama Studio timelines, 3D Snowglobe and 40-language dubbing stay in the web app.",
+      "get_credit_balance checks credits beforehand, but generation tools spend workspace credits without a server-enforced per-call quote step.",
+      "WWW-Authenticate advertises /.well-known/oauth-protected-resource, which returned 404 on 30 Nov 2026; use browser OAuth or a scoped token from /guide/mcp."
+    ],
+    "notes": "Checked 30 Nov 2026 against https://plotparty.ai/mcp and https://plotparty.ai/guide/mcp. The endpoint answers unauthenticated requests with HTTP 401 and `WWW-Authenticate: Bearer ... scope=\"mcp:read mcp:tools\"`, though the `resource_metadata` URL it names (`https://plotparty.ai/mcp/.well-known/oauth-protected-resource`) currently returns 404; non-browser clients can generate a scoped Bearer token directly on `/guide/mcp` after signing in. The seven tools in `tools_sample` and six `plotparty://` model-catalog resources (`plotparty://info`, `plotparty://models`, category filters for `image`, `video`, `audio`, and `plotparty://models/id/{model_id}`) are named on the public guide page. Unlike Martini or M Studio, the MCP surface does not edit timelines or scenes directly — it is the asset-generation and reference-upload bridge into a Plot Party workspace, while full series script breakdown (Drama Studio), 3D camera blocking (3D Snowglobe), multi-view character casting and 40-language lip-sync dubbing run in the browser studio. Operated by Third Space AI Inc.; public setup configs and prompt examples live in github.com/kayee-rgb/plot-party-mcp (MIT), while the hosted server is proprietary."
   }
 ]
