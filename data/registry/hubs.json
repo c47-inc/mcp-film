@@ -76,6 +76,7 @@
       "task_cancel",
       "knowledge_search",
       "skill_use",
+      "artifact_publish",
       "mcp_list",
       "mcp_tools",
       "mcp_run"
@@ -100,13 +101,13 @@
       "site": "https://inference.sh"
     },
     "added": "2026-08-26",
-    "verified": "2026-10-07",
+    "verified": "2026-11-30",
     "caveats": [
       "A thin generic wrapper: the model is a string argument to app_run, and there is no schema tool to check parameters before spending.",
       "Per-run rates are steep at the top end, with video quoted from $0.05 to $17 per second.",
       "Hosted only with no source repo; for a broader catalogue with a documented schema tool, fal is the safer default."
     ],
-    "notes": "Hosted only — no source repo for the server, and the inference-sh GitHub org publishes SDKs and example apps but nothing MCP. Registered in the official MCP Registry as ac.inference.sh/mcp, v2.0.1, published 27 Jul 2026 and marked active. The docs give a JSON client config rather than a CLI line; the claude_code command here is the standard header-remote translation of it. Auth is documented as a bearer inf_ key, but the endpoint also serves /.well-known/oauth-protected-resource naming itself as its own authorization server with apps:read and apps:execute scopes, so OAuth-capable clients may negotiate instead of taking a key — the key path is the one the docs actually support. Read the tool names before planning around them: this is a thin generic wrapper, so the model you want is a string argument to app_run, not its own tool, and there is no schema tool to check parameters before spending. Pricing is a subscription-plus-credits hybrid — free Starter tier, $20/mo Pro including $20 of credits — and per-run rates are steep at the top end, with video quoted from $0.05 to $17 per second. New to this directory and not yet exercised end to end here; for a broader catalogue with a documented schema tool, `fal` remains the safer default. Re-checked 7 Oct 2026: endpoint, bearer-key config and plan prices (Starter free, Pro $20, Team $200, each including matching credits) unchanged; the docs now also list knowledge_*, skill_* and mcp_* management tools alongside the app tools. The MCP Registry was unreachable that day, so the registry line above is from the previous check."
+    "notes": "Hosted only — no source repo for the server, and the inference-sh GitHub org publishes SDKs and example apps but nothing MCP. Registered in the official MCP Registry as ac.inference.sh/mcp, v2.0.1, published 27 Jul 2026 and marked active. The docs give a JSON client config rather than a CLI line; the claude_code command here is the standard header-remote translation of it. Auth is a bearer inf_ key (from workspace settings or `belt login`); the docs now also document OAuth through the server's discovery metadata, so OAuth-capable clients can sign in instead of pasting a key. Read the tool names before planning around them: this is a thin generic wrapper, so the model you want is a string argument to app_run, not its own tool, and there is no schema tool to check parameters before spending. Pricing is a subscription-plus-credits hybrid — free Starter tier, $20/mo Pro including $20 of credits — and per-run rates are steep at the top end, with video quoted from $0.05 to $17 per second. New to this directory and not yet exercised end to end here; for a broader catalogue with a documented schema tool, `fal` remains the safer default. Re-checked 7 Oct 2026: endpoint, bearer-key config and plan prices (Starter free, Pro $20, Team $200, each including matching credits) unchanged; the docs now also list knowledge_*, skill_* and mcp_* management tools alongside the app tools. Re-checked 30 Nov 2026: endpoint alive (anonymous initialize returns 401), MCP Registry still lists v2.0.1 as latest and active, plan prices unchanged; the docs now count 37 tools, adding workspace-panel and artifact_* publishing/comment tools, and document OAuth alongside the key."
   },
   {
     "slug": "fal",
