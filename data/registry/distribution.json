@@ -7,26 +7,26 @@
     "category": "distribution",
     "featured": false,
     "tagline": "Official Wistia remote MCP: upload, trim, caption, dub, publish, and read the analytics.",
-    "description": "Wistia's official hosted MCP puts a whole video library behind an agent: upload or import media, trim and swap versions, order captions, translations, dubs and extended audio descriptions, drive the Remix AI editor, organise folders, tags and channels, then read engagement and visitor analytics back out. For a film team it is the delivery-and-measurement end — festival reels, behind-the-scenes cuts, press kits and webinars hosted somewhere you can see who actually watched, and for how long. A ?toolsets= query parameter on the endpoint narrows the surface to media, analytics, captions, remix or nine other groups instead of exposing everything at once.",
+    "description": "Wistia's official hosted MCP puts a whole video library behind an agent: upload or import media, trim and swap versions, order captions, translations, dubs and extended audio descriptions, drive the Remix AI editor, organise folders, tags and channels, then read engagement and visitor analytics back out. For a film team it is the delivery-and-measurement end — festival reels, behind-the-scenes cuts, press kits and webinars hosted somewhere you can see who actually watched, and for how long. Query parameters on the endpoint narrow the surface to any of twelve toolsets (media, analytics, captions, remix and so on), switch it to read-only, or pin a dated tool version instead of taking whatever ships next.",
     "capabilities": ["video-hosting", "captioning", "dubbing", "subtitle-translation", "audio-description", "ai-editing", "channel-publishing", "webinars", "analytics", "asset-organization"],
-    "tools_sample": null,
+    "tools_sample": ["upload-media-to-folder","import-media-from-url","get-upload-credentials","play-media","get-background-job-status","submit-mcp-feedback"],
     "install": {
       "claude_code": "claude mcp add --transport http wistia https://api.wistia.com/mcp/api",
       "remote_url": "https://api.wistia.com/mcp/api",
       "stdio_command": null
     },
-    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth against a Wistia account, or an access token sent as an Authorization: Bearer header; either way the seat must be Owner or Manager" },
+    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth as any Wistia account member (the agent inherits that user's permissions), or an Owner-created API token sent as an Authorization: Bearer header, which acts as the account" },
     "pricing": "freemium",
     "links": { "repo": null, "docs": "https://docs.wistia.com/docs/mcp-server-guide", "site": "https://wistia.com/blog/wistia-mcp-server" },
     "added": "2026-08-25",
-    "verified": "2026-10-07",
+    "verified": "2026-12-01",
     "caveats": [
-      "Role-gated: only Owners and Managers can connect an agent, so a shared editor seat gets nothing.",
-      "By default the endpoint exposes every tool it has, so pin ?toolsets=media,analytics or similar.",
-      "The write surface is a live public library; archive, swap, trim and channel publishing are all reachable and some are irreversible.",
+      "A signed-in agent acts as you, with your Wistia permissions; an API token acts as the whole account, and only Owners can create one.",
+      "By default the endpoint exposes every tool and the latest version; pin ?toolsets=media,analytics, add &read_only=true, or use /mcp/api/2026-09.",
+      "The write surface is a live public library; archive, delete, trim and channel publishing are all reachable and some are irreversible.",
       "Marketing and B2B hosting, not screener or festival delivery: no DCP and no watermarked screener workflow."
     ],
-    "notes": "Launched 2026-07-22 and free to use on any plan, including the $0 tier (25 GB, one seat) — but role-gated: only Owners and Managers can connect an agent, so a shared editor seat gets nothing. Wistia does not publish individual tool names, only the twelve toolsets, and by default the endpoint exposes every tool it has; pin ?toolsets=media,analytics or similar unless you want the agent paging through the full API. The write surface is a live public library — archive, swap, trim, bulk update and channel publishing are all reachable and some are irreversible, so gate them yourself. Remix and dubbing spend an AI credit balance that the account toolset reports. There is no source repo and the docs are the only reference, and Wistia's own guidance is to ask the agent what it can do because the surface is still expanding. Scope check: this is marketing and B2B video hosting, not a screener or festival delivery platform — no DCP, no watermarked screener workflow. For those, see the Frame.io and Vimeo entries. Re-checked 7 Oct 2026: endpoint, Claude Code command, OAuth-or-token auth, Owner/Manager restriction and the twelve toolsets all unchanged in the docs."
+    "notes": "Launched 2026-07-22 and, per Wistia's support article, free 'at this time' on every plan, including the $0 tier. Access widened since launch: the docs now say anyone on the account — Owners, Managers, Standard and Limited users — can connect over OAuth, and the agent sees only what that person can see, so a Limited user's agent gets only the folders shared with them. Actions taken while signed in count as that user's and show in Team Activity marked 'via MCP'. An API token is different: it acts as the account, and only Owners can create one. By default the endpoint exposes every tool and tracks the latest version. Pin ?toolsets= (media, folders, channels, webinars, captions, customizations, tags, analytics, stats, sharing, remix, account), add read_only=true, or pin a dated path such as https://api.wistia.com/mcp/api/2026-09 so a tool change doesn't land mid-project. All three need a custom MCP connection, not a directory one-click. The write surface is a live public library: archive, delete, trim, bulk update and channel publishing are all reachable and some are irreversible. Wistia itself recommends keeping approval on for anything that creates, changes or deletes. Human captions, dubbing, extended audio descriptions and Remix edits spend paid services or credits. There is no source repo, and the docs name only a handful of tools, so tools_sample is limited to those. Scope check: this is marketing and B2B video hosting, not a screener or festival delivery platform — no DCP, no watermarked screener workflow. For those, see the Frame.io and Vimeo entries. Re-checked 1 Dec 2026 against the setup guide, the 'Using Wistia's MCP Server' page and the support article: endpoint and Claude Code command unchanged. The Owner/Manager-only restriction is gone, and read-only mode and dated version pinning are new."
   },
   {
     "slug": "canva",

@@ -1597,5 +1597,34 @@
       "Nine days in the official registry, no source repo, and no Claude Code command in the docs; the one here is the standard HTTP add."
     ],
     "notes": "New listing, not yet exercised end to end here. Checked 15 Nov 2026: https://mcp.imagera.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge asking for scopes mcp:read and mcp:generate, and its protected-resource metadata names mcp.imagera.ai as the authorization server and imagera.ai/mcp as the documentation. It has been in the official MCP Registry since 6 Nov 2026 as ai.imagera/imagera, a namespace that requires control of the imagera.ai domain, so the vendor claim holds. The MCP page lists Claude Code among supported clients but gives no command; the one here is the standard HTTP add for the published endpoint, and sign-in is browser OAuth with no key to paste. The page publishes no tool reference: generate_image, animate_image and run_skill are the only names that appear, in its case studies, so treat the sample as partial. The model counts (99 image, 175 video, 75 audio and so on) are the vendor's own and were not checked model by model. Money: the page says using Imagera inside an assistant is part of the Pro plan, and that generations spend normal credits. Pro is $49.99/mo for 700 credits plus a 450-credit bonus offered 'for a short time'. Starter ($19.99, 380 credits) and Business ($199.99) also exist, and plan credits do not roll over. The vendor's own examples put an 8-second animated clip at about 65 credits and a hero image at 15, so a Pro month is roughly 17 short clips. Every plan states a commercial licence with no watermark. Outputs come back in the conversation and are also saved to your Imagera library. Hosted only, with no source repo. Comparable hubs: BudgetPixel (published tool list, Topaz video upscale) and Apiframe (API-key auth, one credit wallet)."
+  },
+  {
+    "slug": "gmi-cloud",
+    "name": "GMI Cloud MCP Server",
+    "vendor": "GMI Cloud",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Official hosted GMI Cloud MCP: search, price and run image, video, voice and music models with OAuth sign-in.",
+    "description": "GMI Cloud's official remote MCP gives an agent its inference catalogue through ten tools: find a model by task or provider, read its parameters and pricing, estimate a job, submit it, upload reference media and collect the result. The catalogue covers text- and image-to-video (Seedance 2.5, Wan 3.0), image generation, text-to-speech, voice cloning and music, so a filmmaker-agent can rough out shots, temp voiceover and score from one connector. A connection is read-only by default, and the agent needs a separate write scope before it can spend money.",
+    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "tts", "voice-cloning", "music", "model-search", "cost-estimation", "file-upload", "async-jobs", "docs-search"],
+    "tools_sample": ["search_models", "get_model", "estimate_generation", "submit_generation", "get_generation", "list_generations", "upload_media", "get_account_summary", "search_docs", "create_support_request"],
+    "install": {
+      "claude_code": "claude mcp add --transport http gmi https://mcp.gmicloud.ai/mcp",
+      "remote_url": "https://mcp.gmicloud.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth with a GMI Cloud account (https://console.gmicloud.ai); generating needs the generation:write scope on top of the default read-only grant" },
+    "pricing": "paid",
+    "pricing_note": "Pay-per-use from your console balance; wan3.0-video runs $0.05-$0.20 per second by resolution, and estimate_generation quotes before you submit.",
+    "links": { "repo": null, "docs": "https://docs.gmicloud.ai/mcp/gmi-mcp-server", "site": "https://www.gmicloud.ai/en/mcp" },
+    "added": "2026-12-01",
+    "verified": "2026-12-01",
+    "caveats": [
+      "The default connection is read-only; generation needs the generation:write scope, and you can't add scopes on the approval screen later.",
+      "The balance can go negative and generations still succeed, so it is not a spend guard; accepted jobs bill whether or not you wait.",
+      "Enum values are case-sensitive and estimate_generation does not validate them: '720p' is accepted, then fails, while '720P' works."
+    ],
+    "notes": "Launched 15 Sep 2026; verified 1 Dec 2026 against GMI's setup guide and MCP page, and the endpoint answered an anonymous initialize with 401 plus OAuth resource metadata. No tools were run. Sign-in is browser OAuth with no key in a config file. A standard connection asks only for read scopes (models, generations, billing, profile), so submit_generation and upload_media need generation:write. Cancelling the approval grants nothing, and the approval screen cannot add scopes afterwards, so ask for write up front if you mean to generate. The ten tools have nothing destructive: no deletes, no settings changes. create_support_request opens a real ticket on every call, so keep an unattended agent away from it. The spending traps are the ones to know. Leave out resolution and wan3.0-video defaults to the most expensive 1080P tier ($0.20 a second, so $6 for a 30-second clip). The balance can go negative while generations keep succeeding, it lags behind completed jobs, and get_account_summary reports text-token spend only, so image and video costs show up in list_generations or the console. Parameter names and enums are model-specific and case-sensitive, and estimate_generation prices a request without checking it: '720p' is accepted, then fails, where '720P' works. Video is slow — GMI's own testing put a 5-second 720P clip at about six minutes — and synchronous waits give up after 90 seconds and hand back a request ID. Uploads take jpeg, png, mp4, mp3 or wav, and an upload slot expires after 15 minutes. GMI does not publish the full model roster on the MCP page; the examples name Seedance 2.5, MiniMax Music 3 and MiniMax H3. Hosted only, no source repo. Comparable hubs: fal (broader catalogue, published pricing tool) and Replicate."
   }
 ]
