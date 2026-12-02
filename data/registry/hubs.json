@@ -1626,5 +1626,34 @@
       "Enum values are case-sensitive and estimate_generation does not validate them: '720p' is accepted, then fails, while '720P' works."
     ],
     "notes": "Launched 15 Sep 2026; verified 1 Dec 2026 against GMI's setup guide and MCP page, and the endpoint answered an anonymous initialize with 401 plus OAuth resource metadata. No tools were run. Sign-in is browser OAuth with no key in a config file. A standard connection asks only for read scopes (models, generations, billing, profile), so submit_generation and upload_media need generation:write. Cancelling the approval grants nothing, and the approval screen cannot add scopes afterwards, so ask for write up front if you mean to generate. The ten tools have nothing destructive: no deletes, no settings changes. create_support_request opens a real ticket on every call, so keep an unattended agent away from it. The spending traps are the ones to know. Leave out resolution and wan3.0-video defaults to the most expensive 1080P tier ($0.20 a second, so $6 for a 30-second clip). The balance can go negative while generations keep succeeding, it lags behind completed jobs, and get_account_summary reports text-token spend only, so image and video costs show up in list_generations or the console. Parameter names and enums are model-specific and case-sensitive, and estimate_generation prices a request without checking it: '720p' is accepted, then fails, where '720P' works. Video is slow — GMI's own testing put a 5-second 720P clip at about six minutes — and synchronous waits give up after 90 seconds and hand back a request ID. Uploads take jpeg, png, mp4, mp3 or wav, and an upload slot expires after 15 minutes. GMI does not publish the full model roster on the MCP page; the examples name Seedance 2.5, MiniMax Music 3 and MiniMax H3. Hosted only, no source repo. Comparable hubs: fal (broader catalogue, published pricing tool) and Replicate."
+  },
+  {
+    "slug": "viddo",
+    "name": "Viddo AI MCP",
+    "vendor": "Viddo AI",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Viddo's hosted remote over its video, image and audio catalogue, OAuth-only and billed to your Viddo credits.",
+    "description": "Viddo AI's own hosted MCP puts its aggregated catalogue — video (Seedance, Kling, Veo, Wan, Grok Imagine), image (GPT Image, Nano Banana, Seedream, Midjourney) and audio (Seed Audio, Suno v6) — behind one OAuth connector. An agent lists models, reads the account balance, prices a job before it runs, then submits and polls. For a filmmaker-agent it is one bill across several upstream video and music models with no API keys to handle, in clients that only take a connector URL.",
+    "capabilities": ["multi-model-generation", "text-to-video", "image-to-video", "text-to-image", "music-generation", "model-discovery", "cost-tracking"],
+    "tools_sample": ["viddo_list_models", "viddo_get_account", "viddo_estimate_generation"],
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://mcp.viddo.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": { "type": "oauth", "env_var": null, "key_url": "OAuth in the browser with a Viddo account (https://viddo.ai); revoke from account settings" },
+    "pricing": "credits",
+    "pricing_note": "Per-model credit pricing shared with the web app, e.g. Seedance 2.0 from $0.345 a video and Suno v6 from $0.1035 a song (launch release).",
+    "links": { "repo": null, "docs": "https://viddo.ai/mcp/docs", "site": "https://viddo.ai" },
+    "added": "2026-12-02",
+    "verified": "2026-12-02",
+    "caveats": [
+      "Brand new (announced 30 Nov 2026), with no public source and only three tool names documented; viddo_list_models is the real inventory.",
+      "Every client you connect spends the same credit balance, failed jobs are not retried, and resubmitting instead of polling double-bills.",
+      "Signed video links expire, so re-query the task for a fresh URL before you download."
+    ],
+    "notes": "Verified 2 Dec 2026 against viddo.ai/mcp, viddo.ai/mcp/docs and the 30 Nov 2026 launch release; the endpoint answered an anonymous initialize with 401 and a WWW-Authenticate header pointing at standard OAuth protected-resource metadata (scopes mcp:read and mcp:write). No tools were run. The docs name only three tools — viddo_list_models, viddo_get_account and viddo_estimate_generation — plus unnamed task-status tools, so tools_sample is partial. The catalogue size does not agree with itself: the press release says 76 models (48 video, 14 image, 14 audio) and the MCP page says 40+, so ask viddo_list_models. The docs give connector setup for Claude.ai, Cursor, Gemini and Grok but no Claude Code command; the remote_url is the documented endpoint. Business, Team and Enterprise workspaces may need an admin to add the connector, and Gemini's sign-in can fail on a stale redirect (re-add and retry in a fresh window). Every generation draws on the balance of the account that authorised the connection, and that balance is shared with the web app and every other connected client. Video takes minutes, so poll rather than resubmit, which double-bills. Failed jobs are not retried. Signed video links expire. The docs tell agents to fetch a cost estimate and wait for your approval before generating, which is the right habit. There is a free sign-up, but no free-credit amount is stated for MCP use. The company is Beijing-based per the release dateline; there is no public repo. This lane is crowded: fal, replicate, wavespeed and atlas-cloud are older and better documented. Reach for Viddo when you want an OAuth connector over Seedance, Kling, Veo and Suno in one bill without managing keys."
   }
 ]

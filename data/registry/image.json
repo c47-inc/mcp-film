@@ -6,10 +6,10 @@
     "official": true,
     "category": "image-generation",
     "featured": false,
-    "tagline": "Official BFL server: FLUX.2 stills and editing, now with FLUX 3 video generation.",
-    "description": "Black Forest Labs' official hosted MCP exposes the FLUX.2 toolkit — generation, image editing, multi-reference composition, variations and history — with automatic routing to the right model (Klein for sub-second drafts up to Max for production assets). It now also drives FLUX 3 video: text-to-video, keyframe animation and clip continuation, plus a full-quality re-render of a draft that preserves composition and seed. For filmmakers it is a top-tier stills, concept-art and frame-editing engine that can carry a chosen frame straight into motion.",
-    "capabilities": ["text-to-image", "image-editing", "multi-reference-composition", "variations", "outpainting", "text-to-video", "keyframe-animation", "video-enhancement", "generation-history"],
-    "tools_sample": ["generate_image", "generate_variations", "generate_video", "enhance_video", "vto", "get_history", "get_credits"],
+    "tagline": "Official BFL server: FLUX 3 stills and editing, plus FLUX 3 video generation, editing and upscaling.",
+    "description": "Black Forest Labs' official hosted MCP exposes the FLUX toolkit — generation, image editing, multi-reference composition, variations and history — now defaulting to FLUX 3 Image, with FLUX 3 Image Klein as the faster, cheaper option and the FLUX.2 family still in the catalogue. It also drives FLUX 3 video: text-to-video, keyframe animation and clip continuation, a full-quality re-render of a draft, and upscaling and editing of finished clips. For filmmakers it is a top-tier stills, concept-art and frame-editing engine that can carry a chosen frame straight into motion.",
+    "capabilities": ["text-to-image", "image-editing", "multi-reference-composition", "variations", "outpainting", "text-to-video", "keyframe-animation", "video-enhancement", "generation-history", "video-upscaling", "video-editing"],
+    "tools_sample": ["generate_image", "generate_variations", "generate_video", "enhance_video", "upscale_video", "edit_video", "get_result", "vto", "get_history", "get_credits"],
     "install": {
       "claude_code": "claude mcp add --transport http flux https://mcp.bfl.ai",
       "remote_url": "https://mcp.bfl.ai",
@@ -19,13 +19,13 @@
     "pricing": "credits",
     "links": { "repo": "https://github.com/black-forest-labs/flux-mcp", "docs": "https://docs.bfl.ml/api_integration/mcp_integration", "site": "https://bfl.ai" },
     "added": "2026-06-11",
-    "verified": "2026-10-08",
+    "verified": "2026-12-02",
     "caveats": [
-      "OAuth only: sign in with a BFL account and pick a billing org.",
+      "OAuth only: sign in with a BFL account and pick a billing org; switching orgs means disconnecting and reconnecting.",
       "vto is its own tool, not a model value, and passing it as one fails.",
       "generate_video returns a pending request_id and clips take minutes, so fetch them with get_result; render with draft: true first."
     ],
-    "notes": "Re-checked 8 Oct 2026 with no drift in the core: endpoint, OAuth-only auth and all seven tools still match the docs, and the repo (MIT, not archived) was last pushed 29 Sep 2026. Image models: flux2_pro_preview (default), flux2_max, flux2_klein_9b_preview, flux2_klein_4b, flux2_flex (typography); vto is its own tool, not a model value, and passing it as one fails. generate_image batches 1-8 images in parallel. Video runs on flux3_video in t2v, i2v and v2v modes, up to 4 clips per call, 5-20 s or auto, hd or fhd, with audio on by default. generate_video returns a pending request_id and clips take minutes — fetch them with get_result, which the docs now mention alongside a bfl://models catalog resource. Render with draft: true first (cheaper, hd only) to check motion and timing, then enhance_video re-renders the same draft at full quality. BFL also publishes optional Claude Code skills (flux-image-best-practices, flux-3-video) via the black-forest-labs/skills plugin marketplace. Listed under image generation because that is still the bulk of the surface. Pricing at bfl.ai/pricing."
+    "notes": "Re-checked 2 Dec 2026 against the docs and repo: endpoint and OAuth-only auth unchanged, repo (MIT, not archived) pushed 2 Dec 2026. The model line-up has moved since October. FLUX 3 Image (flux3_image) is now the default for generation and editing, and flux3_image_klein is the faster, cheaper option that also takes seed, steps and output_format. The FLUX.2 models, Flex included, are still there, and the bfl://models resource is the real catalogue. The tool list has grown from seven to fifteen. upscale_video and edit_video now work on finished clips, and list_skills, get_skill, request_upload_url and get_result sit alongside the originals. vto is its own tool, not a model value, and passing it as one fails. Video runs on flux3_video. generate_video returns a pending request_id and clips take minutes, so fetch them with get_result or poll. Render with draft: true first (cheaper, hd only) to check motion and timing, then enhance_video re-renders the same draft at full quality. The billing org is the one you pick at sign-in, and switching means disconnecting and reconnecting the connector. BFL also publishes optional Claude Code skills (flux-image-best-practices, flux-3-video) via the black-forest-labs/skills plugin marketplace. Listed under image generation because that is still the bulk of the surface. Pricing at bfl.ai/pricing."
   },
   {
     "slug": "recraft",
