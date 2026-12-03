@@ -47,14 +47,14 @@
     "pricing": "credits",
     "links": { "repo": "https://github.com/recraft-ai/mcp-recraft-server", "docs": "https://www.recraft.ai/docs/mcp-reference/remote-server", "site": "https://www.recraft.ai" },
     "added": "2026-06-11",
-    "verified": "2026-10-08",
+    "verified": "2026-12-03",
     "caveats": [
       "The stdio entry is the mcp-remote bridge, not a local server; the old npm package is deprecated and its repo archived.",
       "It bills the same Recraft plan credits Recraft Studio spends, and free accounts get only a small allowance.",
       "In Claude Code on the web, image downloads fail unless img.recraft.ai is an allowed network domain.",
       "The endpoint is OAuth-gated and the docs describe capabilities rather than tool names, so the tool list cannot be enumerated without an account."
     ],
-    "notes": "Re-checked 8 Oct 2026: endpoint, OAuth flow and the documented Claude Code and mcp-remote commands are unchanged. The stdio entry is not a local server — it is the mcp-remote bridge Recraft's own docs print for clients that cannot speak streamable HTTP, pointed at the same hosted endpoint. The local package @recraft-ai/mcp-recraft-server (last v1.6.5) is deprecated and its repo is archived; the repo link is kept only for history. Billing: the hosted server deducts from your Recraft plan credits, the same balance Recraft Studio spends, at per-operation rates listed under Plans and billing — free accounts get a small allowance. In Claude Code on the web, generated images may fail to download unless img.recraft.ai is added to the environment's allowed network domains. tools_sample is null because Recraft's docs describe capabilities rather than tool names and the endpoint is OAuth-gated, so the list cannot be enumerated without an account."
+    "notes": "Re-checked 3 Dec 2026: the endpoint answers 401 with OAuth protected-resource metadata, and the documented Claude Code and mcp-remote commands are unchanged. The docs now also list viewing account details such as remaining credits. The stdio entry is not a local server — it is the mcp-remote bridge Recraft's own docs print for clients that cannot speak streamable HTTP, pointed at the same hosted endpoint. The local package @recraft-ai/mcp-recraft-server (last v1.6.5) is deprecated and its repo is archived; the repo link is kept only for history. Billing: the hosted server deducts from your Recraft plan credits, the same balance Recraft Studio spends, at per-operation rates listed under Plans and billing — free accounts get a small allowance. In Claude Code on the web, generated images may fail to download unless img.recraft.ai is added to the environment's allowed network domains. tools_sample is null because Recraft's docs describe capabilities rather than tool names and the endpoint is OAuth-gated, so the list cannot be enumerated without an account."
   },
   {
     "slug": "freepik",
@@ -119,26 +119,26 @@
     "official": true,
     "category": "image-generation",
     "featured": false,
-    "tagline": "Official Ideogram server: bulk generation, editing, reframe, upscale and model training.",
-    "description": "Ideogram's official hosted MCP puts the Ideogram 4.x stack behind OAuth: bulk text-to-image, editing, reframing, upscaling, collections, and dataset upload plus custom model training. Ideogram remains the strongest engine for legible rendered text, which makes it the practical choice for title cards, posters, signage and any frame where type has to survive. The training tools matter for series work — teach it a show's typographic or graphic identity once, then generate against it.",
-    "capabilities": ["text-to-image", "batch-generation", "image-editing", "reframing", "upscaling", "custom-model-training", "asset-collections"],
-    "tools_sample": ["generate_images_bulk", "edit_image", "reframe_image", "upscale_image", "upload_image", "create_collection", "create_dataset", "upload_dataset_assets", "train_model"],
+    "tagline": "Official Ideogram server: images, SVG and video, with editing, reframe, upscale and model training.",
+    "description": "Ideogram's official hosted MCP puts its account behind OAuth: batch text-to-image (up to 500 prompts a request), SVG via Ideogram Vector, editing, reframing, upscaling, background and object removal, collections, and dataset upload plus custom model training. It now also routes to partner image models such as GPT Image and to five video models including Kling and Seedance. Ideogram remains the strongest engine for legible rendered text, which makes it the practical choice for title cards, posters, signage and any frame where type has to survive; the training tools let a series teach it a show's graphic identity once.",
+    "capabilities": ["text-to-image", "batch-generation", "image-editing", "reframing", "upscaling", "background-removal", "object-removal", "vectorization", "text-to-video", "custom-model-training", "asset-collections"],
+    "tools_sample": ["generate_images", "edit_images", "upload_image", "manage_collections", "manage_dataset", "train_model", "get_models"],
     "install": {
-      "claude_code": "claude mcp add ideogram --transport http https://mcp.ideogram.ai/mcp",
+      "claude_code": "claude mcp add --transport http ideogram https://mcp.ideogram.ai/mcp",
       "remote_url": "https://mcp.ideogram.ai/mcp",
       "stdio_command": null
     },
     "auth": { "type": "oauth", "env_var": null, "key_url": "OAuth: a browser window opens on first connect and you sign in with your Ideogram account" },
-    "pricing": "paid",
+    "pricing": "credits",
     "links": { "repo": null, "docs": "https://ideogram.ai/features/mcp/", "site": "https://ideogram.ai" },
     "added": "2026-06-11",
-    "verified": "2026-10-09",
+    "verified": "2026-12-03",
     "caveats": [
-      "MCP jobs and hand work compete for one subscription balance; there is no separate billing for MCP requests.",
-      "The docs point server-to-server pipelines at the REST API instead.",
+      "Every call spends the connected workspace's credits; when they run out there is no slow-queue fallback, just a link to buy more.",
+      "On the free plan, images made through MCP are public by default.",
       "developer.ideogram.ai/_mcp/server is a separate documentation-search MCP, not the image server."
     ],
-    "notes": "Usage draws on the same subscription as the Ideogram web app, so MCP jobs and hand work compete for one balance — the docs state flatly that there is no separate billing for MCP requests. Checked 9 Oct 2026: the endpoint is live and serves OAuth protected-resource metadata at the spec path, naming itself as the resource with an Ideogram-hosted authorization server and openid/email/profile scopes; the nine tools and the connect command below still match the docs verbatim. The MCP page now lists Ideogram 4.5 first, alongside 4.0, 3.0 and custom image models. The docs themselves point server-to-server pipelines at the REST API instead. This entry previously listed the community wrapper @sunwood-ai-labs/ideagram-mcp-server (MIT, 5 stars, one generate_image tool, untouched since May 2025, and misspelled 'ideagram' throughout) — it is superseded by the official server. Note that developer.ideogram.ai/_mcp/server is a separate documentation-search MCP, not the image server. Ideogram is also reachable via the fal and Replicate hub MCPs if you want fewer connectors."
+    "notes": "Billing changed: the server spends the credits of the workspace you picked at connect time, plan credits first and then bought credits, at one US cent per credit, and pay-as-you-go credits now work without a subscription. When they run out, requests do not fall back to the app's slower queue; the assistant returns a top-up link. The workspace balance is the only spend cap. Privacy follows your plan: on free, new images are public; on paid tiers they stay private until published. Re-checked 3 Dec 2026: the endpoint still answers 401 with OAuth protected-resource metadata (openid/email/profile scopes); the Claude Code command below now matches the vendor page word for word (same URL, flags reordered). The tool surface has been consolidated into operation-style tools (generate_images, edit_images, upload_image, manage_collections, manage_dataset, train_model, get_models, per the vendor page's examples), so the nine names listed here before are gone. Scope has widened beyond Ideogram's own 4.x/3.0 models (4.6 is now its newest): Ideogram Vector for SVG, partner image models such as GPT Image, and five video models including Kling and Seedance. For a filmmaker that makes it a small hub, but video here is resold partner models, and dedicated video servers give more control. Limits: 50 MB per file, 500 prompts per batch, concurrency set by plan. Ideogram's own docs point server-to-server pipelines at the REST API (or the new Ideogram CLI for terminal agents that need files on disk). developer.ideogram.ai/_mcp/server is a documentation-search MCP, not the image server. Ideogram is also reachable via the fal and Replicate hub MCPs if you want fewer connectors."
   },
   {
     "slug": "mediagen",
