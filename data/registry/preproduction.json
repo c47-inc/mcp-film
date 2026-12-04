@@ -345,5 +345,60 @@
       "Not film-only: the deck also has suits for website motion, game art and Suno music styles."
     ],
     "notes": "Checked 4 Dec 2026; submitted by the maker in issue #266. https://lookbook-mcp.riverroadlabs.workers.dev/mcp answered an anonymous initialize (serverInfo directors-lookbook 1.4.0) and tools/list returned six tools, all marked read-only, plus one resource (a TSV index of every card) and seven prompts. A find_styles search for a rainy night street returned matching cards without any sign-in, each with a name, suit, description and an example image URL. The server's own instructions count 863 cards in six suits (type, camera, film, color, score, web); the submission said 840+. The clash check is the lint_hand tool, verified from its description and not exercised. The terms say there are no accounts, paid tiers or purchases, allow commercial use of the returned text without credit, and forbid bulk copying of the library. Card names include real products (CineStill 800T, Portra 400, Vision3 500T, Futura) used descriptively, with no trademark notice. The privacy page says MCP request text is not stored. Limits are about 60 requests a minute per connection, 300 characters of input and 12 card ids per call. Made by one person publishing as River Road Labs; no legal entity is stated. The endpoint is a workers.dev subdomain with no vendor-domain alias. In the official MCP Registry as io.github.qxxx5vyd77-byte/directors-lookbook, at 1.5.0 while the server reports 1.4.0. There is also a Claude Code plugin (/plugin marketplace add riverroadlabs/directors-lookbook) in a repo created 1 Dec 2026."
+  },
+  {
+    "slug": "refsee",
+    "name": "Refsee MCP",
+    "vendor": "Refsee L.L.C-FZ",
+    "official": true,
+    "category": "story-preproduction",
+    "featured": false,
+    "tagline": "Search frames from ads, films and music videos and collect them in private moodboards, over OAuth.",
+    "description": "Refsee is a visual-reference library that directors and treatment writers use for pitches. Its official remote server lets an agent search references in plain language, pull related frames, open a frame or the video it came from, and build private moodboards from the picks. It is research only: the server does not expose Refsee's own image or video generation, so what comes back is existing work to point at, not new footage.",
+    "capabilities": [
+      "reference-search",
+      "moodboard-research",
+      "mood-boards",
+      "video-search",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "search_references",
+      "suggest_searches",
+      "get_related_references",
+      "get_frame",
+      "get_video",
+      "list_moodboards",
+      "create_moodboard",
+      "add_to_moodboard",
+      "show_references",
+      "show_moodboard",
+      "get_account"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http --scope user refsee https://mcp.refsee.com/mcp",
+      "remote_url": "https://mcp.refsee.com/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a Refsee account (dynamic client registration, PKCE; scopes for account, search, video, boards and history). A connection expires after 90 days."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free account with unpublished limits; Plus is $28 a month and Pro $38. Searches and video views count against the plan.",
+    "links": {
+      "repo": null,
+      "docs": "https://refsee.com/mcp",
+      "site": "https://refsee.com"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Finding a frame grants no licence to it: the vendor says so, and clearing a reference for anything beyond a pitch is on you.",
+      "Free limits are not published, and opening video details draws on a video-view allowance.",
+      "Tool names are from the vendor's page, not a live tools/list, and the last library size it stated was 800,000 references in 2021."
+    ],
+    "notes": "Checked 4 Dec 2026 against refsee.com/mcp, llms.txt, the pricing page, the FAQ and the endpoint; submitted by the vendor in issue #255. https://mcp.refsee.com/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server publishes a registration endpoint, S256 PKCE and six scopes (refsee:account, refsee:search, refsee:video, refsee:boards:read, refsee:boards:write, refsee:history). tools/list needs an account, so the names here are the vendor's, which lists 16 tools. The page states that the server does not expose image generation, video generation, billing or account administration, that new moodboards are private, and that search access, related references and viewing limits follow the plan. Pricing shows Plus at $28 a month and Pro at $38, with annual prices of $270 and $364 in the page data; a free account needs no card, and its search and view limits are not published anywhere checked. On rights, llms.txt says reference discovery does not grant a licence to the underlying films or images, and the FAQ says reference material may be copyrighted; the terms are a generic template with nothing on fair use or pitch use. The public changelog stops in January 2023, and the only library figure is a 2021 entry citing more than 800,000 references. The footer names Refsee L.L.C-FZ, Dubai; the domain dates from 2018; in the official MCP Registry as com.refsee/refsee since September 2026. For a free look library that writes prompts instead of returning frames, see directors-lookbook."
   }
 ]
