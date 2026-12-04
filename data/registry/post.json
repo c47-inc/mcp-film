@@ -2236,5 +2236,67 @@
       "Young and closed: company incorporated May 2026, domain registered January 2026. Tool names are from the vendor's docs, not a live tools/list."
     ],
     "notes": "Checked 4 Dec 2026 against developer.vidmoat.com's MCP, tools, authentication and key docs, the pricing page, terms and privacy policy; submitted by the founder in issue #281. https://api.vidmoat.com/api/mcp answers an anonymous initialize with 401 and a Bearer challenge (realm vidmoat) pointing at protected-resource metadata; the authorization server publishes a registration endpoint and 26 scopes (projects, media, render, ai and others), with both S256 and plain PKCE. Transport is Streamable HTTP as JSON-RPC over POST with no server-sent stream. tools/list needs an account, so the names here come from the vendor's tool reference, which documents 133 core tools plus nine behind a deployment switch, including lip sync and upscaling. The submission said live MCP access needs the Studio plan; the docs say otherwise: any plan can connect over OAuth, and only personal API keys and live developer keys need Studio, a signed developer agreement and app review. Test keys are free on every plan and exercise projects, edits and uploads for real, but renders and generation come back as samples flagged test: true. Plans: Hobby is free (40 credits, 8 exports a month to 720p with a small watermark and a 2-second end card, 200 MB largest upload); Creator $19 a month or $15 billed yearly (1,500 credits, 60 exports then 20 credits each, 4K, no watermark, 2 GB uploads, 5-day trial); Studio $49 or $39 yearly (6,000 credits, unlimited exports, 8 GB uploads, API keys, 5 seats); Studio Max $100 (15,000 credits, 20 GB uploads). The pricing FAQ says image and video generation need Studio while the table lists AI images on Creator. import_media takes at most 512 MB by URL on any plan and larger files go through create_upload_link; transcription covers up to 3 hours; accepted containers are not listed. MCP is limited to 60 calls a minute per account. Beyond editing, the catalogue includes generation (generate_image, generate_video, generate_music, generate_speech), stock search, storyboards, schedule_post, buy_credits, start_browser_session, store_recorder_secret and delegate_to_computer, so an agent holding every scope can spend money and act outside the timeline. The privacy policy keeps the MCP call log for 90 days and media until deleted, the terms say content is not used to train generative models, and the named AI providers are OpenAI, Alibaba Cloud, Anthropic, xAI, Google, Cloudflare and DeepSeek. Accounts are 18 and over. Sign-in runs on Firebase, and the docs warn that users in mainland China may need a VPN. Buzz Innovations Ltd is registered in England (Companies House 17212684, incorporated 12 May 2026); the product is closed source, and the vidmoat GitHub organisation holds a skills repo only. In the official MCP Registry as com.vidmoat/vidmoat since August 2026. For other hosted timelines an agent can edit and a person can reopen, compare clueso and chatcut."
+  },
+  {
+    "slug": "newscene",
+    "name": "NewScene Video Editor MCP",
+    "vendor": "NewScene",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Motion-design editor over MCP: beat-synced cuts, titles, transitions and layers that stay editable.",
+    "description": "NewScene is a browser motion-design tool with a timeline, not a text-to-video generator, and its official server lets an agent drive it: create a project from your video, detect beats and cue points in the audio, lay out scenes and transitions against them, add text, shapes, captions and effects as native layers, and pull preview frames to check the result. Every layer stays editable, so the agent's cut is a starting point a designer can keep working on.",
+    "capabilities": [
+      "motion-graphics",
+      "timeline-editing",
+      "video-editing",
+      "beat-detection",
+      "transitions",
+      "captioning",
+      "transcription",
+      "frame-extraction",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "create_project",
+      "create_video_project",
+      "import_video",
+      "create_scene",
+      "apply_edits",
+      "detect_audio_beats",
+      "get_audio_cues",
+      "resolve_timing",
+      "set_scene_transitions",
+      "transcript_start",
+      "preview_frames",
+      "source_frames",
+      "search_media",
+      "save_project"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http newscene https://newscene.ai/api/agent-editor/mcp",
+      "remote_url": "https://newscene.ai/api/agent-editor/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a NewScene account (dynamic client registration, PKCE, scopes video:read and video:write). Run /mcp in Claude Code to authenticate."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Connecting is free on every plan. Free exports go up to 1080p with a NewScene mark; a subscription removes it and exports 4K. Plan prices load in the browser.",
+    "links": {
+      "repo": null,
+      "docs": "https://newscene.ai/mcp",
+      "site": "https://newscene.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "A NewScene editor tab has to stay open and signed in: the assistant's edits run in that tab, not on a server.",
+      "No AI generation and no named export tool: it arranges and animates what you bring, and the export happens in the editor.",
+      "No company is named in the terms and the domain dates from May 2026. Tool names are from the vendor's page, not a live tools/list."
+    ],
+    "notes": "Checked 4 Dec 2026 against newscene.ai/mcp (dated 30 Nov 2026), llms.txt, the FAQ, the terms and the endpoint; submitted in issue #270. https://newscene.ai/api/agent-editor/mcp answers an anonymous initialize with 401 and a Bearer challenge for scopes video:read and video:write; the authorization server publishes a registration endpoint and S256 PKCE. tools/list needs an account, so the names here are from the vendor's page, which says the connector offers 48 tools, 28 read-only and 20 that change projects or files. Beat sync is real as documented (detect_audio_beats, get_audio_cues, resolve_timing), as are transitions and native text, shape, caption and effect layers. The submission's 'realistic 3D camera moves' appears only in llms.txt as an editor feature; no camera tool is named, so it may sit inside apply_edits or not be reachable at all. The vendor says the connector does not generate AI images, video or audio. The assistant's edits run in an open, signed-in editor tab on the same account, the assistant receives your profile name and email, and an approved connection expires after 30 days. Free exports are up to 1080p with a small NewScene mark and a subscription exports up to 4K without it; export format is not stated and plan prices load client-side, so none could be read. The terms name only newscene.ai, operating from California under California law; no MCP Registry record and no public repo were found. For editing footage rather than motion design, compare clueso, chatcut and vidmoat."
   }
 ]
