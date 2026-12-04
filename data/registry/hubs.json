@@ -1655,5 +1655,71 @@
       "Signed video links expire, so re-query the task for a fresh URL before you download."
     ],
     "notes": "Verified 2 Dec 2026 against viddo.ai/mcp, viddo.ai/mcp/docs and the 30 Nov 2026 launch release; the endpoint answered an anonymous initialize with 401 and a WWW-Authenticate header pointing at standard OAuth protected-resource metadata (scopes mcp:read and mcp:write). No tools were run. The docs name only three tools — viddo_list_models, viddo_get_account and viddo_estimate_generation — plus unnamed task-status tools, so tools_sample is partial. The catalogue size does not agree with itself: the press release says 76 models (48 video, 14 image, 14 audio) and the MCP page says 40+, so ask viddo_list_models. The docs give connector setup for Claude.ai, Cursor, Gemini and Grok but no Claude Code command; the remote_url is the documented endpoint. Business, Team and Enterprise workspaces may need an admin to add the connector, and Gemini's sign-in can fail on a stale redirect (re-add and retry in a fresh window). Every generation draws on the balance of the account that authorised the connection, and that balance is shared with the web app and every other connected client. Video takes minutes, so poll rather than resubmit, which double-bills. Failed jobs are not retried. Signed video links expire. The docs tell agents to fetch a cost estimate and wait for your approval before generating, which is the right habit. There is a free sign-up, but no free-credit amount is stated for MCP use. The company is Beijing-based per the release dateline; there is no public repo. This lane is crowded: fal, replicate, wavespeed and atlas-cloud are older and better documented. Reach for Viddo when you want an OAuth connector over Seedance, Kling, Veo and Suno in one bill without managing keys."
+  },
+  {
+    "slug": "apixo-ai",
+    "name": "APIXO AI MCP",
+    "vendor": "APIXO (ECHOFLUX LLC)",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Model hub over hosted MCP: read a model's schema and price, then run image, video, music or speech jobs.",
+    "description": "APIXO resells third-party generation models behind one account and one hosted server. An agent lists models, reads the input schema for the one it wants, asks what it costs on the connected account, then starts an image, video, music or speech task and polls it. The lookup tools answer without signing in, which makes it a quick way to check what parameters a model takes, such as the sound switch on Kling 2.6 that doubles its per-second price, before a shot is planned around it.",
+    "capabilities": [
+      "model-search",
+      "schema-inspection",
+      "pricing",
+      "text-to-image",
+      "text-to-video",
+      "image-to-video",
+      "music-generation",
+      "tts",
+      "voice-cloning",
+      "voice-design",
+      "file-upload",
+      "async-jobs",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "list_models",
+      "get_model_schema",
+      "get_model_pricing",
+      "get_integration_guide",
+      "get_profile",
+      "upload_reference",
+      "generate_task",
+      "generate_image",
+      "generate_video",
+      "generate_music",
+      "generate_speech",
+      "clone_voice",
+      "design_voice",
+      "get_generation"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http apixo-mcp https://mcp.apixo.ai/mcp",
+      "remote_url": "https://mcp.apixo.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with an apixo.ai account (scopes profile:read, generation:read, generation:write). API keys from https://apixo.ai/dashboard/api-keys are for the REST API, not the MCP connection."
+    },
+    "pricing": "credits",
+    "pricing_note": "Prepaid USD balance that does not expire: one-time top-ups from $30, or plans from $19 a month. Model and schema lookup is free.",
+    "links": {
+      "repo": null,
+      "docs": "https://apixo.ai/docs/integrations/mcp",
+      "site": "https://apixo.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Result URLs expire after 24 hours, so download each output as it finishes.",
+      "The price list is not binding: the vendor says the quote shown before generation is authoritative and can differ from it.",
+      "A reseller about a year old (domain registered Nov 2025), with no source repo and no MCP Registry record."
+    ],
+    "notes": "Checked 4 Dec 2026; submitted on the vendor's behalf in PR #262. https://mcp.apixo.ai/mcp answered an anonymous initialize (serverInfo apixo-ai 0.1.0) and tools/list returned the 14 tools above. The submission and parts of the docs use apixo_-prefixed names, and the docs table lists 12; the live names are unprefixed, and upload_reference and get_model_pricing are live but undocumented. Seven tools start a billable task (generate_task, generate_image, generate_video, generate_music, generate_speech, clone_voice, design_voice); those need the browser OAuth sign-in, and the vendor says an API key does not work for MCP. No paid generation was run for this check. Billing is a USD balance, not credits: top-ups from $30, or Plus $19, Pro $59 and Max $129 a month ($17, $53 and $116 billed yearly), all feeding the same balance. A free trial balance exists only for accounts created with Google sign-in on a Gmail address, and the amount is not stated. Published per-second prices for Kling 2.6 are $0.066 without sound and $0.132 with it, but the pricing page says the quote shown before generation is the authoritative figure. The price list names Veo 3.1, Kling 4.0, Seedance 2.5, Wan 3.0, MiniMax H3 and Runway Gen-4 Turbo for video, Nano Banana Pro, Midjourney, Seedream 5.5 and FLUX for images, and Suno V6, MiniMax Speech 2.8 and CosyVoice 3.5 for audio. This is a reseller, so each of those arrives through APIXO's account with the upstream vendor, and the FAQ says commercial use depends on the licence of the selected model and your rights to the inputs. Refunds cover unused balance within 14 days, and the terms say a timeout or polling failure does not establish that no charge occurred. No retention period is stated. The catalogue also carries a video watermark remover, which is a rights question before it is a tool. Operated by ECHOFLUX LLC, a Wyoming company at a registered-agent address, under terms governed by English law. The npm package @apixo/mcp-server is the older local server and the vendor says it is no longer needed. For a hub with a longer record, see fal or replicate."
   }
 ]
