@@ -411,5 +411,63 @@
       "Vertical short-form ad material, not cinema; for dubbing heygen reaches further and craftstory covers long-form presenters."
     ],
     "notes": "Checked 26 Oct 2026 against the repo, npm, the official MCP Registry and clipwright.io; no paid tools were run. Official despite the personal-account repo: seocombat is the founder of Dimantika sp. z o.o., which the clipwright.io footer names as the operator, and the registry entry sits under the domain-verified io.clipwright namespace. The repo mirrors a private monorepo (MIT, created 25 Sep 2026) and @clipwright/mcp-server has shipped 36 versions since July (0.34.0 on 24 Oct 2026), so expect a fast-moving contract. The hosted remote answers 401 with OAuth protected-resource metadata (authorization code, device code, dynamic registration); a cw_ key also works as a Bearer header for CI. The local stdio server exits immediately without CLIPWRIGHT_API_KEY, and the hosted one cannot read local files, so pass a public URL or upload first. Pricing is per second with no plan: UGC clips cost 30 credits per finished second, faceless videos 350 credits up to 66 s and 420 at 90 s, and packs run $10 for 1,000 to $50 for 6,000 before tax; new accounts get 420 trial credits, enough for one faceless video. Output is vertical short-form ad material, not cinema: for dubbing and translation heygen reaches further, and craftstory covers long-form presenters."
+  },
+  {
+    "slug": "talkpix",
+    "name": "TalkPix MCP",
+    "vendor": "TalkPix (Ege Alp)",
+    "official": true,
+    "category": "avatars-performance",
+    "featured": false,
+    "tagline": "Portrait and script to a lip-synced talking video, or a product photo to a presenter ad, quoted first.",
+    "description": "TalkPix makes two things: a talking-photo video where the person in a portrait speaks your script, and a product ad where a generated presenter holds your product and says the line. Its official connector exposes both, plus prompt-to-video on third-party models, and every tool that spends credits returns the price first and starts nothing until it is called again with that price. Useful for a temp read of a line, a pitch avatar or a quick product spot; it is not a performance-capture tool.",
+    "capabilities": [
+      "talking-head",
+      "lip-sync",
+      "avatar-video",
+      "product-video",
+      "tts",
+      "cost-gates",
+      "credit-balance",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "create_talking_photo",
+      "create_product_ad",
+      "start_generation",
+      "estimate_cost",
+      "list_models",
+      "get_balance",
+      "get_generation_status",
+      "list_generations",
+      "get_upload_link",
+      "upload_photo"
+    ],
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://www.talkpix.ai/api/mcp",
+      "stdio_command": null,
+      "generate": false
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "TalkPix account sign-in when added as a custom connector in Claude or in ChatGPT developer mode. Sign-in from other MCP clients is not enabled."
+    },
+    "pricing": "credits",
+    "pricing_note": "Credit packs from $5 for 50 credits, no subscription and no free trial. Talking photo is 1 credit a second at 720p, double at 1080p.",
+    "links": {
+      "repo": "https://github.com/TalkPix-AI/talkpix-mcp",
+      "docs": "https://www.talkpix.ai/claude",
+      "site": "https://www.talkpix.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Claude and ChatGPT connectors only: sign-in from Claude Code, Cursor and other MCP clients is not enabled yet.",
+      "Likeness consent is your declaration, not a check, and downloads carry no watermark or AI label. Disclosure is left to you.",
+      "Run by a sole proprietor in Türkiye since mid-2026. The public repo holds docs and registry metadata only, with no licence."
+    ],
+    "notes": "Checked 4 Dec 2026 against talkpix.ai's Claude and ChatGPT pages, pricing, terms, privacy policy and llms.txt, the public repo and the endpoint; submitted on the vendor's behalf in issue #234. https://www.talkpix.ai/api/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server publishes a registration endpoint and four scopes (balance:read, models:read, generations:read, generations:create). tools/list needs an account, so the ten tool names come from the vendor's README. That README says supported clients are Claude and ChatGPT and that sign-in from other MCP clients is not enabled, so no Claude Code command is given here and derived client snippets are switched off. The spend gate is documented as server behaviour: a spending tool returns the price and starts nothing, and the call has to be repeated with expected_credits. It was not exercised. Per-video and daily credit budgets are set on the account's Connected assistants page; without a budget, each video is confirmed on the TalkPix site. Pricing: packs from $5 for 50 credits to $200 for 3,800, no subscription, no free trial; talking photo costs 1 credit a second at 720p and 2 at 1080p, and a product ad is about 12 credits for 10 seconds. Purchased credits do not expire, unused credits are refundable and failed renders refund automatically. Limits: 30 voices in 10 languages, talking photo up to 5 minutes at 720p or 2 minutes at 1080p, prompt-to-video clips of 4 to 30 seconds by model. The privacy policy names Pruna AI, MiniMax voices and Seedance 2.5, run on Replicate. The terms require that you are the person in the portrait or have their explicit consent, bar public figures without rights and consent, and set an 18+ age limit; the vendor says it runs no face recognition, so none of that is verified. Stored files are served from unguessable addresses that are not behind a sign-in, and deleted after 30 days. Operated by Ege Alp, a sole proprietorship in Türkiye under Turkish law; domain registered June 2026; in the official MCP Registry as io.github.talkpixai/talkpix since 2 Nov 2026. For established avatar vendors, compare heygen and d-id."
   }
 ]
