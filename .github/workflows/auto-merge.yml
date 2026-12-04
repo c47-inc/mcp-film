@@ -8,6 +8,13 @@ name: Auto-merge data PRs
 on:
   pull_request:
     types: [opened, synchronize, labeled]
+    # health.yml lands its own PR (only data/health.json) and merges it within a second of
+    # opening it. That PR never carries `auto-data`, so the gate had nothing to do, but a
+    # run was still created and then failed at startup once the branch was gone: one red
+    # "workflow file issue" run a day since 9 Nov. A PR that changes nothing but the
+    # machine-written health file is not this gate's business, so do not start a run for it.
+    paths-ignore:
+      - data/health.json
 
 permissions:
   issues: write
