@@ -291,26 +291,64 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Kling's own hosted MCP: text and image to video or stills, over OAuth on your Kling credits.",
-    "description": "Kuaishou now fronts Kling with a first-party remote MCP at kling.ai/mcp, replacing the key-and-secret dance the community servers require with browser OAuth. Eight tools cover text-to-image, image-to-image, text-to-video, image-to-video, file upload, task polling and credit balance, with the available models declared by the server at runtime rather than pinned in a README. For a filmmaker-agent this is the shortest verified path to current Kling models without going through a hub and paying a hub's markup.",
-    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "image-to-image", "asset-upload", "job-polling"],
-    "tools_sample": ["text_to_image", "image_to_image", "text_to_video", "image_to_video", "query_tasks", "file_upload", "account", "tool_list"],
+    "tagline": "Kling's own hosted MCP: text, image and reference to video or stills, over OAuth on paid Kling credits.",
+    "description": "Kuaishou fronts Kling with a first-party remote MCP at kling.ai/mcp, replacing the key-and-secret dance the community servers require with browser OAuth. Kling's guide lists 18 tools: text and image to video or stills, Omni reference video, motion control with a motion library, reusable Elements, file upload, task polling and a membership and credit check. For a filmmaker-agent this is the shortest verified path to Kling 4.0 without going through a hub and paying a hub's markup.",
+    "capabilities": [
+      "text-to-video",
+      "image-to-video",
+      "text-to-image",
+      "image-to-image",
+      "video-reference",
+      "asset-upload",
+      "job-polling",
+      "credit-balance",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "who_am_i",
+      "text_to_image",
+      "image_to_image",
+      "text_to_video",
+      "image_to_video",
+      "omni_ref_video",
+      "motion_control",
+      "motion_library_list",
+      "element_create",
+      "element_list",
+      "element_get",
+      "element_update",
+      "element_delete",
+      "query_tasks",
+      "file_upload",
+      "feedback",
+      "query_membership_and_credits",
+      "logout"
+    ],
     "install": {
       "claude_code": "claude mcp add --transport http kling https://kling.ai/mcp",
       "remote_url": "https://kling.ai/mcp",
       "stdio_command": null
     },
-    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth against https://kling.ai/auth — PKCE plus Dynamic Client Registration, scopes generation.create, generation.read and account.credit.read. No API key to paste." },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth against https://kling.ai/auth — PKCE plus Dynamic Client Registration, scopes generation.create, generation.read and account.credit.read. No API key to paste."
+    },
     "pricing": "credits",
-    "links": { "repo": null, "docs": "https://kling.ai/app/mcp/guide", "site": "https://kling.ai" },
+    "pricing_note": "Spends paid credits from your Kling Personal workspace. Bonus credits and off-peak free generation do not count over MCP.",
+    "links": {
+      "repo": "https://github.com/klingai-tech/claude-plugin",
+      "docs": "https://kling.ai/app/mcp/guide",
+      "site": "https://kling.ai"
+    },
     "added": "2026-09-06",
-    "verified": "2026-10-20",
+    "verified": "2026-12-04",
     "caveats": [
-      "Narrower than the community kling server: no effects, virtual try-on or KOLORS tools, and no documented model list, so call tool_list.",
-      "Closed source with no public repo, and it spends the same Kling credits as the consumer platform.",
-      "Expect a browser authorization on first connect; the CLI line is the standard HTTP form, not a vendor one-liner."
+      "Paid credits only: bonus credits and off-peak free generation do not work over MCP, and a started task cannot be cancelled.",
+      "Result URLs last 24 hours, the rate limit is 5 requests a second, and non-subscribers get one video task at a time.",
+      "Kling models only, and still no effects, virtual try-on or KOLORS tools, which the community kling server has."
     ],
-    "notes": "First verified 2026-09-06 from primary sources only; re-checked 2026-10-20, when the protected-resource metadata still named https://kling.ai/mcp behind https://kling.ai/auth with the same three scopes. https://kling.ai/mcp answers 401, and /.well-known/oauth-protected-resource/mcp names it as the resource behind authorization server https://kling.ai/auth; that server's metadata publishes authorization_code and refresh_token grants, S256 PKCE and a registration_endpoint, so DCR works and no pre-shared credential is needed. Tool names come from Kling's own npm package @klingai/cli-global (0.1.3 at first check, 0.2.3 published 2026-10-16 so it is actively shipped; published by klingai-fe off a Kuaishou corp git remote), which calls itself a thin MCP client whose commands map 1:1 to backend MCP tools. Kling's setup page is a client-rendered app that returns nothing readable to a fetcher, so the CLI line above is the standard streamable-HTTP form of the documented endpoint, not a copy of a vendor one-liner — expect a browser authorization on first connect. Narrower than the community `kling` server: no effects, no virtual try-on, no KOLORS-specific tools, and no documented model list — call tool_list. Closed source, no public repo, and it spends the same Kling credits as the consumer platform."
+    "notes": "First verified 2026-09-06; re-checked 2026-12-04 after a contributor (PR #241) pointed out that the tool list had grown and Kling had published client repos. https://kling.ai/mcp answers 401, and /.well-known/oauth-protected-resource/mcp names it as the resource behind authorization server https://kling.ai/auth, whose metadata publishes S256 PKCE and a registration_endpoint, so DCR works and no pre-shared credential is needed. The 18 tools are the 'MCP Capabilities' table in Kling's own guide; the guide is a client-rendered app, so the table was read from its JavaScript content bundle. The earlier list here carried `account` and `tool_list`, which are commands of Kling's CLI (@klingai/cli-global, 0.3.0 published 2026-12-02), not MCP tools. The plugin repos also describe an optional `skill_catalog` tool that the guide does not list. Kling now ships client plugins: github.com/klingai-tech/claude-plugin (MIT, copyright KLING AI Pte Ltd) installs with `claude plugin marketplace add klingai-tech/claude-plugin` then `claude plugin install kling-ai@klingai`, and registers https://kling.ai/mcp/plugin, which is also the URL in the official MCP Registry record io.github.klingai-dev/kling-ai. The guide says the plugin reaches the same MCP service with the same tools, and tells you to install only one of plugin, MCP or CLI per assistant. klingai-tech and klingai-dev are personal GitHub accounts, not a verified organisation; they count as first-party here because kling.ai's guide links to them. The guide gives no Claude Code command for the bare endpoint, so the CLI line above is the standard streamable-HTTP form — expect a browser authorization on first connect. Models named in the plugin README: Kling 4.0 (3 to 30 seconds at 720p, 1080p and 4K for eligible accounts), Kling 4.0 Flash (3 to 20 seconds at 720p) and Kling Image 4.0. From the guide's FAQ: only paid credits in the Personal workspace are spent, bonus credits and off-peak free generation are excluded, the limit is 5 QPS with one concurrent video task for non-subscribers, result URLs are valid for 24 hours and tasks cannot be cancelled. China-region accounts use a separate endpoint, https://klingai.com/mcp (plugin: https://klingai.com/mcp/plugin, repo klingai-tech/claude-plugin-cn, registry io.github.klingai-dev/kling-ai-cn), with its own authorization server at klingai.com/auth; accounts, credits and tasks do not carry across regions. Still narrower than the community `kling` server in one respect: no effects, virtual try-on or KOLORS-specific tools. The server itself is closed source; the repos hold plugin manifests and skills."
   },
   {
     "slug": "kling",
