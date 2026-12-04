@@ -1778,5 +1778,70 @@
       "Not the cheap route to a model: Seedance 2.5 is listed at $9.93 a generation at 720p, from $0.93 to $17.80 by settings."
     ],
     "notes": "Checked 4 Dec 2026 against docs.flora.ai (MCP, tools, pricing and model-pricing pages), the terms and the endpoint; submitted by the vendor in issue #235. https://agents.flora.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata, and the authorization server publishes a registration endpoint. tools/list needs an account, so tool names come from the vendor's tool reference, which lists about 58 flora_ names; some may be gated by plan. flora_create_generations starts 1 to 20 generations on a canvas in one call. The submission says FLORA quotes the cost in dollars before any run: the quote exists, as an optional quote parameter on that tool, and a call without it spends. The submission also says a look can be saved as a reusable technique; over MCP an agent can list and run Techniques, and no tool creates one. flora_list_models returns 25 models by default. Models in the price table include GPT Image 2.5, Seedance 2.5, Veo 3.1, ElevenLabs v3 and Tripo; the site says 50+ models and the pricing page 60+. Plans are subscriptions with a dollar usage budget (Starter $18, Pro $50, Max $200 a month; quarterly and yearly billing are discounted), the budget does not carry over, and the free plan is limited complimentary text and image generations with no video. The terms assign output rights to the user and say fees are not refunded. Operated by Flora and Fauna Flowershop, Inc. under New York law; in the official MCP Registry as ai.flora/flora since October 2026. For per-second reseller pricing instead of a workspace, compare fal and replicate."
+  },
+  {
+    "slug": "poyo",
+    "name": "PoYo MCP",
+    "vendor": "PoYo (GoSea Technology Limited)",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Pay-as-you-go model hub: search 160+ video, image, music, speech and 3D models, read prices, run jobs.",
+    "description": "PoYo resells third-party generation models behind one API key. Its official server lets an agent search the catalogue, read a model's input schema and price, upload a reference file, then run a model or submit a long job and come back to it later with the job tools. The catalogue and price tools answer without a key, so an agent can cost a shot list before anyone signs up.",
+    "capabilities": [
+      "model-search",
+      "schema-inspection",
+      "pricing",
+      "multi-model-generation",
+      "text-to-video",
+      "image-to-video",
+      "text-to-image",
+      "music-generation",
+      "tts",
+      "3d-generation",
+      "file-upload",
+      "async-jobs",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "poyo_search_models",
+      "poyo_get_model_schema",
+      "poyo_get_pricing",
+      "poyo_run_model",
+      "poyo_submit_job",
+      "poyo_check_job",
+      "poyo_list_jobs",
+      "poyo_upload_file",
+      "poyo_chat",
+      "poyo_account"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http poyo https://api.poyo.ai/mcp --header \"Authorization: Bearer $POYO_API_KEY\"",
+      "remote_url": "https://api.poyo.ai/mcp",
+      "remote_headers": [
+        "Authorization"
+      ],
+      "stdio_command": "npx -y @poyoapi/mcp"
+    },
+    "auth": {
+      "type": "api_key",
+      "env_var": "POYO_API_KEY",
+      "key_url": "https://poyo.ai/dashboard/api-key"
+    },
+    "pricing": "credits",
+    "pricing_note": "Pay as you go with no monthly fee: 1 credit is $0.005 and credits do not expire. Seedance 2.5 starts at $0.085 a billed second.",
+    "links": {
+      "repo": "https://github.com/PoyoAPI/poyo-devtools",
+      "docs": "https://docs.poyo.ai",
+      "site": "https://poyo.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Generated files are kept for 3 days and uploads for 72 hours, so download each output as it finishes.",
+      "No spend gate: poyo_run_model and poyo_submit_job take no quote or confirm parameter. Asking first is left to the agent.",
+      "A general reseller: what it adds over other hubs is keyless catalogue and price lookup, not a film-specific feature."
+    ],
+    "notes": "Checked 4 Dec 2026; submitted by the vendor in issue #273. https://api.poyo.ai/mcp answered an anonymous initialize (serverInfo PoYo AI Models 1.30.0) and tools/list returned the 10 tools above, so the names are from the live server. Generation needs an API key from the dashboard, sent as a Bearer token; there is no OAuth. The vendor's Claude Code command expands the key into the saved config. The stdio package is @poyoapi/mcp (0.1.24, published 26 Nov 2026, source in PoyoAPI/poyo-devtools) and reads POYO_API_KEY. No generation was run for this check. The tool descriptions tell the agent to get the user's confirmation before spending, but nothing on the server enforces it. Pricing is published: 1 credit is $0.005, credits do not expire, unused credits are refundable within 7 days less processing fees, Seedance 2.5 is from $0.085 a billed second and MAGI-2 1080p is $0.080 a second. Minimum top-up and any signup credit are not stated. The model count varies by page (150+, 169 and 172, of which 35 are chat models), and some models on the pricing page are marked coming soon. Named models include Seedance 2.5, Veo 3.1, Kling 4.0, GPT Image 2.6, Nano Banana 2.1, Seedream 5.5, Hunyuan 3D and Suno. Outputs are accessible for 3 days and uploads expire after 72 hours. The terms leave output rights with the user. Operated by GoSea Technology Limited, Hong Kong; domain registered February 2025; in the official MCP Registry as ai.poyo/mcp. For hubs with a longer record, see fal and replicate."
   }
 ]
