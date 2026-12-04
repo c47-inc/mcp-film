@@ -980,5 +980,62 @@
       "Most models stop at about 15 seconds a clip; Seedance 2.5, Kling 4.0 and Wan 3.0 reach 30."
     ],
     "notes": "New to the directory. OpenArt's MCP was already covered in an OpenArt blog post dated 20 Aug 2026, and the setup page is current: its model list now names Seedance 2.5, Kling 4.0 and Nano Banana 2.1. Endpoint checked 28 Nov 2026: an anonymous initialize at https://mcp.openart.ai/mcp returned 401 with a protected-resource document naming openart.ai as the authorization server (scope full_access). So it is live and needs sign-in. Because of that, no tool names are listed here, and the vendor pages describe features (Smart Shot, Extend Video, Replace Background, Relight Video, Dub Video, plus ad templates such as UGC Ads and TV Commercial) rather than function names. Smart Shot is the reason to pick it over a bare model hub. It drafts a plan with reference views, set, top-down camera map, storyboard frames and lighting notes, and you are billed for the video only after you approve the plan. Claude Code: the vendor documents the OpenArt-AI/skills plugin (`/plugin marketplace add OpenArt-AI/skills`, then `/plugin install openart@openart`, then sign in from /mcp), which bundles this connector with skills. The `claude mcp add` line above is the plain-connector equivalent and is not on the vendor page. Pricing page, 28 Nov 2026: Starter $14, Plus $34, Pro $56, Wonder $240 a month on monthly billing. The page shows no free plan, and its structured data disagrees with the displayed annual prices. The vendor's pages are inconsistent on model versions (Gemini Omni 1.1 versus 1.2 Flash), so trust what the connected server offers. The MIT CLI at github.com/OpenArt-AI/cli installs through a curl-pipe-to-shell script. For pay-per-call access to most of the same models without a subscription, compare fal or RunAPI."
+  },
+  {
+    "slug": "zebracat",
+    "name": "Zebracat MCP",
+    "vendor": "Zebracat AI",
+    "official": true,
+    "category": "video-generation",
+    "featured": false,
+    "tagline": "Idea, script or link to a finished short with voiceover, music and captions, quoted before it spends.",
+    "description": "Zebracat's official remote server makes whole videos, not shots. Give it a brief, a script, a link or a voiceover file and it plans the piece, quotes the price, and on confirmation assembles visuals, AI voice, music and captions into a 1080p vertical, horizontal or square video. Further tools translate a finished video, clone the structure of an existing one, swap a character, search reference videos for inspiration, and schedule the result to social accounts. For a filmmaker it is a social-cutdown and explainer machine: the edit decisions are the service's, not yours.",
+    "capabilities": [
+      "script-to-video",
+      "text-to-video",
+      "voiceover",
+      "captioning",
+      "background-music",
+      "video-translation",
+      "social-publishing",
+      "scheduled-publishing",
+      "cost-gates",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "create_video",
+      "generate_video",
+      "get_video",
+      "translate_video",
+      "clone_video",
+      "swap_character",
+      "search_inspiration",
+      "schedule_post"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http zebracat https://mcp.zebracat.ai/mcp",
+      "remote_url": "https://mcp.zebracat.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a Zebracat account, which spends plan credits; or an API key from https://studio.zebracat.ai/developers sent as X-API-KEY or a Bearer token, which spends a separate pay-as-you-go dollar balance."
+    },
+    "pricing": "freemium",
+    "pricing_note": "One free watermarked video of up to 40 seconds. Paid plans from $39 a month ($23 billed yearly) for 15 videos and 350 animation credits.",
+    "links": {
+      "repo": "https://github.com/zebracatai/skills",
+      "docs": "https://www.zebracat.ai/mcp",
+      "site": "https://www.zebracat.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "The quote step can be bypassed: create_video with auto_generate skips it, and the vendor's docs disagree on whether clone_video quotes first.",
+      "A finished-video generator, not a shot tool: the service picks and assembles the visuals, and stock footage is one of the media types.",
+      "The free video is watermarked, 40 seconds and without commercial rights; the terms say no refunds and license your content to Zebracat."
+    ],
+    "notes": "Checked 4 Dec 2026 against zebracat.ai/mcp, the API guide at api.zebracat.ai/docs/guides/mcp.md, the pricing page, terms, imprint and the endpoint; submitted in issue #282. https://mcp.zebracat.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server publishes a registration endpoint, S256 PKCE and four scopes (video:read, video:write, publish:write, account:read). tools/list needs an account, so tool names are from the vendor's pages, which do not agree on a count: the MCP page and the skills repo list 54 tools in seven groups, and the API guide's table has about 107 rows including media, workflow and legacy tools. The spend gate is real as documented: generate_video without confirmed: true returns the quote and awaiting_confirmation, and nothing is spent. The exceptions are create_video with auto_generate set, which goes straight through, and clone_video, which the guide lists as price-then-confirm and the skill file says has no quote step. Which balance a call spends depends on how you connected: OAuth draws plan credits, an API key draws a separate dollar balance. Free accounts can plan over OAuth, capped at 10 plans a day. Aspect is vertical, horizontal or square, despite the submission's vertical-only description; export is 1080p. Length limits disagree across the pricing page: the comparison table gives 2 minutes on the entry plan and 5 above it, and the top plan's card says up to 10 minutes. Plans: Cat Mode $39 a month or $23 billed yearly (15 videos, 350 animation credits), Super Cat $99 or $59 (40 videos, 1,400), Unlimited Cat $199 or $119 (3,600 credits), Enterprise from $599. The MCP page's own free terms contradict the pricing page, with a card saying about 60 seconds and a footer offering a 7-day trial. Character swap and motion graphics need a paid plan. Publishing covers TikTok, Instagram, YouTube and Facebook among other platforms, posts immediately unless schedule_time is set, and needs the accounts connected in the dashboard first. Models named on the MCP page are Seedance 2.5, Google Veo and Kling 3.0 for video and Nano Banana 2 for images; the voice provider is not named. An API key may run 3 videos at once. Credit expiry and rollover are not stated. Zebracat AI UG (haftungsbeschränkt) is a German company at the Merantix AI Campus in Berlin; the terms are under German law. In the official MCP Registry as ai.zebracat/zebracat since 2 Dec 2026; the repo holds MIT-licensed agent skills, and the server is closed."
   }
 ]
