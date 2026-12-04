@@ -2298,5 +2298,54 @@
       "No company is named in the terms and the domain dates from May 2026. Tool names are from the vendor's page, not a live tools/list."
     ],
     "notes": "Checked 4 Dec 2026 against newscene.ai/mcp (dated 30 Nov 2026), llms.txt, the FAQ, the terms and the endpoint; submitted in issue #270. https://newscene.ai/api/agent-editor/mcp answers an anonymous initialize with 401 and a Bearer challenge for scopes video:read and video:write; the authorization server publishes a registration endpoint and S256 PKCE. tools/list needs an account, so the names here are from the vendor's page, which says the connector offers 48 tools, 28 read-only and 20 that change projects or files. Beat sync is real as documented (detect_audio_beats, get_audio_cues, resolve_timing), as are transitions and native text, shape, caption and effect layers. The submission's 'realistic 3D camera moves' appears only in llms.txt as an editor feature; no camera tool is named, so it may sit inside apply_edits or not be reachable at all. The vendor says the connector does not generate AI images, video or audio. The assistant's edits run in an open, signed-in editor tab on the same account, the assistant receives your profile name and email, and an approved connection expires after 30 days. Free exports are up to 1080p with a small NewScene mark and a subscription exports up to 4K without it; export format is not stated and plan prices load client-side, so none could be read. The terms name only newscene.ai, operating from California under California law; no MCP Registry record and no public repo were found. For editing footage rather than motion design, compare clueso, chatcut and vidmoat."
+  },
+  {
+    "slug": "cutvoke",
+    "name": "CutVoke",
+    "vendor": "frankShan001 (author, open source)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Open-source desktop video editor with a built-in MCP server: agent and human share one timeline.",
+    "description": "CutVoke is a local, MIT-licensed desktop editor on an FFmpeg engine, with a stdio MCP server in the same package. An agent edits a real multi-track, non-destructive timeline through revisioned commands: it takes an edit lease, previews a command as a dry run, applies it, and can undo. The editor then opens the same project in the GUI to finish by hand, with no export and re-import in between, and nothing leaves the machine.",
+    "capabilities": [
+      "timeline-editing",
+      "video-editing",
+      "nle-control",
+      "local-first",
+      "ffmpeg",
+      "version-history",
+      "human-review-handoff"
+    ],
+    "tools_sample": [
+      "edit_lock",
+      "command_preview",
+      "command_apply",
+      "export"
+    ],
+    "install": {
+      "claude_code": null,
+      "remote_url": null,
+      "stdio_command": "Multi-step: install the desktop build from https://github.com/frankShan001/CutVoke/releases, then register its bundled engine, e.g. `claude mcp add cutvoke --scope user -e CUTVOKE_HOME=... -- /absolute/path/to/cutvoke-engine mcp --data /absolute/path/to/data/projects.sqlite`. From source: `pip install -e .`, then `cutvoke-mcp --data <data dir>`. Not on PyPI."
+    },
+    "auth": {
+      "type": "local-app",
+      "env_var": null,
+      "key_url": "No account for local editing. Install the desktop app from https://github.com/frankShan001/CutVoke/releases"
+    },
+    "pricing": "free",
+    "links": {
+      "repo": "https://github.com/frankShan001/CutVoke",
+      "docs": "https://github.com/frankShan001/CutVoke/blob/main/docs/integrations/claude-code.md",
+      "site": null
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Alpha: every release so far is a prerelease (v0.3.6, 16 Nov 2026), from one maintainer in a repo opened in September 2026.",
+      "macOS builds are ad-hoc signed, not notarized, and the package is not on PyPI: install from a release or from source.",
+      "The MCP guide and many tool descriptions are in Chinese, and released builds can lag the tool set on main."
+    ],
+    "notes": "Checked 4 Dec 2026 from the repository, its docs and the GitHub API; submitted by the author in issue #198. Nothing was downloaded or run, so this is a reading of source and docs, not a test of the editor. The repo is MIT with a LICENSE file, 60 stars, 596 commits and a push the same day; all commits are from one author. Releases ship desktop packages for Windows x64, macOS arm64 and x64, and Linux x64, with checksums; all are marked prerelease, and the project classifies itself as alpha. Desktop packages bundle FFmpeg, which is GPLv3; source installs need FFmpeg on PATH. The package is not on PyPI, and the releases carry no wheel. The server's tool set on main is at least 46 tools across three source files, including edit_lock, command_preview, command_apply and export. Undo and the pre-export check are commands (history.undo and project.preflight) run through command_apply, not tools of their own. The README says local editing needs no account; a search of docs and source found no telemetry or paid tier, which is not a full audit. pyproject reads 0.3.7 while the latest release is 0.3.6, and the docs say the download is not a build of current main. Listed as official because the author maintains both the editor and its server. For a hosted timeline instead of a local one, compare vidmoat and clueso; for a mature local NLE, see davinci-resolve."
   }
 ]
