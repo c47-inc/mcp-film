@@ -531,5 +531,60 @@
       "No public tool list: tools/list needs auth and the docs describe capabilities, not tool names."
     ],
     "notes": "Checked 27 Nov 2026 against mstudio.ai's MCP page, auth.md, API docs and pricing page. The endpoint answers initialize with a 401 Bearer challenge pointing at protected-resource metadata (scope mcp:use), and the server card lists one streamable-HTTP remote supporting protocol revisions up to 2025-11-25. tools_sample is null because tools/list needs an account and no page names the tools; the MCP page lists capabilities only (films, scripts and shot lists, characters, director styles, storyboard pictures, clips, voiceover, music and SFX, timeline re-cuts, export). The vendor's documented setup is a connector URL with OAuth sign-in; the Claude Code command here is the standard HTTP form for that URL, not one the vendor publishes. Clients that cannot open a browser can use an sk_live_ API key as a Bearer token. Pricing does not match across the site: the MCP page says plans from $27/mo, but the pricing page offers only a $1 24-hour trial (script, 10-shot storyboard and 10 clips; exports carry the mstudio.ai watermark) that becomes a $99/mo plan ($79.20 billed yearly, 75 min of AI video a month) unless cancelled, with $199 and $249 tiers above it. MCP generation draws on the same plan quota and wallet as the editor; the vendor says the assistant is instructed to confirm before bulk renders, which is a prompt, not a server-enforced gate. The Unlimited plan has no REST API but does get MCP, capped at 30 create or generate calls a minute. Video comes from MiniMax H3 (self-hosted) or Gemini Omni 1.1 Flash; images from FLUX, GPT Image, Nano Banana 2, Grok Image or Seedream; voice from ElevenLabs, GPULab or OpenAI. Built by ModelsLab, launched June 2026, closed source and hosted only. For a pay-as-you-go alternative with server-enforced spend quotes, see reverie-movies; for a larger model shelf, martini."
+  },
+  {
+    "slug": "plot-party",
+    "name": "Plot Party MCP",
+    "vendor": "Plot Party (Third Space AI Inc.)",
+    "official": true,
+    "category": "studio",
+    "featured": false,
+    "tagline": "Microdrama studio's hosted MCP: image, video and voice jobs on its model shelf, billed in Plot Points.",
+    "description": "Plot Party is a browser studio for serialized short drama, and its hosted server exposes the generation layer underneath: an agent reads the live model catalogue as plotparty:// resources, uploads character or scene references, checks the credit balance, starts image, video or audio jobs and polls for the result. Outputs land in the same Plot Party workspace, so the agent can stock a project with shots and a human can cut them in the web editor.",
+    "capabilities": [
+      "text-to-image",
+      "text-to-video",
+      "image-to-video",
+      "tts",
+      "multi-model-generation",
+      "file-upload",
+      "async-jobs",
+      "credit-balance",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "generate_image",
+      "generate_video",
+      "generate_audio",
+      "upload_image",
+      "create_image_upload_link",
+      "get_tool_result",
+      "get_credit_balance"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http plotparty https://plotparty.ai/mcp",
+      "remote_url": "https://plotparty.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a Plot Party account (scopes mcp:read and mcp:tools), or a token generated after sign-in at https://plotparty.ai/guide/mcp and sent as a Bearer token"
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free accounts get a small Plot Points allowance, non-commercial and watermarked. Paid plan prices load in the browser and could not be read.",
+    "links": {
+      "repo": "https://github.com/kayee-rgb/plot-party-mcp",
+      "docs": "https://plotparty.ai/guide/mcp",
+      "site": "https://plotparty.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Generation layer only: seven tools for image, video and audio jobs, uploads and polling. Drama Studio and 3D Snowglobe stay in the browser.",
+      "The 401 challenge points at a metadata URL that returns 404. The standard well-known paths answer, but a strict client may fail discovery.",
+      "Free use is non-commercial with watermarked exports, and the pricing page shows no dollar figures to a fetcher. Check the plan card before you commit."
+    ],
+    "notes": "Checked 4 Dec 2026 against plotparty.ai/guide/mcp, llms.txt, the terms and help pages, and the endpoint; submitted by the vendor in PR #263. https://plotparty.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge for scopes mcp:read and mcp:tools. The resource_metadata URL in that challenge (https://plotparty.ai/mcp/.well-known/oauth-protected-resource) returns 404, while /.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server both answer, the latter with a registration endpoint and S256 PKCE. tools/list needs an account, so the seven tool names and six plotparty:// resources (info, models, three category filters and models/id/{model_id}) are the vendor's guide, not a live listing. The site says it integrates 13 models, among them Seedance 2.5, Kling 4.0, Veo 3.1, MiniMax H3, Gemini Omni Flash, Nano Banana 2, GPT Image 2.5, Midjourney and Grok Imagine, but the MCP guide names none of them: read plotparty://models to see what an agent can actually call. Whether dubbing is reachable is unclear, since one vendor page says MCP can trigger 40-language dubbing and no dubbing tool appears among the seven. There is no quote or confirm step; get_credit_balance is the only check before a job spends Plot Points. Pricing: the free tier is described as a small allowance on standard models for non-commercial use, the comparison table shows a dash for free image and video generation, and exports are watermarked until you pay. Paid plan cards (Pro, Platinum, Ultra) load client-side and returned no prices; Pro is listed at 3,000 Plot Points, described as 60 video or 300 image generations, and auto-reload is $0.012 a credit. Subscription points do not roll over, and purchased credits are non-refundable and expire after a year. The terms let the vendor use non-private content, and usage data to train models. The Claude Code command comes from the README of github.com/kayee-rgb/plot-party-mcp, a config-only MIT repo (an .mcp.json and a README, no server code) on a personal account created the same day as the repo, 30 Nov 2026; plotparty.ai links to it, which is what ties it to the vendor. Operated by Third Space AI Inc., California; domain registered July 2025; not in the official MCP Registry. For a studio whose MCP also drives the timeline, see mstudio."
   }
 ]
