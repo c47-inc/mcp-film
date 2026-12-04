@@ -1721,5 +1721,62 @@
       "A reseller about a year old (domain registered Nov 2025), with no source repo and no MCP Registry record."
     ],
     "notes": "Checked 4 Dec 2026; submitted on the vendor's behalf in PR #262. https://mcp.apixo.ai/mcp answered an anonymous initialize (serverInfo apixo-ai 0.1.0) and tools/list returned the 14 tools above. The submission and parts of the docs use apixo_-prefixed names, and the docs table lists 12; the live names are unprefixed, and upload_reference and get_model_pricing are live but undocumented. Seven tools start a billable task (generate_task, generate_image, generate_video, generate_music, generate_speech, clone_voice, design_voice); those need the browser OAuth sign-in, and the vendor says an API key does not work for MCP. No paid generation was run for this check. Billing is a USD balance, not credits: top-ups from $30, or Plus $19, Pro $59 and Max $129 a month ($17, $53 and $116 billed yearly), all feeding the same balance. A free trial balance exists only for accounts created with Google sign-in on a Gmail address, and the amount is not stated. Published per-second prices for Kling 2.6 are $0.066 without sound and $0.132 with it, but the pricing page says the quote shown before generation is the authoritative figure. The price list names Veo 3.1, Kling 4.0, Seedance 2.5, Wan 3.0, MiniMax H3 and Runway Gen-4 Turbo for video, Nano Banana Pro, Midjourney, Seedream 5.5 and FLUX for images, and Suno V6, MiniMax Speech 2.8 and CosyVoice 3.5 for audio. APIXO is a reseller: the models are other vendors', and its FAQ says commercial use depends on the licence of the selected model and your rights to the inputs. Refunds cover unused balance within 14 days, and the terms say a timeout or polling failure does not establish that no charge occurred. No retention period is stated. The catalogue also carries a video watermark remover, which is a rights question before it is a tool. Operated by ECHOFLUX LLC, a Wyoming company at a registered-agent address, under terms governed by English law. The npm package @apixo/mcp-server is the older local server and the vendor says it is no longer needed. For a hub with a longer record, see fal or replicate."
+  },
+  {
+    "slug": "flora",
+    "name": "FLORA MCP",
+    "vendor": "FLORA (Flora and Fauna Flowershop, Inc.)",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Creative canvas with 50+ image, video, audio and 3D models: batches of 20, results on a shared board.",
+    "description": "FLORA is a node canvas for creative teams, and its official remote server lets an agent work on the same boards: list workspaces and projects, pick from the model shelf, start up to 20 generations in one call, upload assets and run saved Techniques. Results arrive as nodes on the canvas, where a director or editor can review takes and re-run the ones that miss. That shared surface, rather than the model list, is what separates it from a reseller.",
+    "capabilities": [
+      "multi-model-generation",
+      "text-to-image",
+      "text-to-video",
+      "image-to-video",
+      "batch-generation",
+      "canvas-collaboration",
+      "cost-estimation",
+      "model-search",
+      "file-upload",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "flora_list_workspaces",
+      "flora_list_projects",
+      "flora_list_models",
+      "flora_create_generations",
+      "flora_list_generations",
+      "flora_create_asset",
+      "flora_run_technique",
+      "flora_get_usage"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http flora https://agents.flora.ai/mcp",
+      "remote_url": "https://agents.flora.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a FLORA account (dynamic client registration). Headless clients can send a FLORA API key instead."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free plan covers text and image models only. Video needs a paid plan: Starter $18, Pro $50 or Max $200 a month, each a dollar budget that resets monthly.",
+    "links": {
+      "repo": null,
+      "docs": "https://docs.flora.ai/mcp",
+      "site": "https://flora.ai"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Video needs a paid plan, the monthly dollar budget resets instead of rolling over, and the terms say fees are not refunded.",
+      "The price quote is optional: flora_create_generations spends unless the call sets quote: true.",
+      "Not the cheap route to a model: Seedance 2.5 is listed at $9.93 a generation at 720p, from $0.93 to $17.80 by settings."
+    ],
+    "notes": "Checked 4 Dec 2026 against docs.flora.ai (MCP, tools, pricing and model-pricing pages), the terms and the endpoint; submitted by the vendor in issue #235. https://agents.flora.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata, and the authorization server publishes a registration endpoint. tools/list needs an account, so tool names come from the vendor's tool reference, which lists about 58 flora_ names; some may be gated by plan. flora_create_generations starts 1 to 20 generations on a canvas in one call. The submission says FLORA quotes the cost in dollars before any run: the quote exists, as an optional quote parameter on that tool, and a call without it spends. The submission also says a look can be saved as a reusable technique; over MCP an agent can list and run Techniques, and no tool creates one. flora_list_models returns 25 models by default. Models in the price table include GPT Image 2.5, Seedance 2.5, Veo 3.1, ElevenLabs v3 and Tripo; the site says 50+ models and the pricing page 60+. Plans are subscriptions with a dollar usage budget (Starter $18, Pro $50, Max $200 a month; quarterly and yearly billing are discounted), the budget does not carry over, and the free plan is limited complimentary text and image generations with no video. The terms assign output rights to the user and say fees are not refunded. Operated by Flora and Fauna Flowershop, Inc. under New York law; in the official MCP Registry as ai.flora/flora since October 2026. For per-second reseller pricing instead of a workspace, compare fal and replicate."
   }
 ]
