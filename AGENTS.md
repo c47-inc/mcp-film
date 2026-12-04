@@ -50,8 +50,14 @@ before anything is listed.
 
 ## Hard rules
 
-1. **Scheduled agents change `data/` only.** Code, templates, styles, and
-   workflows are changed by humans or in interactive sessions a human started.
+1. **Scheduled agents in GitHub Actions change `data/` only.** Code, templates,
+   styles, and workflows are changed by humans or in interactive sessions a
+   human started. One exception, granted by the owner on 2026-12-03: the daily
+   upkeep run (a scheduled session on the owner's machine, not a workflow) may
+   change and merge code, templates, styles, scripts and docs once `npm test`
+   passes. It still leaves these to the owner: `.github/workflows/`, version
+   bumps to `packages/mcp-server/package.json` (they publish a release), how
+   the sponsor is ranked or described, and code from outside contributors.
 2. **Never invent.** Every URL, install command, star count, and claim must come
    from a primary source you actually checked (repo, npm/PyPI, vendor docs). If
    you can't verify something, write `null` and say why in `notes`.
