@@ -104,13 +104,13 @@
     "pricing": "freemium",
     "links": { "repo": "https://github.com/tadasant/mcp-server-stability-ai", "docs": null, "site": null },
     "added": "2026-06-11",
-    "verified": "2026-10-09",
+    "verified": "2026-12-04",
     "caveats": [
       "Unaffiliated with Stability AI, which ships no official MCP; beware the Stability MCP Server listings for the unrelated blockchain.",
       "Aging: npm 0.2.0 dates from Mar 2025 and the last push from Jun 2025, though the REST API it wraps has not moved under it.",
       "Per-tool cost runs roughly $0.01 to $0.25 in Stability credits."
     ],
-    "notes": "MIT, 84 stars, not archived; unaffiliated with Stability AI, which still ships no official MCP — re-checked 9 Oct 2026, the Stability-AI GitHub org has no MCP repo, so every Stability server on the market is a community wrapper, and this is the one with the deepest tool coverage. Beware the name collision: 'Stability MCP Server' listings for nuljui/stbl-mcp are for the Stability blockchain, not image generation. Aging: npm latest is still 0.2.0 from Mar 2025 and the last push landed Jun 24 2025 — over fifteen months cold, though the REST API it wraps has not moved under it. Supports IMAGE_STORAGE_DIRECTORY for writing outputs to disk. Per-tool cost runs roughly $0.01-$0.25 in Stability credits; confirm current rates at platform.stability.ai."
+    "notes": "MIT, 84 stars, not archived; unaffiliated with Stability AI, which still ships no official MCP — re-checked 4 Dec 2026, the Stability-AI GitHub org has no MCP repo, so every Stability server on the market is a community wrapper, and this is the one with the deepest tool coverage. Beware the name collision: 'Stability MCP Server' listings for nuljui/stbl-mcp are for the Stability blockchain, not image generation. Aging: npm latest is still 0.2.0 from Mar 2025 and the last push landed Jun 24 2025 — over seventeen months cold, though the REST API it wraps has not moved under it. Supports IMAGE_STORAGE_DIRECTORY for writing outputs to disk. Per-tool cost runs roughly $0.01-$0.25 in Stability credits; confirm current rates at platform.stability.ai."
   },
   {
     "slug": "ideogram",
