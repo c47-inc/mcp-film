@@ -92,8 +92,8 @@
     "official": false,
     "category": "3d-vfx",
     "featured": false,
-    "tagline": "Third-party Unreal MCP for UE 5.5+, with a hosted 50-tool option Epic's server has no answer to.",
-    "description": "Two modes: a hosted 'Flop MCP' over streamable HTTP with 50+ tools across Blueprint authoring, materials, VFX, animation, landscape, AI/behaviour trees, cinematics and PCG, and an open-source local Python server plus C++ plugin with a smaller scene-level toolset. The reason to reach for it over Epic's first-party server is engine coverage — UE 5.5 through 5.7 — and Blueprint authoring depth.",
+    "tagline": "Third-party Unreal MCP for UE 5.5 to 5.7: an open-source local server. Its hosted 50-tool mode is down.",
+    "description": "An open-source local Python server plus a C++ editor plugin, with tools for Blueprint node graphs, actors, materials, physics and one-call structures such as towns, castles and mazes. The reason to reach for it over Epic's first-party server is engine coverage, UE 5.5 through 5.7. It was listed for a second mode as well, a hosted 'Flop MCP' with 50+ tools across Blueprint authoring, VFX, animation, landscape and cinematics; that endpoint has returned HTTP 503 since 31 Oct 2026 and is no longer offered here as a remote.",
     "capabilities": [
       "3d-scene-control",
       "blueprint-authoring",
@@ -101,21 +101,26 @@
       "virtual-production"
     ],
     "tools_sample": [
-      "bp_create",
-      "bp_variable",
-      "bp_nodes",
+      "create_blueprint",
+      "add_node",
+      "connect_nodes",
+      "compile_blueprint",
+      "get_actors_in_level",
+      "set_actor_transform",
+      "apply_material_to_actor",
       "create_town",
-      "create_castle"
+      "create_castle_fortress",
+      "create_maze"
     ],
     "install": {
       "claude_code": null,
-      "remote_url": "https://agent.flopperam.com/mcp",
-      "stdio_command": null
+      "remote_url": null,
+      "stdio_command": "Multi-step, local mode: git clone https://github.com/flopperam/unreal-engine-mcp, open the bundled FlopperamUnrealMCP project or copy UnrealMCP/ into your project's Plugins folder and enable it, then point your client at `uv --directory /path/to/unreal-engine-mcp/Python run unreal_mcp_server_advanced.py`. Python 3.12+, UE 5.5+."
     },
     "auth": {
-      "type": "api_key",
+      "type": "none",
       "env_var": null,
-      "key_url": "https://flopperam.com/account (hosted mode); local mode is free but requires compiling the bundled UnrealMCP C++ plugin"
+      "key_url": "No key for local mode. Hosted mode used an API key from https://flopperam.com/account, but its endpoint has been down since 31 Oct 2026."
     },
     "pricing": "freemium",
     "links": {
@@ -126,12 +131,12 @@
     "added": "2026-06-11",
     "verified": "2026-12-04",
     "caveats": [
-      "The hosted endpoint has returned HTTP 503 since 31 Oct 2026: 35 daily probes in a row, and our own check on 4 Dec. Treat hosted mode as down.",
+      "The hosted endpoint has returned HTTP 503 since 31 Oct 2026, so it is no longer listed as a remote. Local mode is what works.",
       "The open-source half is parked: no code commit since Jun 2026, and the repo has no LICENCE file despite the README's MIT line.",
       "Flopperam was acquired by Aura, which now ships its own local MCP servers in a Fab plugin; nothing there mentions this endpoint.",
       "ChiR24/Unreal_mcp is the most actively maintained community option if you need current commits."
     ],
-    "notes": "Hosted mode is down at the moment, and nobody has said why. The daily probe has had HTTP 503 from https://agent.flopperam.com/mcp on 35 checks in a row through 4 Dec 2026 (last good answer 30 Oct 2026). We got the same 503 by hand every day from 2 Nov to 4 Dec 2026. A 503 is not a 401, so this is an outage, not a key problem. No shutdown notice exists anywhere: on 27 Nov the README still called the hosted server actively developed and still documented the endpoint, the API-key route (flopperam.com/account) and per-client config. On 7 Nov flopperam.com/docs still carried its MCP section with no notice, and web searches from 6 Nov to 4 Dec found no shutdown or outage notice. A full month in, status stays active only because nobody has announced anything and the open-source local mode still works as published. If you need hosted Unreal tooling today, this is not it. Ownership: the README says Flopperam has been acquired by Aura and points development at tryaura.dev. Aura's product page sells an agent for Unreal 5.4+ and Unity 5/6, working in the editor, Claude Code, Codex and IDEs, with a two-week free trial and $10 of premium credit, and it still never mentions this endpoint. Aura's direction is now visible, though: its Unreal plugin on Fab (publisher Ramen VR, UE 5.4-5.8, checked 17 Nov 2026) installs two local MCP servers, unreal_inspector (read-only) and unreal_editor (authoring), usable from Claude Code, Codex, Cursor or any MCP client, with MCP tool use unlimited on a free Aura login and a bundled year of Indie ($10/month after). That reads like the successor to hosted Flop MCP, but nobody has said so, and the listing gives no connection details until you install the Aura client app. Re-checked 4 Dec 2026: 1.12k stars, last commit still 26 Jun 2026, repo not archived, README unchanged (it still recommends the hosted endpoint and calls the hosted server actively developed), so the open-source half is parked. The README's licence line says MIT, but the repo contains no LICENCE file, so the grant is unconfirmed. Local mode requires compiling the bundled UnrealMCP C++ plugin. Landscape: Epic ships a first-party server for UE 5.8 (unreal-mcp-epic). chongdashu/unreal-mcp is the most-starred but has not been pushed since Apr 2025. ChiR24/Unreal_mcp (MIT, TypeScript plus a C++ Automation Bridge plugin, ~1.08k stars, last push 3 Dec 2026, UE 5.9 plugin builds added 10 Nov, not archived) is the most actively maintained community option, and the one to use while this endpoint is down."
+    "notes": "4 Dec 2026: the hosted URL, https://agent.flopperam.com/mcp, was taken out of this listing's install block after 35 failed daily probes in a row, so that agents reading the remotes list are not handed a dead endpoint. The install path, auth and tool names above now describe local mode, from the repo's README and LOCAL_SETUP.md; the earlier tool sample mixed hosted and local names. Put the URL back if it answers again. Hosted mode is down at the moment, and nobody has said why. The daily probe has had HTTP 503 from https://agent.flopperam.com/mcp on 35 checks in a row through 4 Dec 2026 (last good answer 30 Oct 2026). We got the same 503 by hand every day from 2 Nov to 4 Dec 2026. A 503 is not a 401, so this is an outage, not a key problem. No shutdown notice exists anywhere: on 27 Nov the README still called the hosted server actively developed and still documented the endpoint, the API-key route (flopperam.com/account) and per-client config. On 7 Nov flopperam.com/docs still carried its MCP section with no notice, and web searches from 6 Nov to 4 Dec found no shutdown or outage notice. A full month in, status stays active only because nobody has announced anything and the open-source local mode still works as published. If you need hosted Unreal tooling today, this is not it. Ownership: the README says Flopperam has been acquired by Aura and points development at tryaura.dev. Aura's product page sells an agent for Unreal 5.4+ and Unity 5/6, working in the editor, Claude Code, Codex and IDEs, with a two-week free trial and $10 of premium credit, and it still never mentions this endpoint. Aura's direction is now visible, though: its Unreal plugin on Fab (publisher Ramen VR, UE 5.4-5.8, checked 17 Nov 2026) installs two local MCP servers, unreal_inspector (read-only) and unreal_editor (authoring), usable from Claude Code, Codex, Cursor or any MCP client, with MCP tool use unlimited on a free Aura login and a bundled year of Indie ($10/month after). That reads like the successor to hosted Flop MCP, but nobody has said so, and the listing gives no connection details until you install the Aura client app. Re-checked 4 Dec 2026: 1.12k stars, last commit still 26 Jun 2026, repo not archived, README unchanged (it still recommends the hosted endpoint and calls the hosted server actively developed), so the open-source half is parked. The README's licence line says MIT, but the repo contains no LICENCE file, so the grant is unconfirmed. Local mode requires compiling the bundled UnrealMCP C++ plugin. Landscape: Epic ships a first-party server for UE 5.8 (unreal-mcp-epic). chongdashu/unreal-mcp is the most-starred but has not been pushed since Apr 2025. ChiR24/Unreal_mcp (MIT, TypeScript plus a C++ Automation Bridge plugin, ~1.08k stars, last push 3 Dec 2026, UE 5.9 plugin builds added 10 Nov, not archived) is the most actively maintained community option, and the one to use while this endpoint is down."
   },
   {
     "slug": "houdini",
