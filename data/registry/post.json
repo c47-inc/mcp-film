@@ -2169,5 +2169,72 @@
     "verified": "2026-11-17",
     "caveats": ["Footage must already be imported into Eddie; the documented tools work on existing sources and do not upload media.", "Import is billed at about 250 credits per footage hour, so a long shoot spends credits before any editing happens.", "The vendor documents claude.ai custom connectors and a ChatGPT plugin, not Claude Code; a bare claude mcp add against the URL is untested by us."],
     "notes": "Verified 17 Nov 2026 against the vendor's install page (heyeddie.ai/mcp) and pricing page. An unauthenticated POST to https://mcp.heyeddie.ai/api/mcp returns 401 with a Bearer challenge, and the protected-resource document names auth.heyeddie.ai as the authorization server, so the endpoint is live and OAuth-only. We have no account, so no live tools/list: the five tool names come from the install page, while No Film School's 27 Aug 2026 launch coverage describes around a hundred tools spanning transcripts, soundbites, assembly, b-roll, captions, music, voiceover, multicam and NLE export. Treat the larger number as the vendor's claim until you see it in your own client. Footage has to be imported into Eddie first. The install page documents no media upload through the assistant, and import is the biggest line on the bill at about 250 credits per footage hour in 15-minute blocks. The pricing page estimates 1,100 to 1,700 credits all-in for a three-hour project. Credits are one-time packs with no subscription: 1,000 for $10, 5,000 for $45, 15,000 for $120 and 50,000 for $350, plus 500 free credits for new accounts. The pricing page says it exports to Premiere Pro, Final Cut Pro and DaVinci Resolve, with Avid Media Composer in beta. Connect: claude.ai custom connector (name 'Eddie AI', the URL above, OAuth client fields left blank), which the vendor says works on every Claude plan including Free, or the Eddie plugin by Press Play Labs in ChatGPT. Closed source. For editing inside a browser NLE instead of handing off to your own, ChatCut and invideo are the closer comparisons."
+  },
+  {
+    "slug": "vidmoat",
+    "name": "Vidmoat MCP",
+    "vendor": "Vidmoat (Buzz Innovations Ltd)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Hosted video editor over MCP: import footage, edit a multi-track timeline, preview frames and render.",
+    "description": "Vidmoat is a browser video editor with an official remote server in front of it. An agent creates a project, imports footage, edits the timeline through one edit_project command set (captions and audio ducking are commands there, not separate tools), runs colour, reframe, dead-air and shot analysis, pulls preview frames to check its own work, and renders MP4, WebM or GIF. The project stays open in the web editor, so a person can take over the same timeline instead of receiving a flattened file.",
+    "capabilities": [
+      "timeline-editing",
+      "video-editing",
+      "captioning",
+      "transcription",
+      "color-grading",
+      "audio-ducking",
+      "reframing",
+      "frame-extraction",
+      "cloud-render",
+      "file-upload",
+      "human-review-handoff",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "create_project",
+      "edit_project",
+      "get_command_schema",
+      "import_media",
+      "create_upload_link",
+      "transcribe",
+      "export_captions",
+      "auto_color",
+      "match_color",
+      "analyze_reframe",
+      "analyze_dead_air",
+      "preview_frame",
+      "preview_strip",
+      "render_project",
+      "get_render_status",
+      "share_export"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http vidmoat https://api.vidmoat.com/api/mcp",
+      "remote_url": "https://api.vidmoat.com/api/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a Vidmoat account on any plan; or an API key (vmk_test_ or vmk_live_) from https://developer.vidmoat.com/developer/apps sent as a Bearer token. Live keys need the Studio plan and an approved app."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free Hobby plan: 40 credits and 8 exports a month at 720p, watermarked. Creator at $19 a month exports clean 4K; API keys need Studio at $49.",
+    "links": {
+      "repo": null,
+      "docs": "https://developer.vidmoat.com/developer/docs/mcp",
+      "site": "https://www.vidmoat.com"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Free exports are 720p with a watermark and a 2-second end card, 8 a month. Test keys return a sample render, not your edit.",
+      "The 133 documented tools go well past editing: buy_credits, social posting, browser sessions and delegate_to_computer. Grant scopes narrowly.",
+      "Young and closed: company incorporated May 2026, domain registered January 2026. Tool names are from the vendor's docs, not a live tools/list."
+    ],
+    "notes": "Checked 4 Dec 2026 against developer.vidmoat.com's MCP, tools, authentication and key docs, the pricing page, terms and privacy policy; submitted by the founder in issue #281. https://api.vidmoat.com/api/mcp answers an anonymous initialize with 401 and a Bearer challenge (realm vidmoat) pointing at protected-resource metadata; the authorization server publishes a registration endpoint and 26 scopes (projects, media, render, ai and others), with both S256 and plain PKCE. Transport is Streamable HTTP as JSON-RPC over POST with no server-sent stream. tools/list needs an account, so the names here come from the vendor's tool reference, which documents 133 core tools plus nine behind a deployment switch, including lip sync and upscaling. The submission said live MCP access needs the Studio plan; the docs say otherwise: any plan can connect over OAuth, and only personal API keys and live developer keys need Studio, a signed developer agreement and app review. Test keys are free on every plan and exercise projects, edits and uploads for real, but renders and generation come back as samples flagged test: true. Plans: Hobby is free (40 credits, 8 exports a month to 720p with a small watermark and a 2-second end card, 200 MB largest upload); Creator $19 a month or $15 billed yearly (1,500 credits, 60 exports then 20 credits each, 4K, no watermark, 2 GB uploads, 5-day trial); Studio $49 or $39 yearly (6,000 credits, unlimited exports, 8 GB uploads, API keys, 5 seats); Studio Max $100 (15,000 credits, 20 GB uploads). The pricing FAQ says image and video generation need Studio while the table lists AI images on Creator. import_media takes at most 512 MB by URL on any plan and larger files go through create_upload_link; transcription covers up to 3 hours; accepted containers are not listed. MCP is limited to 60 calls a minute per account. Beyond editing, the catalogue includes generation (generate_image, generate_video, generate_music, generate_speech), stock search, storyboards, schedule_post, buy_credits, start_browser_session, store_recorder_secret and delegate_to_computer, so an agent holding every scope can spend money and act outside the timeline. The privacy policy keeps the MCP call log for 90 days and media until deleted, the terms say content is not used to train generative models, and the named AI providers are OpenAI, Alibaba Cloud, Anthropic, xAI, Google, Cloudflare and DeepSeek. Accounts are 18 and over. Sign-in runs on Firebase, and the docs warn that users in mainland China may need a VPN. Buzz Innovations Ltd is registered in England (Companies House 17212684, incorporated 12 May 2026); the product is closed source, and the vidmoat GitHub organisation holds a skills repo only. In the official MCP Registry as com.vidmoat/vidmoat since August 2026. For other hosted timelines an agent can edit and a person can reopen, compare clueso and chatcut."
   }
 ]
