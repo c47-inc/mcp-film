@@ -296,5 +296,54 @@
       "Protocol 2026-07-28 is rejected with HTTP 400, and the server source is not public: the repo holds docs and manifests only."
     ],
     "notes": "Checked 7 Nov 2026: initialize answers on protocols 2025-11-25, 2025-06-18 and 2025-03-26 as fake-by-objekts 0.4.9, stateless and without auth, and tools/list returns the eight tools above; a tools/list sent as 2026-07-28 gets HTTP 400. Not listed on 10 Oct 2026 (#85) because the endpoint returned Cloudflare error 1027; that is resolved. It renders nothing itself. The interactive Studio, an MCP Apps widget, owns geometry, photo fitting and master selection, and five of the eight tools are marked app-only; the model sees only open_character_studio, about_objekts and read_portrait_request. The documented render path hands a geometry board and references to ChatGPT's built-in image generator; the vendor's own package README says other clients without a transfer path get downloadable geometry and a portrait prompt. The vendor documents a Claude Code command, but a terminal client cannot show the Studio, so none is given here. Nothing was created or uploaded in this check, so the authoring loop itself is unverified. Likeness is the inconvenient part: it fits geometry from a face photo, reference photos are stored as private project media served by short-lived URLs, and the privacy page (23 Oct 2026) sets no retention period and says nothing about biometric data. The terms limit it to 'fictional adult human identities and authorized reference workflows', with 'do not upload media you are not authorized to use' as the only consent rule, and the adults-only rule is enforced in code only as a minimum apparent age of 18. Get a release before fitting anyone real. Deletion is by email to salute@objekts.ai. objekts is a studio in Barcelona and Moscow, and about_objekts is a pitch for its production services. As with Production Desk, the repo sits on the personal account peach420fuzz, has no licence and holds docs, manifests and smoke tests rather than server source. No official MCP Registry entry yet."
+  },
+  {
+    "slug": "directors-lookbook",
+    "name": "Director's Lookbook",
+    "vendor": "River Road Labs (Matthew R Malham)",
+    "official": true,
+    "category": "story-preproduction",
+    "featured": false,
+    "tagline": "Free, read-only library of 863 named looks that deals a matched style and writes the prompts for it.",
+    "description": "A pre-production reference deck with no account and no key. Describe a scene and it deals one card per slot from film stocks and mediums, camera shots and moves, lenses, lighting, colour palettes and grades, typefaces and music styles, then writes the hand out as image, video and music prompt blocks with a shot list. A lint tool flags clashes such as a black-and-white stock under a colour grade. It writes prompts and generates no media, so it sits in front of whichever generator you use.",
+    "capabilities": [
+      "lookbook-research",
+      "style-reference",
+      "shot-planning",
+      "prompt-search",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "find_styles",
+      "deal_hand",
+      "brief",
+      "show_card",
+      "list_suits",
+      "lint_hand"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http directors-lookbook https://lookbook-mcp.riverroadlabs.workers.dev/mcp",
+      "remote_url": "https://lookbook-mcp.riverroadlabs.workers.dev/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": "No account or key."
+    },
+    "pricing": "free",
+    "links": {
+      "repo": null,
+      "docs": "https://directorslookbook.app/mcp/",
+      "site": "https://directorslookbook.app"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Prompts only: it names a look and writes the words for it, and every example image on the site was generated, not shot on the stock named.",
+      "One person's project on a workers.dev subdomain, with a domain registered in October 2026. No uptime promise, about 60 requests a minute.",
+      "Not film-only: the deck also has suits for website motion, game art and Suno music styles."
+    ],
+    "notes": "Checked 4 Dec 2026; submitted by the maker in issue #266. https://lookbook-mcp.riverroadlabs.workers.dev/mcp answered an anonymous initialize (serverInfo directors-lookbook 1.4.0) and tools/list returned six tools, all marked read-only, plus one resource (a TSV index of every card) and seven prompts. A find_styles search for a rainy night street returned matching cards without any sign-in, each with a name, suit, description and an example image URL. The server's own instructions count 863 cards in six suits (type, camera, film, color, score, web); the submission said 840+. The clash check is the lint_hand tool, verified from its description and not exercised. The terms say there are no accounts, paid tiers or purchases, allow commercial use of the returned text without credit, and forbid bulk copying of the library. Card names include real products (CineStill 800T, Portra 400, Vision3 500T, Futura) used descriptively, with no trademark notice. The privacy page says MCP request text is not stored. Limits are about 60 requests a minute per connection, 300 characters of input and 12 card ids per call. Made by one person publishing as River Road Labs; no legal entity is stated. The endpoint is a workers.dev subdomain with no vendor-domain alias. In the official MCP Registry as io.github.qxxx5vyd77-byte/directors-lookbook, at 1.5.0 while the server reports 1.4.0. There is also a Claude Code plugin (/plugin marketplace add riverroadlabs/directors-lookbook) in a repo created 1 Dec 2026."
   }
 ]
