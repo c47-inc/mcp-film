@@ -360,5 +360,70 @@
       "No tool catalogue is published; names are discovered live. Unreal needs the separate UE plugin on UE 5.8+, and Blender motion import is unfinished."
     ],
     "notes": "Checked 7 Nov 2026: the endpoint is stateless Streamable HTTP, POST only, tools only. An anonymous initialize gets 401 'API key required'; a bad key in x-api-key gets 'Invalid API key', so the header is confirmed. The key is an st_... secret from the dashboard. The vendor publishes no client config, so the claude mcp add line above is built from the documented endpoint and header, not copied from their docs. The submission's `npx skills add realtwin/studiotwin-mcp-skill` installs an MIT guidance skill (v1.5.0), not a server; there is no npm package and no MCP Registry entry. Tool names are not published either: the docs say only `studiotwin_*`, discover live, and the operation families are cost estimate, credit balance, submit/poll/cancel jobs, asset upload, list and download. Credits per the How Credits Work page: motion 5 per action (HY Motion 1.0 or Kimodo), text/image-to-env-map 20/25 (FLUX.1-schnell), env map-to-world 80 (HY World 1.0), image-to-mesh 25 (Hunyuan3D 2.1), 45 (Tripo3D V3), 75 (P1) or 165 (P2), retopology 15/45, materials 20 or a resolution formula (Patina via fal), and SFX round(max(seconds,5) x 0.6) on ElevenLabs. ConceptLab images run 1 to 72 credits by quality. The homepage advertises 100 free credits a month; the docs give 50 until the profile is completed. Pro is unpriced and 'coming soon', and top-ups never expire. Import formats: meshes .glb, env maps .hdr/.png, materials as albedo, height, normal, roughness and metalness maps. Terms (21 Mar 2026, Delaware law): you keep whatever copyright you hold in outputs, and RealTwin gets a licence to use inputs and outputs, including for model training. RealTwin Solutions is a venture studio founded in 2019; StudioTwin is in early access. Compared with Meshy or Tripo it is broader (motion, HDRI, PBR and SFX on one balance) but owns none of the models it runs."
+  },
+  {
+    "slug": "mint",
+    "name": "Mint MCP",
+    "vendor": "Mint (FKR Inc.)",
+    "official": true,
+    "category": "3d-vfx",
+    "featured": false,
+    "tagline": "Hosted 3D generator: textured GLB props, splat worlds, PBR materials and asset packs, on Mint Credits.",
+    "description": "Mint's official remote server turns a prop brief or a reference image into geometry rather than a rendered frame. Its Modeler tools return a textured static GLB and can revise it while keeping the original; other tools generate explorable Gaussian-splat worlds, PBR materials and coordinated asset packs, then retopologise, optimise, or rig and animate humanoid models. For previs this is the short route from a shot list to props you can block with: Mint's Blender add-on imports the finished GLB into a scene.",
+    "capabilities": [
+      "3d-generation",
+      "world-building",
+      "pbr-materials",
+      "remeshing",
+      "rigging",
+      "animation",
+      "text-to-image",
+      "asset-download",
+      "async-jobs",
+      "credit-balance",
+      "previz",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "start_modeler_generation",
+      "revise_modeler_model",
+      "get_modeler_operation",
+      "start_model_generation",
+      "start_world_generation",
+      "start_asset_pack_generation",
+      "start_material_generation",
+      "retopologize_generated_model",
+      "optimize_generated_model",
+      "animate_generated_model",
+      "approve_final_generation",
+      "wait_for_status",
+      "get_asset_artifact",
+      "get_credits_balance"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http --scope local mint https://mcp.mint.gg/mcp",
+      "remote_url": "https://mcp.mint.gg/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a Mint account (scopes mint:read, mint:projects:write, mint:generate:start, mint:generate:approve). No API key: keys from https://platform.mint.gg are for the REST API."
+    },
+    "pricing": "credits",
+    "pricing_note": "New accounts get welcome Credits; there is no free trial and previews are charged. Dollar prices appear only on the signed-in plan card.",
+    "links": {
+      "repo": null,
+      "docs": "https://docs.mint.gg/integrations/mcp",
+      "site": "https://mint.gg"
+    },
+    "added": "2026-12-04",
+    "verified": "2026-12-04",
+    "caveats": [
+      "Modeler has no preview step and reserves the full tier price up front: at most 2,000 Credits at Low, 100,000 at Max, 625,000 at Ultra.",
+      "No public dollar price: the plan card behind sign-in is the only source, and Credit top-ups are no longer sold.",
+      "Modeler output is a static GLB with no rig or animation, and a job can queue with no fixed limit before running for up to 8 hours."
+    ],
+    "notes": "Checked 4 Dec 2026; submitted by the vendor in issue #277. https://mcp.mint.gg/mcp answered an anonymous initialize (serverInfo mint-mcp 0.1.0) and tools/list returned 58 tools, so the names above are from the live server. Connecting and listing tools are free; anything that reads your library or generates needs the OAuth sign-in, and generation spends Credits. No generation was run for this check. Run `claude mcp login mint` after the add command. Modeler is the tool family the vendor pitches for props: one binary glTF 2.0 file of at most 256 MiB with textures embedded, no animations or skins, triangle counts that vary with the quality tier and are not published. It has no preview approval, reserves the tier's maximum up front, and cancelling after modelling starts still charges the usage incurred. The older start_model_generation, world and asset-pack tools run to final by default; review mode is opt-in and its approval step is charged separately. Conversion to OBJ, STL, USDZ or FBX is separate from generation; worlds come as PLY, SPZ or RAD splats with a collider. The Blender add-on needs Blender 4.2 or later and imports models as GLB; splat worlds need a third-party add-on. Rigging and animation are a separate tool for humanoid generated models, and Modeler itself does not rig. Smart topology costs 394 Credits and optimisation 20. Pricing is opaque from outside: the billing docs say to treat the current plan card as the source of truth, state no currency rate, and say new top-ups are no longer sold, so more Credits means a subscription. Usage Credits do not expire, monthly plan Credits reset, and Credits are not refundable. Mint does not name the models behind it. The terms assign rights in outputs to the user subject to payment and third-party rights, license your content for improving the service, and note that some content may be public by default. Operated by FKR Inc., San Francisco; in the official MCP Registry as gg.mint.mcp/mcp since 17 Nov 2026 with no source repository. For other hosted 3D generators, compare meshy and tripo."
   }
 ]
