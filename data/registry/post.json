@@ -2352,5 +2352,63 @@
       "The MCP guide and many tool descriptions are in Chinese, and released builds can lag the tool set on main."
     ],
     "notes": "Checked 4 Dec 2026 from the repository, its docs and the GitHub API; submitted by the author in issue #198. Nothing was downloaded or run, so this is a reading of source and docs, not a test of the editor. The repo is MIT with a LICENSE file, 60 stars, 596 commits and a push the same day; all commits are from one author. Releases ship desktop packages for Windows x64, macOS arm64 and x64, and Linux x64, with checksums; all are marked prerelease, and the project classifies itself as alpha. Desktop packages bundle FFmpeg, which is GPLv3; source installs need FFmpeg on PATH. The package is not on PyPI, and the releases carry no wheel. The server's tool set on main is at least 46 tools across three source files, including edit_lock, command_preview, command_apply and export. Undo and the pre-export check are commands (history.undo and project.preflight) run through command_apply, not tools of their own. The README says local editing needs no account; a search of docs and source found no telemetry or paid tier, which is not a full audit. pyproject reads 0.3.7 while the latest release is 0.3.6, and the docs say the download is not a build of current main. Listed as official because the author maintains both the editor and its server. For a hosted timeline instead of a local one, compare vidmoat and clueso; for a mature local NLE, see davinci-resolve."
+  },
+  {
+    "slug": "voopa-render-check",
+    "name": "VOOPA Render Check",
+    "vendor": "Voopa Corp.",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Checks a finished AI render for black gaps, freezes, repeats and export specs before you pay for another take.",
+    "description": "Render Check sits between one generation and the next. An agent hands it a finished clip or image from any generator, with the brief, and gets back mechanical findings (black frames, freezes, repeated shots, audio levels, dimensions and duration) plus labelled frames to judge against the brief; a last tool structures the keep, fix or re-render decision. The service does not judge the picture itself: the calling model does, and the vendor says so. Useful as a gate in front of an expensive video model, where a second take costs real money.",
+    "capabilities": [
+      "delivery-qc",
+      "quality-review",
+      "video-analysis",
+      "frame-extraction",
+      "continuity",
+      "audio-analysis",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "review_completed_render",
+      "review_completed_image",
+      "decide_render_retry",
+      "check_black_gaps",
+      "check_full_frame_freeze",
+      "scan_repeated_shots",
+      "check_video_export",
+      "check_image_export",
+      "inspect_audio_levels",
+      "compare_reference_audio",
+      "prepare_continuity_comparison",
+      "compare_shot_inventory"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http render-check https://rendercheck.voopacorp.com/mcp",
+      "remote_url": "https://rendercheck.voopacorp.com/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": "No key for the rate-limited preview. Metered checks use a review key from https://rendercheck.voopacorp.com/plans, sent as a Bearer token to a separate /mcp/usage endpoint."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Anonymous preview is free and rate-limited. Units cost $5 for 250, as a pack or monthly; a video check is 5 units per started 5 seconds.",
+    "links": {
+      "repo": "https://github.com/Voopa-Corp/render-check",
+      "docs": "https://github.com/Voopa-Corp/render-check/blob/main/ASSISTANT-SETUP.md",
+      "site": "https://rendercheck.voopacorp.com"
+    },
+    "added": "2026-12-05",
+    "verified": "2026-12-05",
+    "caveats": [
+      "It measures and extracts frames; your own vision model does the judging. Findings are candidates for review, not verdicts.",
+      "The free preview shares one global rate limit, and the first call after idle can take about a minute.",
+      "Vendor guides and the MCP Registry record still give the older onrender.com address. The server source is not public."
+    ],
+    "notes": "Checked 5 Dec 2026 against the endpoint, the public repo, the MCP Registry and the vendor's terms, privacy and plans pages; submitted by the vendor in issue #214. https://rendercheck.voopacorp.com/mcp answered an anonymous initialize (serverInfo voopa-render-check 0.4.0) and tools/list returned 18 tools, so the names above are from the live server; no tool was called. The listing was held on 4 Dec because everything sat on voopa-render-check.onrender.com; the vendor moved the endpoint to its own domain the next day. The move is recent and incomplete: the README, the billing guide and the terms page still link the onrender.com address, the registry record io.github.Voopa-Corp/render-check 0.4.0 still advertises it, and the new domain is served from the same Render origin, so the cold start of about a minute still applies. Most video checks work on a selected range (1 to 120 seconds for black gaps and freezes, 4 to 60 for the repeated-shot scan, which the vendor labels experimental). compare_lyrics_transcript and compare_shot_inventory are text-only comparisons and never look at media. Two tools send data onward: the historical weather lookup passes coordinates and a date to NASA POWER, and the French street check passes a street and city to IGN. Metered checks run on a separate endpoint, /mcp/usage, with a review key as a Bearer token; it answers 401 without one, and its tool names (review_metered_video, get_usage_balance and others) come from the vendor's billing guide, not a live list. A Google sign-in gives a one-time trial of 25 units; after that $5 buys 250 units as a monthly plan or a pack, with packs of $15 for 750 and $30 for 1,500, paid through Stripe. An image review is 1 unit and a video check 5 units per started 5 seconds. The privacy notice says media is downloaded to temporary storage and removed after processing, and is not used to train models. The repo holds guides, a Claude skill and client adapters under MIT; the hosted server is closed. OPERATOR.md names Voopa Corp., a Delaware corporation (file number 10605646) with an address in Palo Alto; that is the vendor's statement and was not checked against the state register. For loudness and true-peak measurement to a delivery spec, audiolab goes further."
   }
 ]
