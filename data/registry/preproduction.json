@@ -400,5 +400,64 @@
       "Tool names are from the vendor's page, not a live tools/list, and the last library size it stated was 800,000 references in 2021."
     ],
     "notes": "Checked 4 Dec 2026 against refsee.com/mcp, llms.txt, the pricing page, the FAQ and the endpoint; submitted by the vendor in issue #255. https://mcp.refsee.com/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server publishes a registration endpoint, S256 PKCE and six scopes (refsee:account, refsee:search, refsee:video, refsee:boards:read, refsee:boards:write, refsee:history). tools/list needs an account, so the names here are the vendor's, which lists 16 tools. The page states that the server does not expose image generation, video generation, billing or account administration, that new moodboards are private, and that search access, related references and viewing limits follow the plan. Pricing shows Plus at $28 a month and Pro at $38, with annual prices of $270 and $364 in the page data; a free account needs no card, and its search and view limits are not published anywhere checked. On rights, llms.txt says reference discovery does not grant a licence to the underlying films or images, and the FAQ says reference material may be copyrighted; the terms are a generic template with nothing on fair use or pitch use. The public changelog stops in January 2023, and the only library figure is a 2021 entry citing more than 800,000 references. The footer names Refsee L.L.C-FZ, Dubai; the domain dates from 2018; in the official MCP Registry as com.refsee/refsee since September 2026. For a free look library that writes prompts instead of returning frames, see directors-lookbook."
+  },
+  {
+    "slug": "aufilm",
+    "name": "Aufilm",
+    "vendor": "Aufilm (Auf Wassen)",
+    "official": true,
+    "category": "story-preproduction",
+    "featured": false,
+    "tagline": "Screenplay in, production plan out: scene breakdown, stripboard schedule, Day Out of Days and an editable budget.",
+    "description": "Aufilm does the first assistant director's and line producer's paperwork from a script. Its official connector creates a production from screenplay text, runs the breakdown, then lets an agent read the scene-by-scene breakdown, the shooting schedule, the Day Out of Days and the budget, and edit budget lines in the conversation. Paid productions add call sheets, exports, a financing plan and a purchase-order ledger. The other preproduction listings here plan shots or prompts; this one plans a live-action shoot: days, cast and money.",
+    "capabilities": [
+      "script-breakdown",
+      "scheduling",
+      "day-out-of-days",
+      "budget-estimates",
+      "call-sheets",
+      "cost-tracking",
+      "export",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "create_project",
+      "run_breakdown",
+      "get_breakdown",
+      "get_schedule",
+      "get_day_out_of_days",
+      "get_budget",
+      "update_budget_line",
+      "create_call_sheet",
+      "create_export",
+      "table_read",
+      "get_financing_plan",
+      "get_cost_report"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http aufilm https://aufilm.app/mcp/claude",
+      "remote_url": "https://aufilm.app/mcp/claude",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser sign-in with an Aufilm account (email and password) from https://aufilm.app; the client registers itself, so there is no key to copy."
+    },
+    "pricing": "freemium",
+    "pricing_note": "First production free: breakdown, schedule, Day Out of Days and budget. Exports, call sheets and financing unlock at $19 per production or $12 a month.",
+    "links": {
+      "repo": null,
+      "docs": "https://aufilm.app/connector-docs",
+      "site": "https://aufilm.app"
+    },
+    "added": "2026-12-05",
+    "verified": "2026-12-05",
+    "caveats": [
+      "Run by a sole proprietor in New York, not a company, and weeks old. Weigh that before uploading an unreleased screenplay.",
+      "Budgets, incentives and festival scores are planning estimates. The Movie Magic route is a Final Draft file, not a Movie Magic export.",
+      "Tool names are from the vendor's docs; the live list needs an account. Sign-in fails while the account's email sign-in step is on."
+    ],
+    "notes": "Checked 5 Dec 2026 against the endpoint, its OAuth metadata, the connector docs, llms.txt, the terms, the privacy policy and the MCP Registry; submitted by the vendor in issue #217. https://aufilm.app/mcp/claude answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata (scopes projects:read, projects:write, exports:write); the authorization server publishes a registration endpoint and PKCE. tools/list needs an account, so the twenty tool names come from the connector docs and none was called. The listing was held on 4 Dec because the endpoint sat on a third-party host named as a private beta and the terms named no operator. Both were fixed the same day: the endpoint moved to aufilm.app, still served from a Render origin behind the vendor's domain, and the terms now name AUF WASSEN as the trade name of Daniel Karl Dahre Coelho, a sole proprietor in New York. There is no company behind it. The registry record app.aufilm/aufilm was first published on 17 Nov 2026 and is at 1.0.3. A second endpoint, /mcp/chatgpt, serves the same catalogue to ChatGPT. Twelve tools work on the free first production. Four (financing plan, festival matches, cost report, purchase-order list) answer with what the unlock opens instead of data until the production is paid for, and four more (record an actual, raise, approve and match purchase orders) belong to a Producer's Desk layer; the vendor says they record spend and move no money. Plans: free for the first production, $19 once per production, $12 a month for every production on the account, and an Assigned Producer service at $1,200 a month by application. Free documents carry an Aufilm footer. Exports are PDF, Word or spreadsheet for the report and breakdown sheets, a bundle of Saturation API requests for the budget, and the screenplay as a Final Draft file, which the vendor presents as the import route into Movie Magic Scheduling; there is no native Movie Magic file. The terms and privacy policy say scripts are not published, sold or used to train models, and the terms call every figure a planning estimate, not advice. For turning a script into shot lists and video prompts rather than a shooting schedule, see penshot."
   }
 ]
