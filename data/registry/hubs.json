@@ -1843,5 +1843,65 @@
       "A general reseller: what it adds over other hubs is keyless catalogue and price lookup, not a film-specific feature."
     ],
     "notes": "Checked 4 Dec 2026; submitted by the vendor in issue #273. https://api.poyo.ai/mcp answered an anonymous initialize (serverInfo PoYo AI Models 1.30.0) and tools/list returned the 10 tools above, so the names are from the live server. Generation needs an API key from the dashboard, sent as a Bearer token; there is no OAuth. The vendor's Claude Code command expands the key into the saved config. The stdio package is @poyoapi/mcp (0.1.24, published 26 Nov 2026, source in PoyoAPI/poyo-devtools) and reads POYO_API_KEY. No generation was run for this check. The tool descriptions tell the agent to get the user's confirmation before spending, but nothing on the server enforces it. Pricing is published: 1 credit is $0.005, credits do not expire, unused credits are refundable within 7 days less processing fees, Seedance 2.5 is from $0.085 a billed second and MAGI-2 1080p is $0.080 a second. Minimum top-up and any signup credit are not stated. The model count varies by page (150+, 169 and 172, of which 35 are chat models), and some models on the pricing page are marked coming soon. Named models include Seedance 2.5, Veo 3.1, Kling 4.0, GPT Image 2.6, Nano Banana 2.1, Seedream 5.5, Hunyuan 3D and Suno. Outputs are accessible for 3 days and uploads expire after 72 hours. The terms leave output rights with the user. Operated by GoSea Technology Limited, Hong Kong; domain registered February 2025; in the official MCP Registry as ai.poyo/mcp. For hubs with a longer record, see fal and replicate."
+  },
+  {
+    "slug": "kunavo",
+    "name": "Kunavo MCP",
+    "vendor": "Kunavo (DaoWorks Limited)",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Local server for a prepaid model gateway: list models with prices, run image, video and music jobs, read the spend.",
+    "description": "Kunavo resells third-party models behind one API key and one prepaid wallet. Its official stdio server reads the live catalogue with prices, starts image, image-edit, video and music tasks and polls them, and reports what the key has spent and has left. The accounting is the useful part on a production: per-key monthly limits, a balance tool and a usage tool let an agent work inside a budget and report against it afterwards.",
+    "capabilities": [
+      "model-search",
+      "pricing",
+      "multi-model-generation",
+      "text-to-image",
+      "image-editing",
+      "text-to-video",
+      "image-to-video",
+      "first-last-frame",
+      "music-generation",
+      "credit-balance",
+      "cost-tracking",
+      "async-jobs"
+    ],
+    "tools_sample": [
+      "list_models",
+      "generate_image",
+      "edit_image",
+      "generate_video",
+      "generate_music",
+      "get_task",
+      "get_balance",
+      "get_usage",
+      "chat"
+    ],
+    "install": {
+      "claude_code": "claude mcp add kunavo -e KUNAVO_API_KEY=sk-kn-your-key -- npx -y kunavo-mcp",
+      "remote_url": null,
+      "stdio_command": "npx -y kunavo-mcp"
+    },
+    "auth": {
+      "type": "api_key",
+      "env_var": "KUNAVO_API_KEY",
+      "key_url": "https://kunavo.com/app/keys"
+    },
+    "pricing": "credits",
+    "pricing_note": "Prepaid USD wallet from $10, no subscription, and paid balance does not expire. Seedance 2 from $0.114 a second, Veo 3.1 Fast from $0.36 a video.",
+    "links": {
+      "repo": "https://github.com/cooldk/kunavo-mcp",
+      "docs": "https://kunavo.com/docs",
+      "site": "https://kunavo.com"
+    },
+    "added": "2026-12-05",
+    "verified": "2026-12-05",
+    "caveats": [
+      "A general reseller with a short media shelf: 11 video, 8 image and 2 music models on 5 Dec 2026, beside 23 chat models.",
+      "Listed 30 to 70% under the providers' own prices, and models are paused when, in the vendor's words, no supplier serves them.",
+      "The tools quote list prices and promise no charge: the real cost is what get_usage reports afterwards, and it can be higher."
+    ],
+    "notes": "Checked 5 Dec 2026 against the repo, npm, the official MCP Registry and kunavo.com (llms.txt, pricing, terms, refund and privacy pages); submitted by the vendor in issue #304. The package was not run and no generation was made: the nine tool names are from the README and from src/server.ts. kunavo-mcp 0.1.0 was published to npm on 28 Nov 2026 from cooldk/kunavo-mcp (MIT, a personal account, one week old) and is in the registry as io.github.cooldk/kunavo-mcp; it needs Node 20.3 or newer. The server is stdio only as packaged and knows no model by name: list_models asks the API what the key can call, and a spending tool checks the model against that list first. generate_video and generate_music return a task id at once and get_task polls it; image tools wait up to 45 seconds. Spending tools take an idempotency key, and there is no quote-and-confirm step, so asking before a paid call is left to the agent. The media catalogue on the day: Veo 3.1 (Fast, Quality, Lite), Seedance 2, 2 Fast, 2.5 and 2.0 Mini, Wan 2.7, Gemini Omni 1.2 Flash, MiniMax H3 and Grok Imagine Video 1.5 for video; Nano Banana variants, GPT-Image-2, Ideogram v3 and Grok Imagine Image 2.0 for stills; Suno V5 and V5.5 for music. The vendor publishes its discounts as Claude 30%, GPT 60 to 65% and Veo 50 to 70% under list and does not say on those pages how they are reached; nine chat models were listed as paused. Results copied to files.kunavo.com do not expire, a result marked archived: false is the provider's temporary URL, and tasks stay readable for at least 30 days. Payment is a prepaid wallet from $10 by card or stablecoin; unused paid balance is refundable less the processing fee, bonus credit is not, and failed requests are not billed. The privacy policy says content is forwarded to the upstream provider and not used for training. Operated by DaoWorks Limited, Wan Chai, Hong Kong, under Hong Kong law. For hubs with a longer record, see fal and replicate."
   }
 ]
