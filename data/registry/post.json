@@ -1207,13 +1207,15 @@
     "category": "editing-post",
     "featured": false,
     "tagline": "Adobe's official hosted MCP — 50+ tools across Photoshop, Lightroom, Firefly, Premiere, Express and Stock.",
-    "description": "Adobe's first official Model Context Protocol connector: a hosted remote server that exposes Creative Cloud capabilities as agent tools across Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign and Adobe Stock. Retouch and batch-edit stills to a consistent look, auto-tone and reframe, design and animate from Express templates, search Stock, and reformat or quick-cut video. For a filmmaker-agent this is the key-art, poster-variant and social-cutdown bench, not an editorial tool — the video surface reformats and summarizes clips, it does not open a timeline.",
+    "description": "Adobe's first official Model Context Protocol connector: a hosted remote server that exposes Creative Cloud capabilities as agent tools across Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign and Adobe Stock. Retouch and batch-edit stills to a consistent look, auto-tone and reframe, design and animate from Express templates, search Stock, and reformat or quick-cut video. For a filmmaker-agent this is the key-art, poster-variant and social-cutdown bench, not an editorial tool — the video tools reformat, rough-cut, trim, re-score and clean up speech on single clips, but nothing opens a Premiere timeline.",
     "capabilities": [
       "image-editing",
       "image-enhancement",
       "batch-processing",
       "template-rendering",
       "video-reformat",
+      "video-editing",
+      "audio-cleanup",
       "stock-search",
       "remote-mcp"
     ],
@@ -1228,6 +1230,9 @@
       "image_apply_gaussian_blur",
       "video_resize",
       "video_create_quick_cut",
+      "video_render",
+      "video_export",
+      "media_enhance_speech",
       "search_design",
       "animate_design",
       "download_design",
@@ -1250,14 +1255,14 @@
       "site": "https://www.adobe.com"
     },
     "added": "2026-08-11",
-    "verified": "2026-10-10",
+    "verified": "2026-12-05",
     "caveats": [
-      "Not an editorial tool: video_resize and video_create_quick_cut are the whole video surface, and nothing opens or edits a Premiere project.",
-      "Quick Cut returns a temporary presigned URL rather than a CC asset ID, so its output cannot chain into video_resize without re-uploading.",
+      "Not an editorial tool: the video tools resize, rough-cut, trim, swap audio and clean speech on one clip (10-min renders); nothing opens a Premiere project.",
+      "Quick Cut returns a temporary presigned URL, not a CC asset ID, so its output cannot chain into video_resize or speech cleanup without re-uploading.",
       "Guest access covers about 40 of the 50+ tools; video tools need sign-in, some return 403 off-plan, and Express results vanish after 12 hours.",
       "Team and Enterprise admins must enable third-party connectors first, and connectors cannot be installed from the Claude mobile apps."
     ],
-    "notes": "GA Apr 28 2026 per Adobe's own blog. Re-checked 10 Oct 2026: the endpoint https://adobe-creativity.adobe.io/mcp and the http transport are still what Adobe ships in its own plugin manifest, now at github.com/adobe/skills → plugins/creative-cloud/adobe-for-creativity (plugin v3.2.0, repo pushed 10 Oct 2026). An unauthenticated tools/list probe returns 403, so tool names come from Adobe's skill definitions rather than a live handshake. The video limitation is still the thing to know: Adobe documents reformat/resize (video_resize) and sizzle-reel generation (video_create_quick_cut) and nothing that opens, reads or edits a Premiere Pro project — Quick Cut explicitly punts semantic speech trimming, frame-precise cuts and dialogue editing to Premiere Rush or Premiere Pro. Worse, Quick Cut returns a temporary presigned URL rather than a Creative Cloud asset ID, so you cannot chain its output into video_resize without downloading and re-uploading. Guest access covers roughly 40 of the 50+ tools; video tools and Gen Expand require signing in, and replace_image and animate_design return 403 if the feature is not on your plan. Express results are deleted after 12 hours unless saved. Adobe documents setup through Claude's connector directory, Cowork and Claude Desktop rather than a published mcp-add command; connectors cannot be browsed or installed from the Claude iOS/Android apps, and Team/Enterprise admins must enable third-party connectors first. Enterprise teams that want batch pipelines rather than one-off edits should look at adobe-run-workflow instead."
+    "notes": "GA Apr 28 2026 per Adobe's own blog. Re-checked 5 Dec 2026: the endpoint https://adobe-creativity.adobe.io/mcp and the http transport are still what Adobe ships in its own plugin manifest at github.com/adobe/skills → plugins/creative-cloud/adobe-for-creativity (plugin v3.4.0, repo pushed 5 Dec 2026). An unauthenticated tools/list probe returns 403, so tool names come from Adobe's skill definitions rather than a live handshake. The video surface has grown since launch: besides reformat/resize (video_resize) and AI sizzle reels (video_create_quick_cut), Adobe's skills now document video_render for exact-timestamp trims and adding or replacing music, audio and images (10-minute cap), video_export to mp4 or mov, and media_enhance_speech, the Enhance Speech denoiser, which hands back a speech-only track (music and ambience are dropped). It is still single-clip work: nothing opens, reads or edits a Premiere Pro project, and Quick Cut will not do transcript surgery such as removing disfluencies. Worse, Quick Cut returns a temporary presigned URL rather than a Creative Cloud asset ID, so you cannot chain its output into video_resize or media_enhance_speech without downloading and re-uploading. Guest access covers roughly 40 of the 50+ tools; video tools and Gen Expand require signing in, and replace_image and animate_design return 403 if the feature is not on your plan. Express results are deleted after 12 hours unless saved. Adobe documents setup through Claude's connector directory, Cowork and Claude Desktop rather than a published mcp-add command; connectors cannot be browsed or installed from the Claude iOS/Android apps, and Team/Enterprise admins must enable third-party connectors first. Enterprise teams that want batch pipelines rather than one-off edits should look at adobe-run-workflow instead."
   },
   {
     "slug": "adobe-run-workflow",

@@ -656,14 +656,14 @@
     "pricing": "paid",
     "links": { "repo": null, "docs": "https://artyfile.com/llms.txt", "site": "https://artyfile.com" },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-05",
     "caveats": [
       "The agent cannot complete payment: a human must approve the Stripe checkout.",
       "The Limited Edition tier sells fractional master ownership, a financial product rather than a licence, not something an agent should buy for anyone.",
       "Tracks marked master_only carry no sync licence, so read licenseScope before quoting.",
       "A small catalogue (1,000+ masters, heavy on cinematic and classical) priced in EUR."
     ],
-    "notes": "Checked 10 Oct 2026 by running search_tracks and get_license_terms against the live endpoint without auth; the official MCP Registry lists com.artyfile/music-licensing. Basic licence is EUR 29.90 one-time per track for perpetual worldwide sync; the Limited Edition tier (EUR 69.90 per 1% share) sells fractional master ownership with royalty participation, which is a financial product rather than a licence and is not something an agent should buy on anyone's behalf. Tracks marked master_only carry no sync licence at all, so read licenseScope before quoting. The catalogue is small (the site says 1,000+ masters, heavy on cinematic and classical), prices are in EUR, and the agent cannot complete payment: a human must approve the Stripe checkout."
+    "notes": "Re-checked 5 Dec 2026: the live endpoint (artyfile 1.1.0) still answers initialize and tools/list without auth with the same six tools; first checked 10 Oct 2026 by running search_tracks and get_license_terms, and the official MCP Registry lists com.artyfile/music-licensing.artyfile/music-licensing. Basic licence is EUR 29.90 one-time per track for perpetual worldwide sync; the Limited Edition tier (EUR 69.90 per 1% share) sells fractional master ownership with royalty participation, which is a financial product rather than a licence and is not something an agent should buy on anyone's behalf. Tracks marked master_only carry no sync licence at all, so read licenseScope before quoting. The catalogue is small (the site says 1,000+ masters, heavy on cinematic and classical), prices are in EUR, and the agent cannot complete payment: a human must approve the Stripe checkout. Exclusive licences, master buyouts and custom-scored commissions now exist too, but they are quoted by email via artyfile.com/exclusive, not sold through the MCP."
   },
   {
     "slug": "multivoice",

@@ -248,13 +248,13 @@
     "pricing": "paid",
     "links": { "repo": "https://github.com/Autoposting-ai/autoposting-mcp", "docs": "https://docs.autoposting.ai/mcp/overview", "site": "https://autoposting.ai" },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-05",
     "caveats": [
       "Requires a paid Autoposting account plus connected social accounts; the open-source CLI does not make the service free.",
       "Only a sliver of the surface is about film (YouTube publishing, scheduling and the clip renderer); the rest is social media management.",
       "The hosted catalogue differs from the local CLI one, so trust tools/list over either count."
     ],
-    "notes": "Checked 10 Oct 2026: the hosted endpoint completes initialize (autoposting-mcp 1.0.0) and refuses tools/list without a bearer token, the official MCP Registry lists ai.autoposting/autoposting, and npm @autoposting.ai/cli is at 0.5.5 (MIT, updated 7 Oct 2026). The docs say 68 tools, the README says 69, and the hosted catalogue differs from the local CLI one, so trust tools/list over either. Only a sliver of the surface is about film: YouTube publishing, scheduling and the clip renderer. The rest is social media management (knowledge bases, AI-rewritten posts, carousels). Requires a paid Autoposting account plus connected social accounts; the open-source CLI does not make the service free. For plain YouTube upload without the platform compare youtube-yutu."
+    "notes": "Re-checked 5 Dec 2026, unchanged since 10 Oct 2026: the hosted endpoint completes initialize (autoposting-mcp 1.0.0) and refuses tools/list without a bearer token, the official MCP Registry lists ai.autoposting/autoposting, and npm @autoposting.ai/cli is at 0.5.5 (MIT, updated 7 Oct 2026). The docs say 68 tools, the README says 69, and the hosted catalogue differs from the local CLI one, so trust tools/list over either. Only a sliver of the surface is about film: YouTube publishing, scheduling and the clip renderer. The rest is social media management (knowledge bases, AI-rewritten posts, carousels). Requires a paid Autoposting account plus connected social accounts; the open-source CLI does not make the service free. For plain YouTube upload without the platform compare youtube-yutu."
   },
   {
     "slug": "repostit",
