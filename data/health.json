@@ -1,17 +1,17 @@
 {
-  "checked_at": "2026-12-05T04:42:39Z",
+  "checked_at": "2026-12-06T04:42:44Z",
   "probe_version": 1,
   "summary": {
-    "endpoints": 129,
-    "answered": 129,
-    "ok": 24,
-    "auth_required": 105,
+    "endpoints": 131,
+    "answered": 131,
+    "ok": 25,
+    "auth_required": 106,
     "handshake_only": 0,
     "error": 0,
     "unreachable": 0,
     "failing_3_or_more": 0,
-    "packages": 51,
-    "packages_found": 51,
+    "packages": 52,
+    "packages_found": 52,
     "packages_missing": 0,
     "packages_unknown": 0
   },
@@ -30,7 +30,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "adobe-run-workflow": {
       "url": "https://run-workflow.adobe.io/mcp",
@@ -46,7 +46,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "airtable": {
       "url": "https://mcp.airtable.com/mcp",
@@ -62,7 +62,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "akool": {
       "url": "https://openapi.akool.com/mcp/v1",
@@ -78,7 +78,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "apatero": {
       "url": "https://mcp.apatero.ai/mcp",
@@ -94,7 +94,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "apiframe": {
       "url": "https://mcp.apiframe.ai",
@@ -110,7 +110,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "apixo-ai": {
       "url": "https://mcp.apixo.ai/mcp",
@@ -126,7 +126,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "artlist": {
       "url": "https://mcp.artlist.io/mcp",
@@ -142,7 +142,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "artyfile": {
       "url": "https://artyfile.com/api/mcp",
@@ -158,7 +158,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "askeditor": {
       "url": "https://mcp.askeditor.com/mcp",
@@ -174,7 +174,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "audiolab": {
       "url": "https://audiolab.tools/mcp",
@@ -190,7 +190,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "audiopod": {
       "url": "https://mcp.audiopod.ai",
@@ -206,7 +206,23 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
+    },
+    "aufilm": {
+      "url": "https://aufilm.app/mcp/claude",
+      "result": "auth_required",
+      "http_status": 401,
+      "protocol_version": null,
+      "server_name": null,
+      "server_version": null,
+      "tool_count": null,
+      "anonymous_tools_list": false,
+      "auth_required": true,
+      "www_authenticate": true,
+      "oauth_metadata": true,
+      "error": null,
+      "consecutive_failures": 0,
+      "last_ok": "2026-12-06"
     },
     "auphonic-zapier": {
       "url": "https://mcp.zapier.com/api/v1/connect",
@@ -222,7 +238,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "autoposting": {
       "url": "https://app.autoposting.ai/mcp",
@@ -238,7 +254,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "awesomevideo": {
       "url": "https://api.awesomevideoeditor.com/mcp/oauth",
@@ -254,7 +270,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "bithuman": {
       "url": "https://mcp.bithuman.ai/mcp",
@@ -270,7 +286,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "budgetpixel": {
       "url": "https://mcp.budgetpixel.com/mcp",
@@ -286,7 +302,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "canva": {
       "url": "https://mcp.canva.com/mcp",
@@ -302,7 +318,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "cartesia": {
       "url": "https://mcp.cartesia.ai/mcp",
@@ -318,7 +334,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "chatcut": {
       "url": "https://api.chatcut.io/api/external-mcp/mcp",
@@ -334,7 +350,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "cinegenta": {
       "url": "https://cinegenta.com/api/mcp",
@@ -350,7 +366,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "civitai": {
       "url": "https://orchestration.civitai.com/mcp/v2",
@@ -366,7 +382,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "clip-studio": {
       "url": "https://clipstudio.ai/api/mcp",
@@ -382,7 +398,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "clipwright": {
       "url": "https://mcp.clipwright.io/mcp",
@@ -398,7 +414,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "cloudinary-assets": {
       "url": "https://asset-management.mcp.cloudinary.com/mcp",
@@ -414,7 +430,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "clueso": {
       "url": "https://connect.clueso.io/mcp",
@@ -430,7 +446,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "comfy-mcp": {
       "url": "https://cloud.comfy.org/mcp",
@@ -446,7 +462,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "craftstory": {
       "url": "https://mcp.craftstory.com/mcp",
@@ -462,7 +478,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "creatomate": {
       "url": "https://api.creatomate.com/mcp",
@@ -478,7 +494,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "d-id": {
       "url": "https://docs.d-id.com/mcp",
@@ -494,7 +510,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "descript": {
       "url": "https://api.descript.com/v2/mcp",
@@ -510,7 +526,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "directors-lookbook": {
       "url": "https://lookbook-mcp.riverroadlabs.workers.dev/mcp",
@@ -526,7 +542,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "doseedo": {
       "url": "https://api.doseedo.com/mcp/film",
@@ -542,7 +558,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "dropbox": {
       "url": "https://mcp.dropbox.com/mcp",
@@ -558,7 +574,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "eddie-ai": {
       "url": "https://mcp.heyeddie.ai/api/mcp",
@@ -574,7 +590,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "elevenlabs": {
       "url": "https://api.elevenlabs.io/v1/mcp",
@@ -590,7 +606,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "empiriolabs": {
       "url": "https://mcp.empiriolabs.ai/mcp",
@@ -606,7 +622,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "epidemic-sound": {
       "url": "https://www.epidemicsound.com/a/mcp-service/mcp",
@@ -622,7 +638,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "everygen": {
       "url": "https://everygen.ai/api/mcp",
@@ -638,7 +654,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "fake-by-objekts": {
       "url": "https://fake.objekts.ai/mcp",
@@ -654,7 +670,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "fal": {
       "url": "https://mcp.fal.ai/mcp-relay",
@@ -670,7 +686,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "filmlab": {
       "url": "https://mcp-lab.thefilmradar.com/mcp",
@@ -686,7 +702,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "filmmap": {
       "url": "https://moviescenemap.com/mcp",
@@ -702,7 +718,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "fish-audio": {
       "url": "https://api.fish.audio/mcp",
@@ -718,7 +734,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "flora": {
       "url": "https://agents.flora.ai/mcp",
@@ -734,7 +750,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "flux-bfl": {
       "url": "https://mcp.bfl.ai",
@@ -750,7 +766,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "frameio-official": {
       "url": "https://mcp.frame.io/v1/mcp",
@@ -766,7 +782,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "frameo": {
       "url": "https://mcp.frameo.ai/mcp",
@@ -782,7 +798,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "framesail": {
       "url": "https://api.framesail.com/mcp",
@@ -798,7 +814,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "framethrower": {
       "url": "https://framethrower.ai/api/mcp",
@@ -814,7 +830,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "genflick": {
       "url": "https://genflick.com/mcp/studios",
@@ -830,7 +846,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "genmagic": {
       "url": "https://genmagic.co/api/mcp",
@@ -846,7 +862,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "getimg": {
       "url": "https://getimg.ai/mcp",
@@ -862,7 +878,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "getty-images": {
       "url": "https://mcp.gettyimages.com/v1",
@@ -878,7 +894,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "gmi-cloud": {
       "url": "https://mcp.gmicloud.ai/mcp",
@@ -894,7 +910,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "google-drive": {
       "url": "https://drivemcp.googleapis.com/mcp/v1",
@@ -910,7 +926,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "hedra-official": {
       "url": "https://mcp.hedra.com",
@@ -926,7 +942,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "heygen": {
       "url": "https://mcp.heygen.com/mcp/v1/",
@@ -942,7 +958,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "higgsfield": {
       "url": "https://mcp.higgsfield.ai/mcp",
@@ -958,7 +974,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "ideogram": {
       "url": "https://mcp.ideogram.ai/mcp",
@@ -974,7 +990,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "imagera": {
       "url": "https://mcp.imagera.ai/mcp",
@@ -990,7 +1006,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "imagine-art": {
       "url": "https://mcp.imagine.art",
@@ -1006,7 +1022,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "incarn": {
       "url": "https://api.incarn.co/mcp",
@@ -1022,7 +1038,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "inference-sh": {
       "url": "https://api.inference.sh/mcp",
@@ -1038,7 +1054,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "invideo": {
       "url": "https://mcp.invideo.io/mcp",
@@ -1054,7 +1070,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "kapwing": {
       "url": "https://www.kapwing.com/mcp",
@@ -1070,7 +1086,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "kleo": {
       "url": "https://mcp.kleooai.com/mcp",
@@ -1086,7 +1102,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "kling-official": {
       "url": "https://kling.ai/mcp",
@@ -1102,7 +1118,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "krea": {
       "url": "https://api.krea.ai/mcp",
@@ -1118,7 +1134,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mage": {
       "url": "https://mcp.mage.space/mcp",
@@ -1134,7 +1150,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "magic-hour": {
       "url": "https://mcp.magichour.ai/",
@@ -1150,7 +1166,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "magnific": {
       "url": "https://mcp.magnific.com",
@@ -1166,7 +1182,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "makeaivideo": {
       "url": "https://mcp.makeaivideo.ai",
@@ -1182,7 +1198,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "martini": {
       "url": "https://www.martini.film/mcp",
@@ -1198,7 +1214,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "maxvideoai": {
       "url": "https://api.maxvideoai.com/mcp",
@@ -1214,7 +1230,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mint": {
       "url": "https://mcp.mint.gg/mcp",
@@ -1230,7 +1246,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mirelo": {
       "url": "https://mcp.mirelo.ai/mcp",
@@ -1246,7 +1262,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "miro": {
       "url": "https://mcp.miro.com",
@@ -1262,7 +1278,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mosaic-motion": {
       "url": "https://mcp.motion.so/mcp",
@@ -1278,7 +1294,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "motionvid": {
       "url": "https://motionvid.ai/mcp",
@@ -1294,7 +1310,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mstudio": {
       "url": "https://mstudio.ai/mcp",
@@ -1310,7 +1326,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "multivoice": {
       "url": "https://db.multivoice.ai/mcp",
@@ -1326,7 +1342,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mux": {
       "url": "https://mcp.mux.com",
@@ -1342,7 +1358,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "newscene": {
       "url": "https://newscene.ai/api/agent-editor/mcp",
@@ -1358,7 +1374,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "notion": {
       "url": "https://mcp.notion.com/mcp",
@@ -1374,7 +1390,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "objekts-production-desk": {
       "url": "https://mcp.objekts.ai/mcp",
@@ -1390,7 +1406,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "openart": {
       "url": "https://mcp.openart.ai/mcp",
@@ -1406,7 +1422,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "opusclip": {
       "url": "https://mcp.opus.pro/mcp",
@@ -1422,7 +1438,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "picsart": {
       "url": "https://api.picsart.com/gen-ai/mcp",
@@ -1438,7 +1454,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "pictory": {
       "url": "https://mcp.pictory.ai/mcp",
@@ -1454,7 +1470,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "pika": {
       "url": "https://mcp.pika.art/mcp",
@@ -1462,7 +1478,7 @@
       "http_status": 200,
       "protocol_version": "2025-11-25",
       "server_name": "pika-creation",
-      "server_version": "0.1.0+ef3582adb017",
+      "server_version": "0.1.0+d571c84d0f2f",
       "tool_count": 65,
       "anonymous_tools_list": true,
       "auth_required": false,
@@ -1470,7 +1486,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "plot-party": {
       "url": "https://plotparty.ai/mcp",
@@ -1486,7 +1502,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "popcraft": {
       "url": "https://popcraft.ai/api/mcp",
@@ -1502,7 +1518,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "popnow": {
       "url": "https://api.popnow.ai/mcp",
@@ -1518,7 +1534,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "poyo": {
       "url": "https://api.poyo.ai/mcp",
@@ -1534,7 +1550,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "promptibus": {
       "url": "https://promptibus.com/api/mcp",
@@ -1550,7 +1566,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "reap": {
       "url": "https://mcp.reap.video/mcp",
@@ -1566,7 +1582,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "recraft": {
       "url": "https://mcp.recraft.ai/mcp",
@@ -1582,7 +1598,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "reelsfarm": {
       "url": "https://mcp.reelsfarm.com/mcp",
@@ -1598,7 +1614,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "refsee": {
       "url": "https://mcp.refsee.com/mcp",
@@ -1614,7 +1630,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "replicate": {
       "url": "https://mcp.replicate.com/sse",
@@ -1630,7 +1646,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "repostit": {
       "url": "https://repostit-mcp-cfjcykgqda-uc.a.run.app/mcp/v1.1",
@@ -1646,7 +1662,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "reverie-movies": {
       "url": "https://api.reveriemovies.com/mcp",
@@ -1662,7 +1678,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "revid": {
       "url": "https://www.revid.ai/api/mcp",
@@ -1678,7 +1694,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "runapi": {
       "url": "https://mcp.runapi.ai/mcp",
@@ -1694,7 +1710,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "runway": {
       "url": "https://mcp.runwayml.com/mcp",
@@ -1710,7 +1726,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "shotstack": {
       "url": "https://mcp.shotstack.io/",
@@ -1726,7 +1742,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "stockfilm": {
       "url": "https://api.stockfilm.com/mcp",
@@ -1742,7 +1758,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "studiotwin": {
       "url": "https://api.studiotwin.ai/mcp",
@@ -1758,7 +1774,7 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "suno": {
       "url": "https://api.suno.com/mcp",
@@ -1774,7 +1790,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "suno-acedata": {
       "url": "https://suno.mcp.acedata.cloud/mcp",
@@ -1790,7 +1806,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "sync-labs": {
       "url": "https://mcp.sync.so/mcp",
@@ -1806,7 +1822,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "synthesia": {
       "url": "https://mcp.synthesia.io/mcp",
@@ -1822,7 +1838,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "talkpix": {
       "url": "https://www.talkpix.ai/api/mcp",
@@ -1838,7 +1854,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "twelvelabs-jockey": {
       "url": "https://mcp.twelvelabs.io/jockey/mcp",
@@ -1854,7 +1870,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "valmera": {
       "url": "https://valmera.io/mcp/server",
@@ -1870,7 +1886,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "valossa": {
       "url": "https://mcp-assistant.valossa.com/mcp",
@@ -1886,7 +1902,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "varg": {
       "url": "https://mcp.varg.ai/mcp",
@@ -1902,7 +1918,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "veed-fabric": {
       "url": "https://www.veed.io/api/v1/mcp",
@@ -1918,7 +1934,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "viddo": {
       "url": "https://mcp.viddo.ai/mcp",
@@ -1934,7 +1950,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "videogen": {
       "url": "https://mcp.videogen.io/mcp",
@@ -1950,7 +1966,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "vidmoat": {
       "url": "https://api.vidmoat.com/api/mcp",
@@ -1966,7 +1982,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "vimeo": {
       "url": "https://mcp.vimeo.com/mcp",
@@ -1982,7 +1998,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "vivideo": {
       "url": "https://api.vivideo.ai/mcp",
@@ -1998,7 +2014,23 @@
       "oauth_metadata": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
+    },
+    "voopa-render-check": {
+      "url": "https://rendercheck.voopacorp.com/mcp",
+      "result": "ok",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server_name": "voopa-render-check",
+      "server_version": "0.4.0",
+      "tool_count": 18,
+      "anonymous_tools_list": true,
+      "auth_required": false,
+      "www_authenticate": false,
+      "oauth_metadata": false,
+      "error": null,
+      "consecutive_failures": 0,
+      "last_ok": "2026-12-06"
     },
     "wavespeed": {
       "url": "https://api.wavespeed.ai/mcp",
@@ -2014,7 +2046,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "wireflow": {
       "url": "https://www.wireflow.ai/api/mcp",
@@ -2030,7 +2062,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "wistia": {
       "url": "https://api.wistia.com/mcp/api",
@@ -2046,7 +2078,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "words-into-music": {
       "url": "https://mcp.wordsintomusic.com/mcp",
@@ -2062,7 +2094,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "zebracat": {
       "url": "https://mcp.zebracat.ai/mcp",
@@ -2078,7 +2110,7 @@
       "oauth_metadata": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     }
   },
   "packages": {
@@ -2090,7 +2122,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "allvoicelab": {
       "registry": "pypi",
@@ -2100,7 +2132,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "atlas-cloud": {
       "registry": "npm",
@@ -2110,7 +2142,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "audiolab": {
       "registry": "npm",
@@ -2120,7 +2152,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "autoposting": {
       "registry": "npm",
@@ -2130,7 +2162,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "avclabs": {
       "registry": "npm",
@@ -2140,7 +2172,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "blender": {
       "registry": "pypi",
@@ -2150,7 +2182,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "cartesia": {
       "registry": "pypi",
@@ -2160,17 +2192,17 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "clipwright": {
       "registry": "npm",
       "name": "@clipwright/mcp-server",
       "found": true,
-      "latest_version": "0.91.0",
+      "latest_version": "0.92.0",
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "cloudinary-assets": {
       "registry": "npm",
@@ -2180,7 +2212,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "comfyui-artokun": {
       "registry": "npm",
@@ -2190,7 +2222,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "craftstory": {
       "registry": "npm",
@@ -2200,7 +2232,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "fcpxml-mcp": {
       "registry": "pypi",
@@ -2210,7 +2242,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "google-workspace": {
       "registry": "pypi",
@@ -2220,7 +2252,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "hedra": {
       "registry": "npm",
@@ -2230,7 +2262,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "hume": {
       "registry": "npm",
@@ -2240,7 +2272,7 @@
       "deprecated": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "json2video": {
       "registry": "npm",
@@ -2250,7 +2282,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "json2video-cli": {
       "registry": "npm",
@@ -2260,7 +2292,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "kie-ai": {
       "registry": "npm",
@@ -2270,7 +2302,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "kling": {
       "registry": "npm",
@@ -2280,7 +2312,17 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
+    },
+    "kunavo": {
+      "registry": "npm",
+      "name": "kunavo-mcp",
+      "found": true,
+      "latest_version": "0.1.0",
+      "deprecated": false,
+      "error": null,
+      "consecutive_failures": 0,
+      "last_ok": "2026-12-06"
     },
     "leclap": {
       "registry": "npm",
@@ -2290,7 +2332,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mcp-video": {
       "registry": "pypi",
@@ -2300,7 +2342,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mediagen": {
       "registry": "npm",
@@ -2310,7 +2352,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "meshy": {
       "registry": "npm",
@@ -2320,7 +2362,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "minimax": {
       "registry": "pypi",
@@ -2330,7 +2372,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mureka": {
       "registry": "pypi",
@@ -2340,7 +2382,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "mux": {
       "registry": "npm",
@@ -2350,7 +2392,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "notion": {
       "registry": "npm",
@@ -2360,7 +2402,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "pixverse": {
       "registry": "pypi",
@@ -2370,7 +2412,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "plainly-videos": {
       "registry": "npm",
@@ -2380,7 +2422,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "poyo": {
       "registry": "npm",
@@ -2390,7 +2432,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "promptibus": {
       "registry": "npm",
@@ -2400,7 +2442,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "remotion": {
       "registry": "npm",
@@ -2410,7 +2452,7 @@
       "deprecated": true,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "replicate": {
       "registry": "npm",
@@ -2420,7 +2462,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "runapi": {
       "registry": "npm",
@@ -2430,7 +2472,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "runware": {
       "registry": "npm",
@@ -2440,7 +2482,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "sanzaru": {
       "registry": "pypi",
@@ -2450,7 +2492,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "sonicmatch": {
       "registry": "pypi",
@@ -2460,7 +2502,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "sonilo": {
       "registry": "pypi",
@@ -2470,7 +2512,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "stability-ai": {
       "registry": "npm",
@@ -2480,17 +2522,17 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "suno-acedata": {
       "registry": "pypi",
       "name": "mcp-suno",
       "found": true,
-      "latest_version": "2026.11.30.3",
+      "latest_version": "2026.12.5.2",
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "sync-labs": {
       "registry": "npm",
@@ -2500,7 +2542,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "topaz": {
       "registry": "npm",
@@ -2510,7 +2552,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "tripo": {
       "registry": "pypi",
@@ -2520,7 +2562,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "twelvelabs": {
       "registry": "npm",
@@ -2530,7 +2572,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "vibeframe": {
       "registry": "npm",
@@ -2540,7 +2582,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "video-jungle": {
       "registry": "pypi",
@@ -2550,7 +2592,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "videogen": {
       "registry": "npm",
@@ -2560,7 +2602,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "vivideo": {
       "registry": "npm",
@@ -2570,7 +2612,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "wavespeed": {
       "registry": "npm",
@@ -2580,7 +2622,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     },
     "youtube-data": {
       "registry": "npm",
@@ -2590,7 +2632,7 @@
       "deprecated": false,
       "error": null,
       "consecutive_failures": 0,
-      "last_ok": "2026-12-05"
+      "last_ok": "2026-12-06"
     }
   }
 }
