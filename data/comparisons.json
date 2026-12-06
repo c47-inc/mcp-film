@@ -68,22 +68,22 @@
     "verdict": "Your Resolve edition decides most of this. On Studio 21.1, Blackmagic's built-in server is set up from inside the app and its lifecycle follows Resolve releases, but Blackmagic publishes no setup page, endpoint or tool list, so verify it in your own copy. The community davinci-resolve server is the most actively maintained NLE MCP in the directory, covers Resolve 18.5 and later, and reaches the free edition through an in-app bridge on 21.0.x. The AI Bridge is the lighter Free-first alternative with some forty-five tools, live-tested only on macOS with Resolve Free 21.0.3. Reports that 21.1 moved Python scripting out of the free edition would affect both free-edition paths, so check your build. None of the three has a one-line install.",
     "choose_if": {
       "davinci-resolve-studio": "You already run Resolve Studio 21.1 or later and want the first-party path, accepting that its tools are documented only in the reference manual.",
-      "davinci-resolve": "You want the widest documented tool coverage, on macOS, Windows or Linux, or you are on a Resolve build older than 21.1.",
+      "davinci-resolve": "You want the widest documented tool coverage, on macOS, Windows or Linux, or you are on a Resolve build older than 21.1. It also ships an optional offline server that edits .drp/.drt/.drx files with no Resolve running.",
       "davinci-resolve-ai-bridge": "You are on the free edition on macOS and want a smaller toolset that reviews edits on a duplicate timeline."
     },
-    "reviewed": "2026-11-02"
+    "reviewed": "2026-12-06"
   },
   {
     "id": "blender-vs-blender-lab",
     "title": "Blender MCP vs Blender Lab MCP",
     "summary": "The community Blender server with the install base against the Blender Foundation's experimental first-party one.",
     "slugs": ["blender", "blender-lab-mcp"],
-    "verdict": "The community server is the pragmatic default: one uvx command, Blender 3.0 and later, and asset integrations (Poly Haven, Sketchfab, Poly Pizza, Hyper3D Rodin, Hunyuan3D) for building previz sets by prompt. The Blender Lab server is official but experimental, needs Blender 5.1 or later, installs in three manual parts, and leans toward interrogating an existing file — datablock inventories, missing-file and linked-library reports, search over the Python API and manual. Both run arbitrary Python inside Blender; Blender's own docs recommend running theirs in a VM or on a machine with no sensitive data.",
+    "verdict": "The community server is the pragmatic default: one uvx command, Blender 3.0 and later, and asset search (Poly Haven, Sketchfab, Poly Pizza) plus 3D generators (Meshy, Tripo, Hyper3D Rodin, Hunyuan3D) for building previz sets by prompt; it moved from MIT to GPL-3.0 at 2.4.0. The Blender Lab server is official but experimental, needs Blender 5.1 or later, installs in three manual parts, and leans toward interrogating an existing file — datablock inventories, missing-file and linked-library reports, search over the Python API and manual. Both run arbitrary Python inside Blender; Blender's own docs recommend running theirs in a VM or on a machine with no sensitive data.",
     "choose_if": {
       "blender": "You are on Blender 3.x or 4.x, want a one-command install, or need to source and generate assets for a scene. Its anonymous telemetry is on by default.",
       "blender-lab-mcp": "You are on Blender 5.1 or later, want vendor-maintained code, and need to audit or repair a production .blend rather than build one."
     },
-    "reviewed": "2026-10-27"
+    "reviewed": "2026-12-06"
   },
   {
     "id": "unreal-epic-vs-community",
