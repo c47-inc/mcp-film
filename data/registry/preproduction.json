@@ -459,5 +459,48 @@
       "Tool names are from the vendor's docs; the live list needs an account. Sign-in fails while the account's email sign-in step is on."
     ],
     "notes": "Checked 5 Dec 2026 against the endpoint, its OAuth metadata, the connector docs, llms.txt, the terms, the privacy policy and the MCP Registry; submitted by the vendor in issue #217. https://aufilm.app/mcp/claude answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata (scopes projects:read, projects:write, exports:write); the authorization server publishes a registration endpoint and PKCE. tools/list needs an account, so the twenty tool names come from the connector docs and none was called. The listing was held on 4 Dec because the endpoint sat on a third-party host named as a private beta and the terms named no operator. Both were fixed the same day: the endpoint moved to aufilm.app, still served from a Render origin behind the vendor's domain, and the terms now name AUF WASSEN as the trade name of Daniel Karl Dahre Coelho, a sole proprietor in New York. There is no company behind it. The registry record app.aufilm/aufilm was first published on 17 Nov 2026 and is at 1.0.3. A second endpoint, /mcp/chatgpt, serves the same catalogue to ChatGPT. Twelve tools work on the free first production. Four (financing plan, festival matches, cost report, purchase-order list) answer with what the unlock opens instead of data until the production is paid for, and four more (record an actual, raise, approve and match purchase orders) belong to a Producer's Desk layer; the vendor says they record spend and move no money. Plans: free for the first production, $19 once per production, $12 a month for every production on the account, and an Assigned Producer service at $1,200 a month by application. Free documents carry an Aufilm footer. Exports are PDF, Word or spreadsheet for the report and breakdown sheets, a bundle of Saturation API requests for the budget, and the screenplay as a Final Draft file, which the vendor presents as the import route into Movie Magic Scheduling; there is no native Movie Magic file. The terms and privacy policy say scripts are not published, sold or used to train models, and the terms call every figure a planning estimate, not advice. For turning a script into shot lists and video prompts rather than a shooting schedule, see penshot."
+  },
+  {
+    "slug": "takehound-shot-list",
+    "name": "Takehound B-roll Shot List",
+    "vendor": "Takehound (Kyle Tran)",
+    "official": true,
+    "category": "story-preproduction",
+    "featured": false,
+    "tagline": "Free, keyless tool that turns a to-camera script into a B-roll shot list you can film on a phone.",
+    "description": "One read-only tool with no account and no key. Give it the script or talking points of a video someone will record to camera and it returns cutaways line by line: the words each shot covers, what to film, and whether to look in your photos or where to shoot it. It never proposes stock footage, generated images, actors or travel. It plans the shoot and makes no media, so it sits in front of whatever you cut with.",
+    "capabilities": [
+      "shot-planning",
+      "shot-breakdown",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "make_shot_list"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http takehound https://takehound.com/mcp",
+      "remote_url": "https://takehound.com/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": "No account or key."
+    },
+    "pricing": "free",
+    "pricing_note": "The shot-list tool is free with a shared daily limit; Takehound's browser editor is a separate product paid in credits.",
+    "links": {
+      "repo": null,
+      "docs": "https://takehound.com/tools/b-roll-shot-list",
+      "site": "https://takehound.com"
+    },
+    "added": "2026-12-07",
+    "verified": "2026-12-07",
+    "caveats": [
+      "Built for talking-head videos by coaches and solo creators, not drama: it plans phone cutaways, not coverage for a scene.",
+      "Every answer ends with a link back to Takehound's paid editor. It is a free tool that doubles as the product's front door.",
+      "One person's project on a domain registered in October 2026, with a daily limit shared by everyone and no uptime promise."
+    ],
+    "notes": "Checked 7 Dec 2026; submitted by the maker in issue #310. https://takehound.com/mcp answered an anonymous initialize (serverInfo takehound 1.0.0) and tools/list returned one tool, make_shot_list, marked read-only, taking a script of 80 to 15,000 characters. A test call with a three-sentence script returned one shot with the quoted line, what to film and where, plus a `next` field that is a tracked link to takehound.com. On the official MCP Registry as io.github.kyletran77/takehound-broll-shot-list 1.0.0, published 1 Dec 2026. The terms name Kyle Tran as the operator, with no company. The privacy page says the script goes through Takehound's server to Google Gemini via OpenRouter under a zero-data-retention request and is not stored; that is the vendor's statement and was not independently checked. The exact daily limit is not published. For shot planning from a drama script, see Director's Lookbook or a script-breakdown server instead."
   }
 ]
