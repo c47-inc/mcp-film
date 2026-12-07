@@ -107,7 +107,7 @@
       "frameio-official": "You are on any Frame.io account except Legacy and want a hosted endpoint with Adobe ID sign-in.",
       "frameio": "You specifically need a self-hosted, self-credentialed stdio server and accept that it is effectively unmaintained."
     },
-    "reviewed": "2026-11-20"
+    "reviewed": "2026-12-07"
   },
   {
     "id": "comfy-mcp-vs-comfyui",

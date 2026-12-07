@@ -347,9 +347,9 @@
     "category": "studio",
     "featured": false,
     "tagline": "Hosted AI production studio: projects, shots, voice, music, lip-sync and the cut behind one OAuth connection.",
-    "description": "Frameo's official remote server exposes its whole studio: an agent creates a project and modules, generates shots with the video and image models Frameo hosts (Seedance, Kling, Veo), adds voiceover, music, sound effects and lip-sync, keeps saved characters consistent across shots, and handles the cut with frame extraction, ffmpeg trims, subtitles and motion-graphics titles. Every result lands on the project's canvas in the Frameo app, and bundled skills give agents step-by-step production workflows. For a film agent it is one of the few places where generation, continuity and assembly share one project state.",
-    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "tts", "music", "sfx", "lip-sync", "character-consistency", "frame-extraction", "ffmpeg", "motion-graphics", "upscaling", "cost-estimation", "skills", "project-management", "async-jobs", "remote-mcp"],
-    "tools_sample": ["create_project", "create_module", "list_models", "estimate_cost", "generate_video", "generate_image", "generate_speech", "generate_music", "generate_lipsync", "save_character", "extract_frames", "run_ffmpeg", "render_motion_graphics", "list_skills", "wait_task"],
+    "description": "Frameo's official remote server exposes its whole studio: an agent creates a project and modules, generates shots with the video and image models Frameo hosts (Seedance, Kling, Veo), adds voiceover, music, sound effects and lip-sync, keeps saved characters consistent across shots, and handles the cut with frame extraction, ffmpeg runs, a sandboxed shell, transcription and upscaling. Every result lands on the project's canvas in the Frameo app, and bundled skills give agents step-by-step production workflows. For a film agent it is one of the few places where generation, continuity and assembly share one project state.",
+    "capabilities": ["text-to-video","image-to-video","text-to-image","tts","music","sfx","lip-sync","character-consistency","frame-extraction","ffmpeg","upscaling","cost-estimation","skills","project-management","async-jobs","remote-mcp"],
+    "tools_sample": ["create_project","create_modules","list_models","estimate_cost","generate_videos","generate_images","generate_speech","generate_music","generate_lipsync","save_state","extract_frames","run_ffmpeg","run_sandbox_command","list_skills","wait_task"],
     "install": {
       "claude_code": "claude mcp add --transport http frameo https://mcp.frameo.ai/mcp",
       "remote_url": "https://mcp.frameo.ai/mcp",
@@ -359,13 +359,13 @@
     "pricing": "credits",
     "links": { "repo": null, "docs": "https://mcp.frameo.ai/docs", "site": "https://frameo.ai" },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-07",
     "caveats": [
-      "Every paid generation needs an estimate_cost quote first, single-use for 15 minutes; analyze_media is the one paid tool without a quote.",
+      "generate_images, generate_videos and run_sandbox_command need an estimate_cost quote, single-use for 30 minutes; other paid tools take one optionally.",
       "Per-generation costs are not published outside the app, and credits come from a Frameo workspace plan.",
       "The marketing leans toward UGC ads and social video, so expect templates tuned for that; closed source and hosted only."
     ],
-    "notes": "Checked 10 Oct 2026: the endpoint answers initialize with a proper OAuth 2.1 challenge, the official MCP Registry lists ai.frameo/frameo, and the tool reference at mcp.frameo.ai/docs is generated from the live tool list (58 tools). No tools were run because there is no anonymous path. Every paid generation needs an estimate_cost quote first and the quote is single-use for 15 minutes; analyze_media is the one paid tool without a quote. Pricing is credits from a Frameo workspace plan and per-generation costs are not published outside the app. The company behind it is Dashverse; the marketing leans toward UGC ads and social video, so expect templates tuned for that. Closed source, hosted only."
+    "notes": "Re-checked 7 Dec 2026: the endpoint still answers initialize with a 401 OAuth challenge (OAuth 2.1 with PKCE, scope `frameo`, dynamic client registration accepted), and the tool reference at mcp.frameo.ai/docs, generated from the live tool list, now shows 57 tools, down from 58 on 10 Oct. The tool names have changed since first listing: `generate_images`/`generate_videos`/`create_modules` are plural now, characters are saved through `save_state` rather than a dedicated tool, the motion-graphics tool is gone, and `run_sandbox_command` is new. No tools were run because there is no anonymous path. Quotes from estimate_cost are single-use, bound to their settings, and valid for 30 minutes (was 15). The docs say a quote is required before any generate tool, but only generate_images, generate_videos and run_sandbox_command mark `quote_id` as required; speech, music, SFX, lip-sync, upscaling, transcription and analyze_media list it as optional. Pricing is credits from a Frameo workspace plan, and some promotions zero out a generation. Per-generation costs show up only through estimate_cost and list_models, not on a public page. The company behind it is Dashverse; the marketing leans toward UGC ads and social video, so expect templates tuned for that. Closed source, hosted only."
   },
   {
     "slug": "invideo",

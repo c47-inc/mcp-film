@@ -573,14 +573,14 @@
       "site": "https://pypi.org/project/fcp-mcp/"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-10",
+    "verified": "2026-12-07",
     "caveats": [
       "Name collision: this is dreliq9's PyPI package fcp-mcp; the fcpxml-mcp entry here is DareDev256's different server.",
-      "pipx install fcp-mcp gets the April 2026 0.2.0 build, not the 94-tool v0.3.0 the README describes; install from git for that.",
-      "FCP_MCP_PROFILE defaults to workflow, so a fresh connection does not expose every tool.",
-      "Live control needs AppleScript, a running Final Cut Pro and FCP_MCP_ENABLE_LIVE_CONTROL; no push since Aug 2026."
+      "pipx install fcp-mcp gets the April 2026 0.2.0 build, not the 97-tool v0.3.0 on main; install from git for that.",
+      "FCP_MCP_PROFILE defaults to workflow (34 tools); edit and full expose more, and full is the only one with live FCP tools.",
+      "Live control needs AppleScript, a running Final Cut Pro and FCP_MCP_ENABLE_LIVE_CONTROL=1; Python 3.10 to 3.13 only."
     ],
-    "notes": "Name collision warning: this is dreliq9's Python server, PyPI package `fcp-mcp`. The `fcpxml-mcp` entry in this directory is DareDev256/fcp-mcp-server — a different maintainer with a nearly identical name. MIT. The release drift has not been fixed and has widened: PyPI is still on 0.2.0 from Apr 23 2026 — also the only git tag — while `main` (pushed Aug 13 2026) now documents a v0.3.0 with 94 tools across 13 categories. `pipx install fcp-mcp` therefore gets you the April build, not the README; install from git if you want what the README describes. Tool count is also profile-gated: FCP_MCP_PROFILE picks inspect/workflow/edit/full and defaults to `workflow`, so a fresh connection does not expose everything. Maturity caveat: 10 GitHub stars, and no push since 13 Aug 2026 as of 10 Oct 2026. Live control depends on AppleScript, a running Final Cut Pro and FCP_MCP_ENABLE_LIVE_CONTROL; optional FCP_MCP_OUTPUT_DIR changes where modified FCPXML is written and FCP_MCP_ALLOWED_ROOTS widens the readable paths."
+    "notes": "Name collision warning: this is dreliq9's Python server, PyPI package `fcp-mcp`. The `fcpxml-mcp` entry in this directory is DareDev256/fcp-mcp-server — a different maintainer with a nearly identical name. MIT. Re-checked 7 Dec 2026: the release drift is still unfixed. PyPI is on 0.2.0 from Apr 23 2026, also the only git tag, while `main` (last push 12 Oct 2026) carries pyproject version 0.3.0 and a README describing 97 tools, three of them a new FCPXML import bridge. `pipx install fcp-mcp` therefore gets you the April build, not the README; install from git if you want what the README describes. Tool count is profile-gated: FCP_MCP_PROFILE picks inspect (30), workflow (34, the default), edit (76) or full (97), so a fresh connection does not expose everything, and the default workflow profile never mutates a project directly. It runs inspect, prepare, review, hash approval, then commit. `fcpxml_apply_template` is still listed but returns `unsupported_contract` in v0.3.0. Maturity caveat: 16 GitHub stars. Live control depends on AppleScript, a running Final Cut Pro and FCP_MCP_ENABLE_LIVE_CONTROL=1; optional FCP_MCP_OUTPUT_DIR changes where modified FCPXML is written and FCP_MCP_ALLOWED_ROOTS widens the readable paths. pyproject now caps Python below 3.14."
   },
   {
     "slug": "fcpxml-mcp",
