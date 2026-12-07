@@ -2410,5 +2410,49 @@
       "Vendor guides and the MCP Registry record still give the older onrender.com address. The server source is not public."
     ],
     "notes": "Checked 5 Dec 2026 against the endpoint, the public repo, the MCP Registry and the vendor's terms, privacy and plans pages; submitted by the vendor in issue #214. https://rendercheck.voopacorp.com/mcp answered an anonymous initialize (serverInfo voopa-render-check 0.4.0) and tools/list returned 18 tools, so the names above are from the live server; no tool was called. The listing was held on 4 Dec because everything sat on voopa-render-check.onrender.com; the vendor moved the endpoint to its own domain the next day. The move is recent and incomplete: the README, the billing guide and the terms page still link the onrender.com address, the registry record io.github.Voopa-Corp/render-check 0.4.0 still advertises it, and the new domain is served from the same Render origin, so the cold start of about a minute still applies. Most video checks work on a selected range (1 to 120 seconds for black gaps and freezes, 4 to 60 for the repeated-shot scan, which the vendor labels experimental). compare_lyrics_transcript and compare_shot_inventory are text-only comparisons and never look at media. Two tools send data onward: the historical weather lookup passes coordinates and a date to NASA POWER, and the French street check passes a street and city to IGN. Metered checks run on a separate endpoint, /mcp/usage, with a review key as a Bearer token; it answers 401 without one, and its tool names (review_metered_video, get_usage_balance and others) come from the vendor's billing guide, not a live list. A Google sign-in gives a one-time trial of 25 units; after that $5 buys 250 units as a monthly plan or a pack, with packs of $15 for 750 and $30 for 1,500, paid through Stripe. An image review is 1 unit and a video check 5 units per started 5 seconds. The privacy notice says media is downloaded to temporary storage and removed after processing, and is not used to train models. The repo holds guides, a Claude skill and client adapters under MIT; the hosted server is closed. OPERATOR.md names Voopa Corp., a Delaware corporation (file number 10605646) with an address in Palo Alto; that is the vendor's statement and was not checked against the state register. For loudness and true-peak measurement to a delivery spec, audiolab goes further."
+  },
+  {
+    "slug": "ave",
+    "name": "AVE MCP",
+    "vendor": "TinyThings",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Local bridge that lets Claude Code or Codex CLI search footage and cut on AVE's Mac timeline.",
+    "description": "AVE is a Mac video editor with a same-machine MCP bridge for Claude Code and Codex CLI. A connected assistant can list projects and sequences, search analyzed footage by speech or picture, propose and apply timeline edits, review rendered frames and request an export, each behind one of twelve per-client permission scopes. Source footage never passes through MCP. The result is an editable timeline that can be finished by hand or handed to Final Cut Pro as FCPXML.",
+    "capabilities": [
+      "nle-control",
+      "timeline-editing",
+      "rough-cuts",
+      "footage-search",
+      "fcpxml",
+      "local-first"
+    ],
+    "tools_sample": null,
+    "install": {
+      "claude_code": null,
+      "remote_url": null,
+      "stdio_command": "No command to paste: install AVE (Apple Silicon, macOS 14 or later), open Settings > Connections, choose Connect Claude Code or Connect Codex, then fully restart that client once. AVE writes the client's MCP configuration itself."
+    },
+    "auth": {
+      "type": "local-app",
+      "env_var": null,
+      "key_url": "Requires the AVE app running on the same Mac and macOS user as the client: https://www.aivideoeditor.app/"
+    },
+    "pricing": "freemium",
+    "pricing_note": "The editor is free with no watermark; AVE Pro is $9.99 a month or $99 once, with a seven-day trial and no card.",
+    "links": {
+      "repo": null,
+      "docs": "https://www.aivideoeditor.app/guides/connect-ave-mcp-to-codex-and-claude-code/",
+      "site": "https://www.aivideoeditor.app/mcp/"
+    },
+    "added": "2026-12-07",
+    "verified": "2026-12-07",
+    "caveats": [
+      "Claude Code and Codex CLI only, on the same Apple Silicon Mac. No Claude Desktop, no ChatGPT, no remote endpoint.",
+      "Routine edits apply without asking; only destructive actions prompt. Turn off the Apply and Export scopes for a read-only first run.",
+      "The FCPXML handoff drops speed changes and does not map every AVE effect to a Final Cut one."
+    ],
+    "notes": "Checked 7 Dec 2026 against the vendor's MCP page, connection guide, terms and release notes; submitted by the maker in issue #309. Docs only: the bridge exists inside a closed-source Mac app, so there is no endpoint or package to probe and the app was not installed for this check. The vendor publishes the twelve permission scopes (discover and read projects, review rendered frames, import media, create projects, propose and apply timeline edits, manage Footage Memory, export, prepare and control screen recordings, generate images and videos) but no tool names, so tools_sample is null. The maker says the MCP workflow needs AVE Pro or an active Pro trial; the public pages do not state that either way. Releases are frequent (1.4.7 on 6 Dec 2026, eight releases in the three weeks before), distributed as a DMG from a GitHub releases repo, and the terms call it early software. The terms name TinyThings under Singapore law without a registration number; Polar is the merchant of record and refunds run 14 days. Footage, projects and exports stay on the Mac, but AVE Cloud requests send transcripts, clip descriptions and still frames to AVE Cloud and its model provider, and the connected assistant follows its own provider's data terms. The generation scope uses your configured providers and can cost money. For Resolve or Premiere timelines, see the DaVinci Resolve and Premiere servers instead."
   }
 ]
