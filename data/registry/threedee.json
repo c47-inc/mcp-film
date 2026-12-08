@@ -468,5 +468,58 @@
       "Modeler output is a static GLB with no rig or animation, and a job can queue with no fixed limit before running for up to 8 hours."
     ],
     "notes": "Checked 4 Dec 2026; submitted by the vendor in issue #277. https://mcp.mint.gg/mcp answered an anonymous initialize (serverInfo mint-mcp 0.1.0) and tools/list returned 58 tools, so the names above are from the live server. Connecting and listing tools are free; anything that reads your library or generates needs the OAuth sign-in, and generation spends Credits. No generation was run for this check. Run `claude mcp login mint` after the add command. Modeler is the tool family the vendor pitches for props: one binary glTF 2.0 file of at most 256 MiB with textures embedded, no animations or skins, triangle counts that vary with the quality tier and are not published. It has no preview approval, reserves the tier's maximum up front, and cancelling after modelling starts still charges the usage incurred. The older start_model_generation, world and asset-pack tools run to final by default; review mode is opt-in and its approval step is charged separately. Conversion to OBJ, STL, USDZ or FBX is separate from generation; worlds come as PLY, SPZ or RAD splats with a collider. The Blender add-on needs Blender 4.2 or later and imports models as GLB; splat worlds need a third-party add-on. Rigging and animation are a separate tool for humanoid generated models, and Modeler itself does not rig. Smart topology costs 394 Credits and optimisation 20. Pricing is opaque from outside: the billing docs say to treat the current plan card as the source of truth, state no currency rate, and say new top-ups are no longer sold, so more Credits means a subscription. Usage Credits do not expire, monthly plan Credits reset, and Credits are not refundable. Mint does not name the models behind it. The terms assign rights in outputs to the user subject to payment and third-party rights, license your content for improving the service, and note that some content may be public by default. Operated by FKR Inc., San Francisco; in the official MCP Registry as gg.mint.mcp/mcp since 17 Nov 2026 with no source repository. For other hosted 3D generators, compare meshy and tripo."
+  },
+  {
+    "slug": "mifblender",
+    "name": "MifBlender",
+    "vendor": "Mifsopo (author, source-available)",
+    "official": true,
+    "category": "3d-vfx",
+    "featured": false,
+    "tagline": "Typed Blender tools that check their inputs, read the result back and make each call one undo step.",
+    "description": "MifBlender is a free Blender add-on and stdio server that takes the opposite approach to Blender MCP. Instead of having the agent write Python, it gives it typed tools for modeling, materials and UVs, rigging, animation, simulation, rendering and compositing. Bad parameters are refused before anything runs, each tool answers with what it reads from the scene, and Ctrl+Z takes back one call. Renders and viewport captures return as images, so an agent building a previs set or a prop can see a miss and fix it. Everything runs on the artist's machine with no account.",
+    "capabilities": [
+      "3d-scene-control",
+      "render",
+      "animation",
+      "rigging",
+      "simulation",
+      "compositing",
+      "python-scripting",
+      "previz",
+      "local-first"
+    ],
+    "tools_sample": [
+      "bl_status",
+      "bl_compare_to_reference",
+      "bl_error_report",
+      "find_tools",
+      "mif_call",
+      "run_python"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --scope user mifblender -- uvx mifblender-mcp",
+      "remote_url": null,
+      "stdio_command": "uvx mifblender-mcp"
+    },
+    "auth": {
+      "type": "local-app",
+      "env_var": null,
+      "key_url": "No account. Needs Blender 3.6 to 5.3 with the MifBlender add-on: run `uvx mifblender-mcp setup` once with Blender closed, or install the zip from https://github.com/mifsopo1/MifBlender/releases/latest"
+    },
+    "pricing": "free",
+    "links": {
+      "repo": "https://github.com/mifsopo1/MifBlender",
+      "docs": "https://github.com/mifsopo1/MifBlender#readme",
+      "site": "https://mifshowcase.store/mifblender"
+    },
+    "added": "2026-12-08",
+    "verified": "2026-12-08",
+    "caveats": [
+      "run_python is on by default and runs any Python inside Blender. Untick Allow run_python in the add-on to keep the agent to typed tools.",
+      "Tested on Windows. macOS was checked by one contributor without the full suites; Linux is untested.",
+      "Free but not open source: the add-on is MIT, the server's licence forbids selling it or publishing changed copies."
+    ],
+    "notes": "Checked 8 Dec 2026 from the repository, its licence files, PyPI and the MCP Registry; submitted by the author in issue #325. Nothing was installed or run, so this is a reading of the docs, not a test in Blender. PyPI has mifblender-mcp 1.5.3; the registry record io.github.mifsopo1/mifblender lags at 1.5.1. The repo was opened on 9 Nov 2026, has 195 stars and one author. The count of 737 tools is the author's and was not counted here. By default the server loads only find_tools, mif_call and run_python and finds the rest on demand; MIF_TOOL_PACKS=blender loads everything, or name some of the 33 packs. The server command is `uvx mifblender-mcp`; `uvx mifblender-mcp setup` is a one-time installer that finds Blender and your AI apps, shows its plan, asks, then installs the add-on and writes client config. The add-on listens on 127.0.0.1 port 8792 with a token setup generates, and the README says neither part makes a network call of its own. Undo covers scene changes, not files written to disk. The bl_gen_* tools send prompts to a ComfyUI you run yourself and do nothing without one. The README reports a crash inside Blender 5.3.0's rigid-body code during one long session, still open. MifBlender is the free half of MifBridge, a paid product that adds Unreal Engine: when an export or check for Unreal, Unity or Roblox succeeds, a reply can carry one extra sentence and a link pointing at it, switched off with MIF_HINTS=off. There is also a Claude Code plugin in the repo that runs the same server. For the script-first route with the largest install base and built-in asset search and 3D generation, see blender."
   }
 ]
