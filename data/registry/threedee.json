@@ -184,7 +184,7 @@
     "category": "3d-vfx",
     "featured": false,
     "tagline": "Drive SideFX Houdini nodes and procedural FX from your agent.",
-    "description": "Two credible community servers cover Houdini. capoomgit/houdini-mcp is the original: a Python plugin plus bridge script that creates and wires nodes and executes code over a localhost socket. healkeiser/fxhoudinimcp is the larger and more actively developed one — 188 tools across SOPs, LOPs/USD, DOPs, PDG/TOPs, COPs, HDAs, animation, rendering and VEX, with a one-command installer. Either opens Houdini's procedural FX and sim toolset to agent-driven work; neither is from SideFX.",
+    "description": "Two credible community servers cover Houdini. capoomgit/houdini-mcp is the original: a Python plugin plus bridge script that creates and wires nodes and executes code over a localhost socket. healkeiser/fxhoudinimcp is the larger and more actively developed one — 215 tools across SOPs, LOPs/USD, DOPs, PDG/TOPs, COPs, HDAs, animation, rendering and VEX, with a one-command installer. Either opens Houdini's procedural FX and sim toolset to agent-driven work; neither is from SideFX.",
     "capabilities": ["3d-scene-control", "procedural-fx", "node-graph-authoring", "python-scripting", "usd-lops", "simulation"],
     "tools_sample": null,
     "install": {
@@ -196,13 +196,13 @@
     "pricing": "free",
     "links": { "repo": "https://github.com/healkeiser/fxhoudinimcp", "docs": null, "site": null },
     "added": "2026-06-11",
-    "verified": "2026-10-10",
+    "verified": "2026-12-08",
     "caveats": [
       "Neither server is from SideFX, and SideFX's APEX Script MCP is a preview, so do not plan a pipeline around it yet.",
       "fxhoudinimcp needs Houdini 20.5+ and a Python 3.10+ outside Houdini; capoomgit/houdini-mcp is manual to install.",
       "Tool names are not listed here, so read tools/list."
     ],
-    "notes": "healkeiser/fxhoudinimcp: 318 stars, MIT, PyPI 2.25.0 (5 Oct 2026, repo pushed the same day), tested through Houdini 22.0.368 — fewer stars than the original but far broader coverage and the better-maintained of the two; it is the one to try first. capoomgit/houdini-mcp: 285 stars, MIT, last push Jun 11 2026, still early-stage and manual to install. SideFX itself has no shipping MCP: the H22 'APEX Script comfort package' (AI-assisted rigging-code authoring, autocomplete, validation) was shown at the Houdini 22 keynote and SideFX's own page calls it 'a preview for a tool which will be released later on' — trade coverage from SIGGRAPH 2026 describes an APEX Script MCP server headed to SideFX Labs, but as of Sep 2026 SideFX has not documented one and it is not in the core product. Do not plan a pipeline around it yet. For Cinema 4D, Maxon now ships an official server inside C4D 2026.4 (see cinema4d); on older versions the community ttiimmaacc/cinema4d-mcp (129 stars, last push Mar 2026, C4D 2024+, MoGraph/Redshift tools) is the equivalent."
+    "notes": "Re-checked 8 Dec 2026. healkeiser/fxhoudinimcp: 469 stars, MIT, PyPI 2.31.0 (20 Nov 2026, repo pushed the same day), 215 tools, tested on Houdini 20.5, 21.0 and 22.0 — now ahead of the original on stars as well as coverage and the better-maintained of the two; it is the one to try first. capoomgit/houdini-mcp: 315 stars, MIT, no push since Jun 11 2026, still early-stage and manual to install. SideFX itself has no shipping MCP: the H22 'APEX Script comfort package' (AI-assisted rigging-code authoring, autocomplete, validation) was shown at the Houdini 22 keynote and SideFX's own page calls it 'a preview for a tool which will be released later on' — trade coverage from SIGGRAPH 2026 describes an APEX Script MCP server headed to SideFX Labs, but as of Dec 2026 SideFX has still not documented or released one, and SideFX forum users note it is not on the Labs roadmap board and it is not in the core product. Do not plan a pipeline around it yet. For Cinema 4D, Maxon now ships an official server inside C4D 2026.4 (see cinema4d); on older versions the community ttiimmaacc/cinema4d-mcp (129 stars, last push Mar 2026, C4D 2024+, MoGraph/Redshift tools) is the equivalent."
   },
   {
     "slug": "silhouette",

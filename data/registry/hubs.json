@@ -1189,10 +1189,12 @@
     "official": true,
     "category": "model-hub",
     "featured": false,
-    "tagline": "One hosted endpoint over 450 models: text-to-video from Veo, Kling, Seedance and Hailuo on one pay-as-you-go balance.",
-    "description": "GenMagic is an OpenAI-compatible gateway with a remote MCP in front of it. list_models returns each model's id, price and, for video, the resolutions, clip lengths and whether it renders audio; create_video starts a text-to-video job on any of them and get_video polls it. Speech, music and image generation sit on the same balance. For an agent that wants to compare Veo 3.1, Kling 3.0, Seedance 2.5 and Hailuo 3 without four accounts, it is a cheap place to start.",
+    "tagline": "One hosted endpoint over 450 models: text- and image-to-video from Veo, Seedance, Hailuo and Wan on one balance.",
+    "description": "GenMagic is an OpenAI-compatible gateway with a remote MCP in front of it. list_models returns each model's id, price and, for video, the resolutions, clip lengths, accepted first/last frames and whether it renders audio; create_video starts a text-, image- or reference-to-video job on any of them and get_video polls it. Speech, music and image generation sit on the same balance. For an agent that wants to compare Veo 3.1, Seedance 2.5, Hailuo 3 and Runway Gen-4.5 without four accounts, it is a cheap place to start.",
     "capabilities": [
       "text-to-video",
+      "image-to-video",
+      "first-last-frame",
       "text-to-image",
       "image-to-image",
       "tts",
@@ -1232,13 +1234,13 @@
       "site": "https://genmagic.co"
     },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-08",
     "caveats": [
-      "Text-to-video only: no image-to-video, video editing or upscaling, and no Sora or Luma.",
+      "No video editing or upscaling, no Sora or Luma, and Kling has dropped out of the video catalogue.",
       "A one-developer gateway, so weigh uptime risk accordingly.",
       "Video is priced per second in USD, and a failed render is not charged."
     ],
-    "notes": "Checked 10 Oct 2026 by calling the live endpoint without a key: initialize, tools/list and list_models all answer anonymously, 450 models in total and 26 video models including google/veo-3.1, kwaivgi/kling-v3.0-pro, bytedance/seedance-2.5, minimax/hailuo-3-max, alibaba/wan-3.0 and runway/gen-4.5. Video is text-to-video only: no image-to-video, no video editing or upscaling, and no Sora or Luma. Video is priced per second in USD and each result reports its exact charge in _meta; a failed render is not charged. The official MCP Registry entry is io.github.yumaheymans/genmagic, which is to say the gateway is run by one developer, so weigh uptime risk accordingly. For image-to-video or a bigger catalogue compare fal, replicate or kie-ai."
+    "notes": "Re-checked 8 Dec 2026 against the live endpoint without a key: initialize (server 1.1.1), tools/list and list_models still answer anonymously, 451 models in total and 27 video models. The video catalogue has shifted since October: create_video now takes an opening image (image-to-video), a last_frame and reference images, and list_models reports which frames each model accepts. Current video ids include google/veo-3.1 (plus fast and lite), bytedance/seedance-2.5 and 2.0, minimax/hailuo-3 and hailuo-3-max, alibaba/wan-3.0, runway/gen-4.5, x-ai/grok-imagine-video-1.5, black-forest-labs/flux-3-video and heygen/avatar-iv; Kling is no longer in the video list, and there is still no Sora, Luma, editing or upscaling. Video is priced per second in USD and each result reports its exact charge in _meta; a failed render is not charged. The official MCP Registry entry is io.github.yumaheymans/genmagic and the companion repo has not been pushed since 10 Oct 2026, which is to say the gateway is run by one developer, so weigh uptime risk accordingly. For Kling or a bigger catalogue compare fal, replicate or kie-ai."
   },
   {
     "slug": "wavespeed",
