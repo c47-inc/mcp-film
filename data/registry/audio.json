@@ -803,5 +803,62 @@
       "Instruments are AI models, not sample libraries: a take can miss or add notes, so read each part's fit receipt and listen before delivery."
     ],
     "notes": "Checked 7 Nov 2026: https://api.doseedo.com/mcp/film answers initialize anonymously as doseedo-film-score 0.21.0 and tools/list returns 25 tools; /mcp on the same host carries 48, including doseedo_generate_music (a prompt-to-song sketch), covers, project conversion and Logic session editing through Dø Desktop. Both are in the official MCP Registry at 0.21.0, as com.doseedo/film-score and com.doseedo/doseedo. Protocol handling is unusual: a client asking for 2025-11-25 gets JSON-RPC error -32022 rather than a downgrade, while 2025-06-18 and stateless 2026-07-28 work. Tool calls return 401 with OAuth protected-resource metadata; the authorization server supports dynamic registration and PKCE, and approving a client mints a revocable dsk_ key, so the X-API-Key header is the headless route. The vendor prints a Claude Code command only for /mcp; the line above is the same command pointed at the film endpoint. doseedo_instruments, doseedo_tempo_map, doseedo_recipes and doseedo_quote answer without signing in. Pricing per https://doseedo.com/pricing and doseedo_quote: a free account gets 120 credits a month with a monthly ceiling, and Pro is $12 for 2,000 with extra credits at 500 for $5. Rendering costs 10 credits per 30-second window per group of up to six player rows, so a six-player section counts as six. Spotting, tempo maps, mixing, delivery and the DAW session spend no credits, but spotting draws on a daily fair-use cap. Doseedo's own Big Buck Bunny case study spent 120 credits on one 70-second, 22-part cue: a free month in one cue. Limits: spotting takes mp4, mov, m4v, webm or mkv up to 2 GB and 3 h; render_score takes 32 lines, 96 player rows and 600 s a call; score_to_picture takes 64 tracks and 25 minutes a call, and a loud orchestral cue can land under the loudness target with a report saying why. A failed part is re-rolled once automatically. doseedo_supervise_cues cuts passages from about a thousand public-domain orchestral works to the cue sheet, with the credit line a CC BY edition needs. Spotting sees light, motion, editing and the soundtrack, not story. Output is instrumental per the guide, though the catalogue includes choir and wordless voice timbres; it lists 87 instruments where the site says 50+. Sound effects come from Stable Audio Open. Result URLs are pre-signed for 24 hours, and cancelling a running job discards the output but still spends the credits. Terms of 28 Oct 2026: you own generated content 'to the extent permitted by law', originality is not guaranteed, and outputs may not be used to train audio or music models; Doseedo says its models are trained on commissioned and licensed multitrack sessions and never on uploads, which is its own claim, not independently audited. For straight video-to-music without writing notes, Sonilo is the local alternative. Submitted by the vendor in PR #154 on 29 Oct 2026."
+  },
+  {
+    "slug": "pyai-speech",
+    "name": "PyAI Speech & Media",
+    "vendor": "PyAI (AtomsAI, Inc.)",
+    "official": true,
+    "category": "voice-speech",
+    "featured": false,
+    "tagline": "Hosted speech tools from a voice-agent platform: voiceover, directed narration, dubbing and subtitle-ready transcripts.",
+    "description": "PyAI sells voice infrastructure for phone agents, and this is the slice of it a film pipeline can use. One OAuth endpoint gives an agent text-to-speech (Speak), multi-line narration it directs line by line and previews before rendering (Cast), dubbing of a recording into other languages (Dub), and transcription with speaker labels and SRT or VTT output (Hear). Long work runs as jobs the agent polls, and the per-minute rates are low enough to make temp narration and subtitle passes a routine step.",
+    "capabilities": [
+      "tts",
+      "voiceover",
+      "dubbing",
+      "transcription",
+      "diarization",
+      "subtitles",
+      "async-jobs",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "get_project_info",
+      "list_voices",
+      "synthesize_speech",
+      "direct_cast_script",
+      "preview_cast_line",
+      "create_cast_render",
+      "create_dub",
+      "get_dub_audio",
+      "create_transcription_job",
+      "transcribe_audio"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http pyai-speech https://api.pyai.com/mcp/speech",
+      "remote_url": "https://api.pyai.com/mcp/speech",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser sign-in with a PyAI account from https://pyai.com, then pick a project you administer. No key to paste."
+    },
+    "pricing": "credits",
+    "pricing_note": "Prepaid USD credit, billed per second: Speak $0.04/min, Cast $0.02/min, Dub $0.08 per source minute per language, batch transcription $0.0005/min. No monthly fee.",
+    "links": {
+      "repo": "https://github.com/atomsai/pyai-plugin",
+      "docs": "https://docs.pyai.com/guides/mcp",
+      "site": "https://pyai.com"
+    },
+    "added": "2026-12-08",
+    "verified": "2026-12-08",
+    "caveats": [
+      "synthesize_speech takes 2,000 characters a call, so a long script is split by the agent; Cast is the tool built for long narration.",
+      "Live usage draws down prepaid credit. Call get_project_info first: it says whether the project is test or live.",
+      "A telephony company first. The same vendor's main endpoint carries 97 tools for calls and compliance; connect this one, not that."
+    ],
+    "notes": "Checked 8 Dec 2026 against the live endpoint, its OAuth metadata, the MCP Registry, npm, the pricing page and the terms; submitted by the vendor in issue #313. https://api.pyai.com/mcp/speech answers an anonymous initialize as pyai-speech 0.5.33 and lists 19 tools without credentials; calling anything that generates or transcribes needs OAuth with the scopes speak:synthesize, hear:transcribe, transcribe:jobs, cast:render and dub:render. No tool was called. The registry record com.pyai/speech is at 0.5.32. The listing was held on 7 Dec because the terms named only \"PyAI\"; they and the privacy policy now name AtomsAI, Inc., a Delaware corporation, as the operator. Listed here is the Speech & Media profile only. The vendor's full endpoint, https://api.pyai.com/mcp, and the npm package @pyai/mcp expose the whole platform (voice agents, telephony, call compliance, agent testing), which is outside this directory, and separate profiles exist for each of those. The Claude Code command is the vendor's documented form with the speech URL in place of the full one. Limits read from the tool schemas: synthesize_speech takes up to 2,000 characters and returns inline audio or an expiring download link, and transcribe_audio takes base64 audio up to 8 MiB; longer recordings go through create_transcription_job by HTTPS URL, which adds diarization, stereo channels and SRT or VTT. Dub takes an HTTPS audio or video recording and the vendor's instructions say it must be one you are authorised to use. Rates from the pricing page: Speak $0.04 a minute, Cast $0.02, Dub $0.08 per source minute per output language, Hear $0.001 and batch Hear $0.0005, all per second with a one-second minimum; failed requests are not billed. The Developer plan has no monthly fee; the vendor advertises $50 of promotional credit for eligible accounts after phone verification, and sandbox keys with daily caps. Voice cloning and voice design are advertised at no enrolment charge, but no tool on this endpoint creates a voice; list_voices reads stock and saved ones. The product is weeks old on the registry (first speech record 7 Dec 2026) and has no track record in film work. For a longer-established voice stack with cloning and sound effects, see elevenlabs."
   }
 ]
