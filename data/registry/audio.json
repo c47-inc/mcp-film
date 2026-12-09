@@ -686,13 +686,13 @@
     "pricing": "paid",
     "links": { "repo": null, "docs": "https://multivoice.ai/for-agents", "site": "https://multivoice.ai" },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-09",
     "caveats": [
       "Dubbing targets only German, English, French, Latvian and Russian; for broad-language dubbing compare elevenlabs or allvoicelab.",
-      "Public beta, not GA, and the tool names come from the vendor page rather than a live tools/list.",
-      "Paid: transcription and subtitles EUR 0.015 per minute, AI dubbing EUR 0.40 per minute, with a human confirming each quote."
+      "Tool names come from the vendor page rather than a live tools/list; there is no anonymous path to inspect them.",
+      "Paid: AI subtitles EUR 0.015 per minute, AI dubbing EUR 0.40 per minute, with a human confirming each quote."
     ],
-    "notes": "Checked 10 Oct 2026: the endpoint answers initialize with an OAuth 2.1 challenge and the official MCP Registry lists ai.multivoice/video-dubbing-subtitles-transcription-audiobooks; no tools were run because there is no anonymous path, so the tool names above (namespaced orders.*) come from the vendor's agent page rather than a live tools/list. The vendor calls the MCP public beta, not GA. List prices on the agent page: transcription and subtitles EUR 0.015 per minute, AI dubbing EUR 0.40 per minute, audiobooks EUR 100 per book. The catch for film work is dubbing: target languages are only German, English, French, Latvian and Russian, and audiobook narration covers the same five. Human-reviewed subtitles are optional. For broad-language dubbing compare elevenlabs or allvoicelab."
+    "notes": "Re-checked 9 Dec 2026: the endpoint still answers initialize with an OAuth 2.1 challenge and the official MCP Registry still lists ai.multivoice/video-dubbing-subtitles-transcription-audiobooks 1.0.0. No tools were run because there is no anonymous path, so the tool names above (namespaced orders.*, plus billing.prepare_topup for wallet top-ups) come from the vendor's agent page rather than a live tools/list. The agent page no longer carries the public-beta label it had in October. Prices now live on the pricing page: AI subtitles without human review EUR 0.015 per minute, automated AI dubbing EUR 0.40 per minute, audiobooks EUR 100 per book; native-speaker proofreading of subtitles costs EUR 0.85 per minute. The catch for film work is dubbing: target languages are only German, English, French, Latvian and Russian, and audiobook narration covers the same five. For broad-language dubbing compare elevenlabs or allvoicelab."
   },
   {
     "slug": "words-into-music",

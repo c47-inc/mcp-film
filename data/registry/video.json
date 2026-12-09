@@ -779,15 +779,15 @@
     },
     "auth": { "type": "oauth", "env_var": null, "key_url": "https://kleooai.com/connect/ (one-button sign-in,  no email or card)" },
     "pricing": "credits",
-    "links": { "repo": "https://github.com/tonnooooo/kleo-mcp", "docs": "https://kleooai.com/connect/", "site": "https://kleooai.com" },
+    "links": { "repo": null, "docs": "https://kleooai.com/connect/", "site": "https://kleooai.com" },
     "added": "2026-10-10",
-    "verified": "2026-10-10",
+    "verified": "2026-12-09",
     "caveats": [
       "A one-person project on Cloudflare's free plan renting a Vast.ai GPU per job, so treat availability as best-effort.",
-      "5 free credits on connect; films cost 1 credit per 1.5 seconds with a 10-credit minimum and require a purchased pack.",
-      "Narration is English or Italian only, and the Terms specify a small Kleo mark on output."
+      "The public GitHub repo is gone (404 on 9 Dec 2026), so the source can no longer be inspected.",
+      "5 free credits buy one animatic; films (15 s to 5 min) need a purchased pack or a launch code, and narration is English or Italian only."
     ],
-    "notes": "Checked 10 Oct 2026: the endpoint answers initialize with an OAuth 2.1 challenge, the official MCP Registry lists com.kleooai/kleo, and the README documents the tools; nothing was rendered. One-person project (repo created 9 Sep 2026, zero stars) that runs on Cloudflare's free plan and rents a Vast.ai GPU per job, so treat availability as best-effort. Pricing is public and specific: 5 free credits on connect (the submission said 7), an animatic costs 5 credits up to 20 seconds, films cost 1 credit per 1.5 seconds with a 10-credit minimum and require a purchased pack (EUR 5 for 10 credits). The Terms specify a small Kleo mark on output. Narration is English or Italian only; the README frames the product around YouTube videos and Shorts."
+    "notes": "Re-checked 9 Dec 2026: the endpoint still answers with an OAuth 2.1 challenge and the official MCP Registry lists com.kleooai/kleo 1.0.1, but the repository that registry entry points to (github.com/tonnooooo/kleo-mcp) now returns 404, so links.repo is null. A copy at github.com/kanakytech/kleo-mcp carries the same code but was frozen on 25 Sep 2026 and is not linked from the vendor, so it is not a source of truth. Nothing was rendered. One-person project that runs on Cloudflare's free plan and rents a Vast.ai GPU per job, so treat availability as best-effort. Pricing on the connect page: 5 free credits on connect buy one animatic up to 20 seconds (10 credits up to 60); films run 15 seconds to 5 minutes and need a purchased pack (EUR 5 for 10 credits, exactly one 15-second film) or a launch code for one free 15-second film; a 20-second film costs 14 credits, a 30-second one 20. The Terms specify a small Kleo mark on output. Narration is English or Italian only; the product is framed around YouTube videos and Shorts."
   },
   {
     "slug": "varg",

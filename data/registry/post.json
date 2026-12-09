@@ -306,13 +306,13 @@
       "site": "https://plainlyvideos.com"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-10",
+    "verified": "2026-12-09",
     "caveats": [
       "Templates must already exist in a paid Plainly account; the MCP renders them, it does not author them.",
       "Shipped and parked: the last code change was 1.0.5 in Jan 2026, with only README edits since.",
       "The Smithery install path needs a Smithery key on top of the Plainly one."
     ],
-    "notes": "Official. npm @plainly-videos/mcp-server 1.0.5 (MIT, Node >=18) was released Jan 8 2026 and is still the latest of six published versions (re-checked 10 Oct 2026). The repo (6 stars) was pushed on Sep 21 2026, but that commit only refreshed the README and added a star prompt; the last code change shipped with 1.0.5. Treat it as a shipped-and-parked vendor integration, not a living project. The README also offers a Smithery install path, which needs a Smithery key on top of the Plainly one. Four focused tools around template discovery and rendering, no prompts or resources. Templates must already exist in a paid Plainly account; the MCP renders them, it does not author them."
+    "notes": "Official. npm @plainly-videos/mcp-server 1.0.5 (MIT, Node >=18) was released Jan 8 2026 and is still the latest of six published versions (re-checked 9 Dec 2026). The repo (6 stars, not archived) was last pushed on Sep 21 2026, and that commit only refreshed the README and added a star prompt; the last code change shipped with 1.0.5. Treat it as a shipped-and-parked vendor integration, not a living project. The README also offers a Smithery install path, which needs a Smithery key on top of the Plainly one. Four focused tools around template discovery and rendering, no prompts or resources. Templates must already exist in a paid Plainly account; the MCP renders them, it does not author them."
   },
   {
     "slug": "shotstack",
