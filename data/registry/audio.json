@@ -861,5 +861,57 @@
       "A telephony company first. The same vendor's main endpoint carries 97 tools for calls and compliance; connect this one, not that."
     ],
     "notes": "Checked 8 Dec 2026 against the live endpoint, its OAuth metadata, the MCP Registry, npm, the pricing page and the terms; submitted by the vendor in issue #313. https://api.pyai.com/mcp/speech answers an anonymous initialize as pyai-speech 0.5.33 and lists 19 tools without credentials; calling anything that generates or transcribes needs OAuth with the scopes speak:synthesize, hear:transcribe, transcribe:jobs, cast:render and dub:render. No tool was called. The registry record com.pyai/speech is at 0.5.32. The listing was held on 7 Dec because the terms named only \"PyAI\"; they and the privacy policy now name AtomsAI, Inc., a Delaware corporation, as the operator. Listed here is the Speech & Media profile only. The vendor's full endpoint, https://api.pyai.com/mcp, and the npm package @pyai/mcp expose the whole platform (voice agents, telephony, call compliance, agent testing), which is outside this directory, and separate profiles exist for each of those. The Claude Code command is the vendor's documented form with the speech URL in place of the full one. Limits read from the tool schemas: synthesize_speech takes up to 2,000 characters and returns inline audio or an expiring download link, and transcribe_audio takes base64 audio up to 8 MiB; longer recordings go through create_transcription_job by HTTPS URL, which adds diarization, stereo channels and SRT or VTT. Dub takes an HTTPS audio or video recording and the vendor's instructions say it must be one you are authorised to use. Rates from the pricing page: Speak $0.04 a minute, Cast $0.02, Dub $0.08 per source minute per output language, Hear $0.001 and batch Hear $0.0005, all per second with a one-second minimum; failed requests are not billed. The Developer plan has no monthly fee; the vendor advertises $50 of promotional credit for eligible accounts after phone verification, and sandbox keys with daily caps. Voice cloning and voice design are advertised at no enrolment charge, but no tool on this endpoint creates a voice; list_voices reads stock and saved ones. The product is weeks old on the registry (first speech record 7 Dec 2026) and has no track record in film work. For a longer-established voice stack with cloning and sound effects, see elevenlabs."
+  },
+  {
+    "slug": "cuecaps",
+    "name": "Cuecaps",
+    "vendor": "Cuecaps (Pantheon3D, a private individual in Denmark)",
+    "official": true,
+    "category": "transcription",
+    "featured": false,
+    "tagline": "Word-by-word animated captions rendered on your own machine: burned-in MP4, transparent overlay or SRT.",
+    "description": "Cuecaps captions speech-led video without uploading the picture. The npm server drives the Cuecaps studio in headless Chrome or Edge on your computer: an agent points it at a local file and gets back an MP4 with animated captions burned in, a transparent MOV or WebM overlay to lay over the cut in an NLE, or SRT and VTT with word timings. It can also trim pauses, filler words and retakes before rendering. A second, hosted endpoint needs no key but only returns a pre-configured studio link for a person to finish in the browser.",
+    "capabilities": [
+      "captioning",
+      "transcription",
+      "subtitles",
+      "talking-head",
+      "vertical-video",
+      "local-render",
+      "local-first",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "list_styles",
+      "studio_link",
+      "account_status",
+      "transcribe",
+      "caption_video"
+    ],
+    "install": {
+      "claude_code": "claude mcp add cuecaps --env CUECAPS_API_KEY=<your-key> -- npx -y cuecaps-mcp",
+      "remote_url": "https://cuecaps.com/mcp",
+      "stdio_command": "npx -y cuecaps-mcp"
+    },
+    "auth": {
+      "type": "api_key",
+      "env_var": "CUECAPS_API_KEY",
+      "key_url": "Key from the Agent access card at https://cuecaps.com/account (Creator or Pro plan). The hosted endpoint needs no key."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free exports carry a watermark. Creator is $9 a month with 1,000 cloud transcription minutes and agent captioning; Pro is $19 with 3,000 minutes and 4K.",
+    "links": {
+      "repo": "https://github.com/Pantheonn3D/cuecaps-mcp",
+      "docs": "https://cuecaps.com/ai-assistants",
+      "site": "https://cuecaps.com"
+    },
+    "added": "2026-12-09",
+    "verified": "2026-12-09",
+    "caveats": [
+      "The hosted endpoint only builds studio links. Captioning a file from an agent needs the npm server plus a key from a paid plan.",
+      "The npm server needs Node 22 and Chrome or Edge installed; on-device transcription downloads a 764 MB model on first run.",
+      "The picture stays local, but cloud transcription uploads the compressed audio track to ElevenLabs. Pass engine: device to send nothing."
+    ],
+    "notes": "Checked 9 Dec 2026 against the live endpoint, npm, the repository, the MCP Registry, the pricing page and the terms; submitted by the maker in issue #347. https://cuecaps.com/mcp answers an anonymous initialize as cuecaps 1.0.0 and lists two tools, list_styles and studio_link, both read-only; neither captions anything, they return a cuecaps.com/studio link with the style, format and language preset. The work an agent can finish alone is in the npm package cuecaps-mcp (0.4.0, 29 Nov 2026, MIT), which adds account_status, transcribe and caption_video; the package was not run for this check and those three were read from its source and README. The MCP Registry record io.github.Pantheonn3D/cuecaps-mcp is one release behind at 0.3.0. caption_video writes <name>.captions.<ext> next to the input and never overwrites; output is mp4, a transparent mov or webm overlay, srt or vtt, at 720p to 1080p on Creator and up to 4K on Pro, 24 to 60 fps. The studio itself also exports EDL and FCPXML cut lists of its pause-and-filler trim for Premiere Pro, Resolve and Final Cut, but the MCP tools do not return those. Cloud transcription is ElevenLabs Scribe on the plan's minutes; the privacy policy says the audio is deleted once the result returns and that ElevenLabs may keep its own request logs. On paid plans the project and its words sync to the account even with on-device transcription. The style set is built for Shorts, Reels and TikTok (20 presets, karaoke sweeps, emoji), so for a film this is a tool for social cutdowns and interview clips, not for delivery subtitles; it has no caption-standard checks such as reading speed or line length. Operator: the terms say Cuecaps is provided by Pantheon3D, a private individual with no business registered in the Danish CVR, so there is no company behind it and no real name published. It is listed anyway because footage stays on the user's machine and Stripe sells the subscription as seller of record (EU and UK buyers get a 14-day withdrawal right); weigh that before relying on it for a production. The product is young: the repository dates from 29 Oct 2026. For subtitles inside an existing Resolve or Premiere timeline, see the NLE servers in editing-post."
   }
 ]
