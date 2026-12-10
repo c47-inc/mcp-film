@@ -586,5 +586,55 @@
       "Free use is non-commercial with watermarked exports, and the pricing page shows no dollar figures to a fetcher. Check the plan card before you commit."
     ],
     "notes": "Checked 4 Dec 2026 against plotparty.ai/guide/mcp, llms.txt, the terms and help pages, and the endpoint; submitted by the vendor in PR #263. https://plotparty.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge for scopes mcp:read and mcp:tools. The resource_metadata URL in that challenge (https://plotparty.ai/mcp/.well-known/oauth-protected-resource) returns 404, while /.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server both answer, the latter with a registration endpoint and S256 PKCE. tools/list needs an account, so the seven tool names and six plotparty:// resources (info, models, three category filters and models/id/{model_id}) are the vendor's guide, not a live listing. The site says it integrates 13 models, among them Seedance 2.5, Kling 4.0, Veo 3.1, MiniMax H3, Gemini Omni Flash, Nano Banana 2, GPT Image 2.5, Midjourney and Grok Imagine, but the MCP guide names none of them: read plotparty://models to see what an agent can actually call. Whether dubbing is reachable is unclear, since one vendor page says MCP can trigger 40-language dubbing and no dubbing tool appears among the seven. There is no quote or confirm step; get_credit_balance is the only check before a job spends Plot Points. Pricing: the free tier is described as a small allowance on standard models for non-commercial use, the comparison table shows a dash for free image and video generation, and exports are watermarked until you pay. Paid plan cards (Pro, Platinum, Ultra) load client-side and returned no prices; Pro is listed at 3,000 Plot Points, described as 60 video or 300 image generations, and auto-reload is $0.012 a credit. Subscription points do not roll over, and purchased credits are non-refundable and expire after a year. The terms let the vendor use non-private content, and usage data to train models. The Claude Code command comes from the README of github.com/kayee-rgb/plot-party-mcp, a config-only MIT repo (an .mcp.json and a README, no server code) on a personal account created the same day as the repo, 30 Nov 2026; plotparty.ai links to it, which is what ties it to the vendor. Operated by Third Space AI Inc., California; domain registered July 2025; not in the official MCP Registry. For a studio whose MCP also drives the timeline, see mstudio."
+  },
+  {
+    "slug": "ciaro-pro",
+    "name": "Ciaro Pro",
+    "vendor": "Ciaro Pro (TaleTech Studios AG)",
+    "official": true,
+    "category": "studio",
+    "featured": false,
+    "tagline": "Script-to-edit AI film studio with a hosted MCP: scripts, boards, cast sheets, quoted shots and a timeline.",
+    "description": "Ciaro Pro is a browser studio that keeps the script, the shot list, the storyboard, the cast and prop references, the generated takes and the cut in one project. Its hosted server lets an agent work inside that project: read and write script versions, plan shots, define characters, costumes, props and backgrounds, quote and submit image and video jobs, then assemble the chosen clips on an editable timeline. Review state travels with the work, so an agent can read comments and sign-offs and draft a change to an approved board instead of overwriting it. Generation runs on the signed-in user's plan, credits and workspace permissions.",
+    "capabilities": [
+      "script-generation",
+      "storyboarding",
+      "shot-planning",
+      "character-consistency",
+      "asset-management",
+      "text-to-image",
+      "image-to-video",
+      "cost-estimation",
+      "async-jobs",
+      "timeline-editing",
+      "comments",
+      "remote-mcp"
+    ],
+    "tools_sample": null,
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://api.ciaro.pro/core/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser sign-in with a Ciaro Pro account from https://ciaro.pro/connect; the client registers itself, so there is no key to copy."
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free: one project and 50 credits a month. Indie $24 (500 credits), Pro $49 (1,200), Studio $79 (2,500); a storyboard image is from about 2 credits, a short HD clip from about 70.",
+    "links": {
+      "repo": null,
+      "docs": "https://ciaro.pro/connect",
+      "site": "https://ciaro.pro"
+    },
+    "added": "2026-12-10",
+    "verified": "2026-12-10",
+    "caveats": [
+      "No public tool list: tools/list needs a signed-in account, and the setup page describes workflows without naming a single tool.",
+      "The pricing table puts integrations and the developer API on Pro and above and does not say whether the assistant connection counts as one.",
+      "The terms carry two refund clauses, one case by case and one saying all purchases are final. Assume the second."
+    ],
+    "notes": "Checked 10 Dec 2026 against ciaro.pro/connect, the pricing page, the terms, the privacy policy and the endpoint; submitted by the vendor in issue #359. https://api.ciaro.pro/core/mcp answers an anonymous initialize with 401 and a Bearer challenge for four scopes: ciaro.story.read, .write, .generate and .upload. The protected-resource metadata it points at answers, and the authorization server metadata at /.well-known/oauth-authorization-server/core/mcp lists a registration endpoint, public clients and S256 PKCE. tools/list needs an account, and neither the setup page nor the site's llms files name a tool, so tools_sample is null and the capability tags are read from the vendor's workflow descriptions, not from a live listing. No Claude Code command is published in the page source, so claude_code is null; the setup page has tabs for ChatGPT, Claude, Codex, Cursor and VS Code and calls this a custom connection, not a marketplace app. The vendor publishes a server.json at ciaro.pro/mcp/server.json naming pro.ciaro/story 1.0.0, but that name is not in the official MCP Registry. Pricing: free accounts get one project, 50 credits a month and one 5-second 720p clip; Indie is $24 a month for 500 credits, Pro $49 for 1,200, Studio $79 for 2,500, with 20 percent off for annual billing. Writing, shot planning, boards and timeline edits cost no credits; generation does, and the cost is shown before a job runs. Credit top-ups are self-serve on Pro only. Music, voice and advanced video tools sit on Studio. Whether the MCP connection works on Free or Indie is not stated: the comparison table lists integrations and the developer API from Pro up. The terms name TaleTech Studios AG as operator under Swiss law with Zürich as venue, and contain two refund clauses that contradict each other. The privacy policy says the vendor does not train its own models on your content and that third-party model providers may apply their own policies. One passage of the terms says uploads are deleted right after analysis, which does not fit a product that stores projects; read it as left over from an earlier product. The API runs on Railway behind the vendor's own domain. For a studio whose MCP tool names are public, see mstudio."
   }
 ]
