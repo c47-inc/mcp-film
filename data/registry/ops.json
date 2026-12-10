@@ -374,6 +374,49 @@
     "notes": "Enterprise-gated, not self-serve: access needs an active Getty agreement (Premium Access or Editorial Subscription) or a reseller partnership, acceptance of the Web Service Terms, and an API key plus secret issued by an account rep — there is no signup link, only contact-sales. The developer page still promises the functionality will \"change and expand\" without a single dated changelog entry, and the daily probe keeps getting an auth challenge from the endpoint, so it is alive and gated. Re-checked 30 Oct 2026 and nothing has moved in eleven weeks: same endpoint, same 20-queries-per-second throttle, same OAuth 2.0 client-credentials or authorization-code handshake, and still no published header form, client config snippet, or tool names. So claude_code stays null until the connect recipe is public; point your agent at the server and let it read the auth and tool descriptions there. Getty asks explicitly that you not hard-code tool names or parameters, because they are still changing. The sharp edge is licensing, not plumbing: search spans the whole library while downloads are bounded by your subscription, so an agent can surface an asset it has no right to deliver — check the licence before you cut it in. Nothing here generates; for a self-serve licensed-footage route see stockfilm, and for stills-with-an-open-API see magnific."
   },
   {
+    "slug": "storyblocks",
+    "name": "Storyblocks MCP",
+    "vendor": "Storyblocks",
+    "official": true,
+    "category": "production-ops",
+    "featured": false,
+    "tagline": "Official hosted MCP for searching and downloading Storyblocks footage, music, SFX, images and templates.",
+    "description": "Storyblocks' hosted MCP server puts its subscription stock library inside Claude or ChatGPT: footage, images, music, sound effects and video templates, searchable and downloadable through your own Storyblocks account. For a film or social team it is the self-serve licensed-library route an agent takes for B-roll, temp score or an SFX pass, without the enterprise contract Getty requires. Nothing here generates; it fetches cleared assets.",
+    "capabilities": [
+      "stock-search",
+      "video-search",
+      "music-search",
+      "sfx-search",
+      "asset-download",
+      "remote-mcp"
+    ],
+    "tools_sample": null,
+    "install": {
+      "claude_code": "claude mcp add --transport http storyblocks https://mcp.storyblocks.com/mcp",
+      "remote_url": "https://mcp.storyblocks.com/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser sign-in to a Storyblocks account — plans at https://www.storyblocks.com/pricing"
+    },
+    "pricing": "paid",
+    "pricing_note": "Included with every Storyblocks plan; downloads need an active subscription.",
+    "links": {
+      "repo": null,
+      "docs": "https://help.storyblocks.com/en/articles/17173856-how-do-i-connect-the-storyblocks-mcp-to-claude",
+      "site": "https://www.storyblocks.com/ai/mcp"
+    },
+    "added": "2026-12-10",
+    "verified": "2026-12-10",
+    "caveats": [
+      "Downloads need an active paid Storyblocks subscription; the vendor's own pages disagree on whether a free account can even connect.",
+      "No published tool names, and the docs only cover Claude's and ChatGPT's connector UIs, so run tools/list after connecting."
+    ],
+    "notes": "Official and hosted, announced by Storyblocks on 5 Oct 2026. The help center gives https://mcp.storyblocks.com/mcp as the server URL and walks through adding it as a custom connector in Claude with sign-in (OAuth) authentication; an anonymous initialize on 10 Dec 2026 got a 401 with a protected-resource pointer to auth.storyblocks.com, so it is alive and gated. The Claude Code command here is the standard remote-HTTP form for that URL, not a vendor-published recipe — Storyblocks documents only the Claude and ChatGPT connector UIs. Access rules are muddled: the announcement says a free account can set up the MCP and search but only active subscribers can download, while the help center says you need an active subscription to connect at all; budget for a paid plan. Team and Enterprise seats each connect their own account. No tool names are published, so run `tools/list` rather than hard-coding them. Licensing follows your Storyblocks plan, not the agent's judgment. For enterprise news, sport and archival footage see getty-images; for a self-serve footage marketplace see stockfilm."
+  },
+  {
     "slug": "stockfilm",
     "name": "Stockfilm",
     "vendor": "Stockfilm",

@@ -206,14 +206,13 @@
       "site": "https://www.twelvelabs.io/jockey"
     },
     "added": "2026-08-27",
-    "verified": "2026-10-10",
+    "verified": "2026-12-10",
     "caveats": [
-      "A research preview with limited sign-ups, so a free account is not a guaranteed seat.",
-      "The free tier is 5 GB of knowledge store, which a real season of rushes outgrows quickly; Plus is $20 a month for 100 GB.",
+      "The free tier is 3 GB of knowledge store, which a real season of rushes outgrows quickly; Plus is $29 a month for 50 GB.",
       "No published tool catalogue, so run tools/list after connecting; video URLs must be publicly reachable and ingestion is asynchronous.",
       "Requires a client that supports remote HTTP with OAuth, and sessions expire and must be re-authenticated through /mcp."
     ],
-    "notes": "Still a research preview: the Jockey product page says it is \"currently accepting limited sign-ups\", so a free account is not a guaranteed seat. Pricing is now published there, metered by knowledge-store size: Free at 5 GB, Plus at $20/month for 100 GB, Pro at $100/month for 500 GB, with rate limits rising by tier. A real season of rushes outgrows the free tier quickly. Tool names are null because TwelveLabs does not publish a catalogue — the docs tell you to ask the connected client to list them, so run `tools/list` and see what you get rather than trusting any third-party listing. Hard limits are 4 GB per video and 32 MB per image, video URLs must be publicly reachable, and ingestion is asynchronous: adding a corpus is a wait, not a call. OAuth sessions can expire, and the docs tell you to re-authenticate through `/mcp` when that happens. Clients without widget support get a text fallback instead of the gallery/timeline/highlight-reel UI, which in practice means the citations are still usable but the assembly view is not. Requires a client that supports remote HTTP servers with OAuth. The docs name Claude and Claude Code, and the product page says ChatGPT support is \"coming soon\". Re-checked 10 Oct 2026: the endpoint and install command are unchanged. Do not confuse this with the single-video `twelvelabs` entry, which is a separate server on a separate host with an API key."
+    "notes": "Pricing has been cut back since October and is metered by knowledge-store size: the Jockey product page now lists Free at 3 GB, Plus at $29/month for 50 GB and Pro at $99/month for 200 GB (17% off annually), plus a custom Enterprise tier with a dedicated environment — down from 5 GB, 100 GB and 500 GB at the October check. A real season of rushes outgrows the free tier quickly. The page no longer mentions limited sign-ups or a research preview and offers a plain free signup. Tool names are null because TwelveLabs does not publish a catalogue — the docs tell you to ask the connected client to list them, so run `tools/list` and see what you get rather than trusting any third-party listing. Hard limits are 4 GB per video and 32 MB per image, video URLs must be publicly reachable, and ingestion is asynchronous: adding a corpus is a wait, not a call. OAuth sessions can expire, and the docs tell you to re-authenticate through `/mcp` when that happens. Clients without widget support get a text fallback instead of the gallery/timeline/highlight-reel UI, which in practice means the citations are still usable but the assembly view is not. Requires a client that supports remote HTTP servers with OAuth; the product page now names Claude and ChatGPT. Re-checked 10 Dec 2026: the endpoint and the docs' `--scope user` install command are unchanged, and the daily probe gets an OAuth challenge from it. Do not confuse this with the single-video `twelvelabs` entry, which is a separate server on a separate host with an API key."
   },
   {
     "slug": "video-jungle",
@@ -259,13 +258,13 @@
       "site": "https://www.video-jungle.com"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-10",
+    "verified": "2026-12-10",
     "caveats": [
       "Effectively unmaintained: PyPI 0.1.59 and the repo have not moved since Oct 2025, and GitHub detects no license.",
       "The API key is passed as a positional CLI argument rather than an env var.",
       "Local Photos search needs LOAD_PHOTOS_DB=1 plus macOS file access."
     ],
-    "notes": "Effectively unmaintained. PyPI video-editor-mcp 0.1.59 (uploaded Oct 9 2025) is still the latest release, and the repo was last pushed that same day. Re-checked 10 Oct 2026: a full year with no commit, 292 stars, not archived, and GitHub still detects no license. The hosted Video Jungle service is still up and its site advertises 6 free generated videos before usage depends on the account, but nobody is maintaining the client. The API key is passed as a positional CLI argument rather than an env var, and local Photos search requires LOAD_PHOTOS_DB=1 plus macOS file access."
+    "notes": "Effectively unmaintained. PyPI video-editor-mcp 0.1.59 (uploaded Oct 9 2025) is still the latest release, and the repo was last pushed that same day. Re-checked 10 Dec 2026: fourteen months with no commit or release, 297 stars, not archived, and GitHub still detects no license. The hosted Video Jungle service is still up and its site advertises 6 free generated videos before usage depends on the account, but nobody is maintaining the client. The API key is passed as a positional CLI argument rather than an env var, and local Photos search requires LOAD_PHOTOS_DB=1 plus macOS file access."
   },
   {
     "slug": "plainly-videos",
