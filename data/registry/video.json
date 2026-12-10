@@ -713,8 +713,8 @@
     "featured": false,
     "tagline": "Script, voiceover or storyboard to finished video, plus clip, image, music and avatar generation.",
     "description": "VideoGen's official server wraps its whole API: four workflow tools turn a script, voiceover, slideshow or storyboard into an assembled video, and a media toolbox generates images, clips, speech, SFX, music and avatars, upscales stills and video, and strips backgrounds. Projects can be remixed and exported, and reusable entities keep a character or brand consistent across runs. For an agent it is a one-call rough cut for explainers and social pieces, not a narrative-film tool.",
-    "capabilities": ["script-to-video", "storyboard-to-video", "text-to-image", "text-to-video", "tts", "sfx", "music", "avatars", "upscaling", "background-removal", "project-export", "file-upload", "async-jobs"],
-    "tools_sample": ["script_to_video", "voiceover_to_video", "storyboard_to_video", "generate_video_clip", "generate_image", "text_to_speech", "generate_music", "generate_avatar", "upscale_video", "remove_video_background", "remix_project", "export_project", "get_workflow_run", "list_tts_voices"],
+    "capabilities": ["script-to-video", "storyboard-to-video", "text-to-image", "text-to-video", "tts", "sfx", "music", "avatars", "upscaling", "background-removal", "project-export", "file-upload", "async-jobs", "video-to-video", "translation", "dubbing"],
+    "tools_sample": ["script_to_video", "voiceover_to_video", "storyboard_to_video", "video_to_video", "translate_video", "dub_video", "generate_video_clip", "generate_image", "text_to_speech", "generate_music", "generate_avatar", "upscale_video", "remove_video_background", "remix_project", "export_project", "get_workflow_run", "list_tts_voices"],
     "install": {
       "claude_code": "claude mcp add --transport http videogen https://mcp.videogen.io/mcp --header \"Authorization: Bearer YOUR_VIDEOGEN_API_KEY\"",
       "remote_url": "https://mcp.videogen.io/mcp",
@@ -725,14 +725,15 @@
     "pricing": "credits",
     "links": { "repo": "https://github.com/video-gen/videogen-mcp", "docs": "https://docs.videogen.io/use-with-ai-agents", "site": "https://videogen.io/videogen-mcp" },
     "added": "2026-10-02",
-    "verified": "2026-10-10",
+    "verified": "2026-12-10",
     "caveats": [
-      "Brand new to the public, submitted to registries on 1 Oct 2026, so treat it as unproven.",
-      "Long jobs return immediately on the hosted server because the Cloudflare proxy caps request time, so poll get_workflow_run.",
+      "Still thinly adopted: four GitHub stars two months after its 1 Oct 2026 registry debut, so treat it as unproven.",
+      "About 50 tools, including billing calls that create credit orders, so scope what an unattended agent may call.",
+      "Long jobs return immediately on the hosted server, so poll get_workflow_run or get_tool_execution.",
       "Free-plan output carries a watermark, and per-call credit costs are not published.",
       "Templated explainer and social output; for an editable timeline compare invideo or martini."
     ],
-    "notes": "Vendor-maintained (npm @videogen/mcp is published by videogen.io staff; v2.2.1 on 2026-09-15, MIT, repo pushed 2 Oct 2026) but brand new to the public: zero GitHub stars and submitted to MCP registries on 1 Oct 2026, so treat it as unproven. The hosted endpoint is stateless and reads your key from an Authorization header; the README also describes an OAuth 2.1 challenge for Cursor, Claude Desktop, Windsurf and ChatGPT Apps, with a separate /mcp/chatgpt variant. Long jobs return immediately on the hosted server — the Cloudflare proxy caps request time — so the agent has to poll get_workflow_run or get_tool_execution. Free-plan output carries a VideoGen watermark; Pro removes it, and neither the docs nor the README publish per-call credit costs. The local stdio package needs Node 20+. Output skews toward templated explainer and social video; for an editable timeline compare invideo or martini, and for raw model access fal."
+    "notes": "Vendor-maintained (npm @videogen/mcp is published by videogen.io staff, MIT) and actively shipping: v2.6.0 landed on 17 Nov 2026 alongside a repo push the same day, up from 2.2.1 in September. Adoption is still thin — four GitHub stars two months after it was submitted to MCP registries on 1 Oct 2026 — so treat it as unproven. The README now lists about 50 tools, adding video_to_video, translate_video and dub_video workflows, a project assistant chat, entity management and billing tools that can create credit orders, so scope what an unattended agent may call. The hosted endpoint reads your key from an Authorization header, and the daily probe gets an OAuth challenge from it, matching the README's OAuth 2.1 path for Cursor, Claude Desktop, Windsurf and ChatGPT Apps. Long jobs return immediately on the hosted server, so the agent has to poll get_workflow_run or get_tool_execution; the local stdio server waits for completion by default. Free-plan output carries a VideoGen watermark; Pro removes it, and neither the docs nor the README publish per-call credit costs. Re-checked 10 Dec 2026: hosted URL, npm package and docs unchanged. Output skews toward templated explainer and social video; for an editable timeline compare invideo or martini, and for raw model access fal."
   },
   {
     "slug": "incarn",
