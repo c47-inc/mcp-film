@@ -594,7 +594,7 @@
       "search_models",
       "server_info",
       "launch_comfyui",
-      "install_node"
+      "preview_media"
     ],
     "install": {
       "claude_code": "claude mcp add --transport http comfy-cloud https://cloud.comfy.org/mcp",
@@ -613,14 +613,14 @@
       "site": "https://comfy.org"
     },
     "added": "2026-08-29",
-    "verified": "2026-10-11",
+    "verified": "2026-12-11",
     "caveats": [
       "Licensed AGPL-3.0-or-later OR Commercial, so read the licence before you ship it inside a product.",
-      "PyPI is still 0.10.0 from August; fixes since then arrive only from a source checkout, and main requires the MCP Python SDK 2.x.",
+      "PyPI 0.11.0 (Nov 16) runs on the MCP Python SDK 2.x, so do not install it into an environment that pins mcp 1.x.",
       "The local route needs Python 3.10+, comfy-cli 1.14.0+ and a ComfyUI workspace, and partner models bill credits with explicit confirmation.",
-      "Cloud discovery works on a free account, but running generations needs an active Comfy Cloud subscription."
+      "Cloud discovery works on a free account; running generations needs a Comfy Cloud subscription after 5 free runs."
     ],
-    "notes": "Comfy Org open-sourced the local server on Aug 18 2026. Re-checked 11 Oct 2026: the repo is busy — last commit Oct 10, 269 stars, not archived — but PyPI `comfy-mcp` and the newest tag are both still 0.10.0, so `pip install` gets you August's build and the fixes since then only arrive from a source checkout. Main now requires the MCP Python SDK 2.x (`mcp>=2,<3`), which matters if you install it into an environment that pins 1.x. Read the licence before you ship it inside a product: AGPL-3.0-or-later OR Commercial, not the MIT most of this directory carries. The local route is not a one-liner — it needs Python 3.10+, comfy-cli 1.14.0+ on PATH and a ComfyUI workspace, and the server refuses to start against an older comfy-cli. Local runs are free on your own hardware; the partner models (Flux, Ideogram, Kling, Veo, Runway and ~30 others) bill credits and each spend needs explicit confirmation. Cloud is the other half: `https://cloud.comfy.org/mcp` authenticates over OAuth in Claude Code and by an X-API-Key header (keys start `comfyui-`) for Cursor and headless clients; discovery works on a free Comfy account, but running generations needs an active Comfy Cloud subscription. The cloud tool list is its own — `submit_workflow`, `get_job_status`, batches, saved workflows, shareable app links — rather than a mirror of the local one. Caveats: it is a stdio subprocess, so it cannot coordinate an external LLM runtime, and pointing it at a remote ComfyUI disables the lifecycle tools (launch/stop/update). The older community `comfyui` entry still works but has not moved since January."
+    "notes": "Comfy Org open-sourced the local server on Aug 18 2026. Re-checked 11 Dec 2026: the repo is busy — last push Dec 9, 402 stars, not archived — and PyPI has caught up: `comfy-mcp` 0.11.0 shipped Nov 16 with a version-reporting handshake, `preview_media` thumbnails and contact sheets, an `exclude_api` filter that hides paid partner nodes, and its first publish to the official MCP Registry as `io.github.Comfy-Org/comfy-mcp`. It requires the MCP Python SDK 2.x (`mcp>=2,<3`), which matters if you install it into an environment that pins 1.x. `job(action=\"watch\")` needs comfy-cli 1.16.0+, and `billing_status` returns a balance only on comfy-cli 1.17.0+. Main now requires the MCP Python SDK 2.x (`mcp>=2,<3`), which matters if you install it into an environment that pins 1.x. Read the licence before you ship it inside a product: AGPL-3.0-or-later OR Commercial, not the MIT most of this directory carries. The local route is not a one-liner — it needs Python 3.10+, comfy-cli 1.14.0+ on PATH and a ComfyUI workspace, and the server refuses to start against an older comfy-cli. Local runs are free on your own hardware; the partner models (Flux, Ideogram, Kling, Veo, Runway and ~30 others) bill credits and each spend needs explicit confirmation. Cloud is the other half: `https://cloud.comfy.org/mcp` authenticates over OAuth in Claude Code and by an X-API-Key header (keys start `comfyui-`) for Cursor and headless clients; discovery works on a free Comfy account, new users get 5 free runs, and after that generations need an active Comfy Cloud subscription. The docs still call cloud early: outputs need a separate download step, and `estimate_credits` prices only partner nodes, so a 0 means unpriced, not free — standard-model runs bill per GPU second. The cloud tool list is its own — `submit_workflow`, `get_job_status`, batches, saved workflows, shareable app links — rather than a mirror of the local one. Caveats: it is a stdio subprocess, so it cannot coordinate an external LLM runtime, and pointing it at a remote ComfyUI disables the lifecycle tools (launch/stop/update). The older community `comfyui` entry still works but has not moved since January."
   },
   {
     "slug": "comfyui",
@@ -667,13 +667,13 @@
       "site": "https://comfy.org"
     },
     "added": "2026-06-11",
-    "verified": "2026-10-11",
+    "verified": "2026-12-11",
     "caveats": [
       "Superseded by Comfy Org's own comfy-mcp; come here only for the Docker install or the 70+ bundled workflows.",
       "Nothing has moved since Jan 2026, so newer ComfyUI node packs may outrun its bundled workflows.",
       "Requires you to run ComfyUI yourself, and on Linux you swap host.docker.internal for --network=host."
     ],
-    "notes": "Superseded on Aug 18 2026, when Comfy Org open-sourced its own local MCP — start at `comfy-mcp` and come here only if you want the Docker-image install or the 70+ bundled workflows. MIT; the ghcr.io/shawnrushefsky/comfyui-mcp:latest image is published and still runs. Caveat: nothing has moved since Jan 28 2026 — re-checked 11 Oct 2026, still no commits since, the README's Docker install is unchanged and carries no deprecation notice — at 18 stars, so newer ComfyUI node packs may outrun its bundled workflows. On Linux swap host.docker.internal for --network=host. Other alternatives: artokun/comfyui-mcp (Claude Code plugin with slash commands/skills) and joenorton/comfyui-mcp-server (lightweight Python). Requires you to run ComfyUI yourself."
+    "notes": "Superseded on Aug 18 2026, when Comfy Org open-sourced its own local MCP — start at `comfy-mcp` and come here only if you want the Docker-image install or the 70+ bundled workflows. MIT; the ghcr.io/shawnrushefsky/comfyui-mcp:latest image is published and still runs. Caveat: nothing has moved since Jan 28 2026 — re-checked 11 Dec 2026, still no commits since and the README carries no deprecation notice — at 21 stars, so newer ComfyUI node packs may outrun its bundled workflows. On Linux swap host.docker.internal for --network=host. Other alternatives: artokun/comfyui-mcp (Claude Code plugin with slash commands/skills) and joenorton/comfyui-mcp-server (lightweight Python). Requires you to run ComfyUI yourself."
   },
   {
     "slug": "piapi",
