@@ -28,12 +28,12 @@
     "title": "ElevenLabs MCP vs Cartesia MCP",
     "summary": "Two official hosted voice MCPs over OAuth: ElevenLabs' one-stop audio platform against Cartesia's Sonic voice stack.",
     "slugs": ["elevenlabs", "cartesia"],
-    "verdict": "Both are first-party, hosted over OAuth, freemium, and both clone voices. ElevenLabs is the broader connection — speech, sound effects, music (including scoring an existing cut with video_to_music) and audio isolation — but its local server is archived, the hosted creative tools are announced as live but still not listed by name, and hosted output lands in an ElevenCreative workspace rather than local files. Cartesia is narrower and more specific: localizing a voice into other languages, accent controls, and pronunciation dictionaries that keep invented names consistent, with a maintained local uvx route as well. Cartesia sunset its Voice Changer in Aug 2026 and pulled the MCP tool in Sep, and it has no audio infill tool, so do not plan ADR patches or speech-to-speech replacement around it.",
+    "verdict": "Both are first-party, hosted over OAuth and freemium, and the paid floor is nearly the same: neither free tier carries a commercial licence or instant cloning, ElevenLabs adds both at Starter ($6 a month, 30,000 credits) and Cartesia at Pro ($5 a month, 100,000 credits). Speech costs 1 credit a character on each, so Cartesia's floor buys more than three times the narration. ElevenLabs is the broader connection — speech, sound effects, music (including scoring an existing cut with video_to_music) and audio isolation — but all of it draws on the same credit pool, with music at about 900 credits a minute and isolation at 1,000, its local server is archived, the hosted creative tools are announced as live but still not listed by name, and hosted output lands in an ElevenCreative workspace rather than local files. Cartesia is narrower and more specific: localizing a voice into other languages, accent controls, and pronunciation dictionaries that keep invented names consistent, with a maintained local uvx route as well. Its server is no longer small, though: since November it has grown from 20 tools to 90, and about seventy of them run Cartesia's phone agents, including tools that place real calls and buy phone numbers, so deny those in your client if you only want voice work. Cartesia sunset its Voice Changer in Aug 2026 and pulled the MCP tool in Sep, and it has no audio infill tool, so do not plan ADR patches or speech-to-speech replacement around it.",
     "choose_if": {
       "elevenlabs": "One connection should cover dialogue, sound effects and score, and output landing in an ElevenCreative workspace suits your pipeline.",
       "cartesia": "You need localized versions of a character's voice, or pronunciations held consistent across lines and languages."
     },
-    "reviewed": "2026-11-07"
+    "reviewed": "2026-12-11"
   },
   {
     "id": "fal-vs-replicate",
