@@ -114,11 +114,11 @@
     "title": "Comfy MCP (official) vs ComfyUI MCP (community)",
     "summary": "Comfy Org's own server, local or on Comfy Cloud, against the older community server with a Docker install and bundled workflows.",
     "slugs": ["comfy-mcp", "comfyui"],
-    "verdict": "Comfy Org's server supersedes the community one. It drives a local ComfyUI through comfy-cli or connects to Comfy Cloud (OAuth in Claude Code), reads your installed models and GPU so an agent can tell you a model will not fit before it downloads, and the repo is busy — though PyPI still serves August's 0.10.0. Read its licence first: AGPL-3.0-or-later or Commercial. The community server is MIT, installs as one Docker command and bundles 70+ example workflows, but has not moved since January 2026, so newer node packs may outrun it.",
+    "verdict": "Comfy Org's server supersedes the community one. It drives a local ComfyUI through comfy-cli or connects to Comfy Cloud (OAuth in Claude Code), reads your installed models and GPU so an agent can tell you a model will not fit before it downloads, and the repo is busy, with PyPI current at 0.11.0 (Nov 16). Read its licence first: AGPL-3.0-or-later or Commercial. The community server is MIT, installs as one Docker command and bundles 70+ example workflows, but has not moved since January 2026, so newer node packs may outrun it.",
     "choose_if": {
-      "comfy-mcp": "You want vendor maintenance, hardware-aware model checks, or a hosted option for machines without a GPU (running generations there needs a Comfy Cloud subscription).",
+      "comfy-mcp": "You want vendor maintenance, hardware-aware model checks, or a hosted option for machines without a GPU (after 5 free runs, generations there need a Comfy Cloud subscription).",
       "comfyui": "You want an MIT-licensed Docker install against your own ComfyUI, or a head start from its bundled workflows."
     },
-    "reviewed": "2026-10-27"
+    "reviewed": "2026-12-11"
   }
 ]
