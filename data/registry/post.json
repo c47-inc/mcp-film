@@ -2628,5 +2628,60 @@
       "Generation runs through Comfy Router credits or a local ComfyUI; editing, captions and export work without either."
     ],
     "notes": "Verified 12 Dec 2026 from the repo and its MCP guide: GPL-3.0, v0.4.6 released 8 Dec 2026, about 560 stars, installers for Windows, macOS (Apple Silicon and Intel) and Linux. The server listens only on http://127.0.0.1:19790/mcp while the app is running; timeline and asset tools need a project open, and the in-app Settings > Agents (MCP) panel copies the per-client command (Codex: `codex mcp add velorn --url http://127.0.0.1:19790/mcp`). There is no authentication on the loopback port — the guide's own warning is that any local process can call it, so do not expose it. Most write tools default to previewOnly and return a suggested apply call; the guide asks agents to apply that call unchanged and to checkpoint with create_project_checkpoint before multi-step work. Export and generation job IDs mean accepted, not finished — poll the status tools. Imports, exports and generated files are not undoable. The guide's top section describes an unreleased feature-parity update, so the written tool catalogue runs ahead of the shipped build. A music-video pipeline (cast, keyframes, shots, regeneration) sits on top of the editor. For a closed Mac-only alternative with the same local-MCP shape, see `palmier-pro`; for a pro NLE, `davinci-resolve`."
+  },
+  {
+    "slug": "solara-ai",
+    "name": "Solara AI",
+    "vendor": "Solara AI (Stanley Marketing AI LLC)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Turns one talking-head recording into a captioned short, exports it, and queues the post for your approval.",
+    "description": "Solara AI is an editor for people who film themselves: it cuts pauses and filler words, burns in styled captions, and adds titles, zooms and b-roll from stock or your own photos and clips. The hosted server gives an agent the whole loop: upload a recording or fetch it from a link, pick a style, make the cut, revise it, export, and ask to post to ten social platforms. Posting is a request, never an action: each post waits for a person to approve it in Solara. For a film pipeline it is the last mile for a director's piece to camera or a behind-the-scenes clip, not a place to cut scenes.",
+    "capabilities": [
+      "talking-head",
+      "captioning",
+      "filler-word-removal",
+      "vertical-video",
+      "social-publishing",
+      "scheduled-publishing",
+      "human-review-handoff",
+      "analytics",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "list_styles",
+      "start_upload",
+      "upload_from_url",
+      "create_video",
+      "apply_edit",
+      "export_video",
+      "prepare_publish"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http --scope user solaraai https://api.solaraai.com/mcp",
+      "remote_url": "https://api.solaraai.com/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Sign in at https://app.solaraai.com when the client opens the browser; clients that can send a header may use an API key instead (https://docs.solaraai.com/guides/api-keys)"
+    },
+    "pricing": "freemium",
+    "pricing_note": "Free covers 3 videos in total, clips up to 90 seconds and one export. Essential is $29 a month for 20 exported videos, Premium $59 for 60; posting an edited video needs a paid plan.",
+    "links": {
+      "repo": "https://github.com/solaraai-official/solaraai-agent",
+      "docs": "https://docs.solaraai.com/agents/connect",
+      "site": "https://solaraai.com"
+    },
+    "added": "2026-12-12",
+    "verified": "2026-12-12",
+    "caveats": [
+      "One person talking to camera, up to 10 minutes. It is not a multi-clip timeline editor.",
+      "Full AI editing covers English and Hebrew only; other languages get captions.",
+      "An agent can only ask to post. Every post waits for approval in Solara, and each export counts against the plan."
+    ],
+    "notes": "Verified 2026-12-12: an anonymous initialize to https://api.solaraai.com/mcp returns 401 with OAuth protected-resource metadata naming four scopes (mcp:read, mcp:edit, mcp:export, mcp:publish), so the tool list could not be read without an account; tool names here come from the vendor's tool pages, which it says are generated from the server's own listing. Those pages document 39 tools, four of them (list_pending_requests, reschedule_post, cancel_post, withdraw_request) marked coming soon and not yet served. The Official MCP Registry lists it as com.solaraai/solaraai 0.1.0; the earlier com.solaraai/solara is deprecated in favour of that name. Recordings are uploaded to Solara's storage (mp4, mov or webm, up to 2 GB and 10 minutes when fetched from a link), so footage does leave the machine. Cloud chats cannot send a local file and need a public link instead. Per-day caps apply to new videos, exports and posting requests (30 requests to post a day per agent). Yearly billing is $290 or $590. The terms name Stanley Marketing AI LLC, doing business as Solara AI, under Israeli law. The GitHub repo holds the skill, plugin and CLI, not the server. For captions rendered locally without uploading the picture, see `cuecaps`."
   }
 ]
