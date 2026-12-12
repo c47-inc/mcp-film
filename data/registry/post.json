@@ -2683,5 +2683,50 @@
       "An agent can only ask to post. Every post waits for approval in Solara, and each export counts against the plan."
     ],
     "notes": "Verified 2026-12-12: an anonymous initialize to https://api.solaraai.com/mcp returns 401 with OAuth protected-resource metadata naming four scopes (mcp:read, mcp:edit, mcp:export, mcp:publish), so the tool list could not be read without an account; tool names here come from the vendor's tool pages, which it says are generated from the server's own listing. Those pages document 39 tools, four of them (list_pending_requests, reschedule_post, cancel_post, withdraw_request) marked coming soon and not yet served. The Official MCP Registry lists it as com.solaraai/solaraai 0.1.0; the earlier com.solaraai/solara is deprecated in favour of that name. Recordings are uploaded to Solara's storage (mp4, mov or webm, up to 2 GB and 10 minutes when fetched from a link), so footage does leave the machine. Cloud chats cannot send a local file and need a public link instead. Per-day caps apply to new videos, exports and posting requests (30 requests to post a day per agent). Yearly billing is $290 or $590. The terms name Stanley Marketing AI LLC, doing business as Solara AI, under Israeli law. The GitHub repo holds the skill, plugin and CLI, not the server. For captions rendered locally without uploading the picture, see `cuecaps`."
+  },
+  {
+    "slug": "lyric-video-studio",
+    "name": "Lyric Video Studio",
+    "vendor": "Lyric Video Studio (Matti Pulkkinen, an individual developer in Finland)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Desktop editor for lyric videos and music visualizers, with a built-in local MCP server for its timeline.",
+    "description": "Lyric Video Studio is a Windows and Linux editor built around a song: it syncs lyrics to the audio, lets you adjust timing on a beat-aligned timeline, and drives visuals from the music. Switching on its MCP server in Settings lets an agent on the same machine read the open project, create projects, add and trim clips, and run the app's generation plugins, including local ComfyUI, onto the same editable timeline. For a music video it covers the tedious half: timing words and laying shots against the track before a person finishes the look.",
+    "capabilities": [
+      "timeline-editing",
+      "video-editing",
+      "lyrics",
+      "comfyui-integration",
+      "upscaling",
+      "transcription",
+      "local-first"
+    ],
+    "tools_sample": null,
+    "install": {
+      "claude_code": null,
+      "remote_url": null,
+      "stdio_command": "No command to paste: install Lyric Video Studio (Windows or Linux), switch the MCP server on in Settings, then add http://127.0.0.1:8765 to your client as an HTTP MCP server. Change the port in both places if 8765 is taken."
+    },
+    "auth": {
+      "type": "local-app",
+      "env_var": null,
+      "key_url": "Requires the Lyric Video Studio desktop app running on the same machine with its MCP server switched on: https://lyricvideo.studio/buy/"
+    },
+    "pricing": "freemium",
+    "pricing_note": "A limited trial is free indefinitely for individuals and indie bands. Client or company work needs the perpetual licence, $59.99 on Steam; no subscription. API-based plugins bill separately.",
+    "links": {
+      "repo": null,
+      "docs": "https://lyricvideo.studio/mcp-support/",
+      "site": "https://lyricvideo.studio"
+    },
+    "added": "2026-12-12",
+    "verified": "2026-12-12",
+    "caveats": [
+      "Windows and Linux only. There is no Mac build.",
+      "API-based generation plugins are off for MCP by default. Switch one on and the agent can spend your money.",
+      "The licence bars running the MCP server as a hosted, shared or multi-user backend without a separate agreement."
+    ],
+    "notes": "Verified 2026-12-12 from the vendor's MCP setup page, its walkthrough, the download page and the Steam listing. The server itself was not run: it exists only inside the Windows and Linux app, there is no public repo, and the vendor publishes no tool list, so tools_sample is null and the claim that MCP covers every feature of the app is the vendor's. The setup page shows a bare localhost URL and mentions no token. Upscaling and audio-to-text need their models downloaded in the app first; the server cannot do that for you. To steer which generation model is used, save a preset in the app and have the agent assign it to a track by name. The vendor's own demo shows the agent generating storyboard images nobody asked for, so work one step at a time. Stores: direct installer, Microsoft Store, Steam, itch.io and Payhip; the Steam listing names Matti Pulkkinen as developer and publisher, and the site names no company. For a general-purpose local editor with the same shape, see `velorn` or `palmier-pro` (Mac only); for a hosted song-to-video route, see the music-video recommendation."
   }
 ]
