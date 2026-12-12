@@ -110,14 +110,14 @@
       "site": "https://www.clueso.io/mcp"
     },
     "added": "2026-08-30",
-    "verified": "2026-10-12",
+    "verified": "2026-12-12",
     "caveats": [
       "Built for SaaS product-marketing video, not narrative work: there is no generative video model and no NLE handoff.",
-      "Plan limits contradict each other at the source, so assume video export costs money (Solo is $40 a month billed yearly) until you have done one.",
+      "Setup docs say export needs a paid plan; pricing shows a watermarked free tier. Assume export costs money (Solo: $30/mo billed yearly).",
       "The implementation is closed and hosted; the GitHub repo is a listing anchor, so there is no self-host path and no way to audit the tools.",
       "Cursor and VS Code connect through mcp-remote, which needs Node 22.16+."
     ],
-    "notes": "Know what you are pointing at: Clueso is a product-marketing video tool — walkthroughs, release notes, onboarding, support explainers — and its templates, brand kit and stock library are built for SaaS, not for narrative work. There is no generative video model here and no NLE handoff; you get Clueso's own timeline, its voices, and an export. Take it for agent-driven assembly and voiceover of screen-sourced material, not for anything you would shoot. Plan limits are contradictory at the source: the setup page says the MCP is on all plans but that video export and advanced branding need a paid plan and `record_screen` a specific one, while the pricing page still shows a watermarked free tier with 10 minutes of export a month (its FAQ says 15). Solo is $40/mo billed yearly, Business $120/mo; the Solo and Business export allowances also differ between the plan cards and the comparison table. Assume export costs money until you have done one. Re-checked 12 Oct 2026 against the vendor's own setup page: same endpoint and Claude Code command, browser sign-in, 40 tools across projects, clips, elements, voiceover, sync, articles, recording and export. Cursor and VS Code connect through mcp-remote, which needs Node 22.16+. The registry listing is unchanged, published to the official MCP Registry as io.clueso/video (v1.0.2, 19 Aug 2026) by DNS-authenticated publish from clueso.io. The GitHub repo (MIT, pushed 21 Aug 2026) is a listing anchor and server.json, not the server source — the implementation is closed and hosted, so there is no self-host path and no way to audit what the tools do."
+    "notes": "Know what you are pointing at: Clueso is a product-marketing video tool — walkthroughs, release notes, onboarding, support explainers — and its templates, brand kit and stock library are built for SaaS, not for narrative work. There is no generative video model here and no NLE handoff; you get Clueso's own timeline, its voices, and an export. Take it for agent-driven assembly and voiceover of screen-sourced material, not for anything you would shoot. Plan limits still disagree at the source: the setup page says the MCP is on all plans but that video export and advanced branding need a paid plan and `record_screen` a specific one, while the pricing page shows a free tier with 10 minutes of watermarked video export a month (its FAQ now agrees on 10). Prices dropped since October: Solo is $30/mo ($360 billed yearly), Business $75/mo ($900 billed yearly), each shown against a crossed-out 'full price'. Assume export costs money until you have done one. Re-checked 12 Dec 2026 against the vendor's own setup page: same endpoint and Claude Code command, browser sign-in, 40 tools across projects, clips, elements, voiceover, sync, articles, recording and export. Cursor and VS Code connect through mcp-remote, which needs Node 22.16+. The registry listing is unchanged, published to the official MCP Registry as io.clueso/video (v1.0.2, 19 Aug 2026) by DNS-authenticated publish from clueso.io. The GitHub repo (MIT, pushed 21 Aug 2026) is a listing anchor and server.json, not the server source — the implementation is closed and hosted, so there is no self-host path and no way to audit what the tools do."
   },
   {
     "slug": "twelvelabs",
@@ -516,14 +516,14 @@
       "site": "https://palmier.io"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-12",
+    "verified": "2026-12-12",
     "caveats": [
       "macOS 26 (Tahoe) on Apple Silicon only: no Windows, no Linux, no Intel Macs.",
       "Closed source since v0.7.6 (Aug 2026); later binaries are proprietary and the GitHub GPL badge describes only the frozen historical source.",
       "The local endpoint at 127.0.0.1:19789 exists only while the app is running with a project open.",
       "Generative features need login plus a subscription or BYOK, and the README no longer publishes a tool list, so run tools/list."
     ],
-    "notes": "Not open source since August: the README states that releases through v0.7.6 (Aug 19 2026) and source through the `last-gpl-source` tag were GPLv3, that later binary releases are proprietary under a separate binary license with their source unpublished, and that the repo no longer accepts code contributions. Re-checked 12 Oct 2026: current release is v0.11.0 (Oct 5 2026), three minor versions since late August, at 14.6k stars — still shipping fast, but GitHub's GPL-3.0 badge describes only the frozen historical source, not the binary you download, so you are trusting a binary. The MCP endpoint and Claude Code command in the README are unchanged; Claude Desktop gets a bundled one-click mcpb extension from Help > MCP Instructions. The README no longer publishes a tool list, so tools_sample reflects the earlier open-source build — run tools/list on the current one. If a published-source editor matters to your pipeline, pin v0.7.6 or use `davinci-resolve`. Generative AI processing was always closed and needs login plus a subscription. Hard platform caveat that rules out most crews: macOS 26 (Tahoe) on Apple Silicon only — no Windows, no Linux, no Intel Macs. The MCP endpoint at 127.0.0.1:19789 is local-only and exists only while the app is running with a project open."
+    "notes": "Not open source since August: the README states that releases through v0.7.6 (Aug 19 2026) and source through the `last-gpl-source` tag were GPLv3, that later binary releases are proprietary under a separate binary license with their source unpublished, and that the repo no longer accepts code contributions. Re-checked 12 Dec 2026: current release is v1.0.5 (Dec 12 2026) — it crossed 1.0 since October — at 14.9k stars, still shipping fast, but GitHub's GPL-3.0 badge describes only the frozen historical source, not the binary you download, so you are trusting a binary. The MCP endpoint and Claude Code command in the README are unchanged; Codex connects with `codex mcp add palmier-pro --url http://127.0.0.1:19789/mcp`, Cursor via Help > MCP Instructions, and Claude Desktop gets a bundled one-click mcpb extension from the same menu. In-app generation now names Seedance, Kling and Nano Banana Pro. The README no longer publishes a tool list, so tools_sample reflects the earlier open-source build — run tools/list on the current one. If a published-source editor matters to your pipeline, pin v0.7.6 or use `davinci-resolve`. Generative AI processing was always closed and needs login plus a subscription. Hard platform caveat that rules out most crews: macOS 26 (Tahoe) on Apple Silicon only — no Windows, no Linux, no Intel Macs. The MCP endpoint at 127.0.0.1:19789 is local-only and exists only while the app is running with a project open."
   },
   {
     "slug": "fcp-mcp",
@@ -625,14 +625,14 @@
       "site": "https://pypi.org/project/fcp-mcp-server/"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-12",
+    "verified": "2026-12-12",
     "caveats": [
       "FCP_PROJECTS_DIR confines listing only; the opt-in FCP_PROJECTS_DIRS is what actually confines reads, and it is off by default.",
-      "The gen group calls paid generation APIs when you supply keys, capped by FCP_MCP_GEN_MAX_USD (default $5), a cost surface the old build lacked.",
+      "The gen group prices a job first and refuses without confirm, a key and a quote under FCP_MCP_GEN_MAX_USD (default $5 per call).",
       "Not an in-FCP plugin: Live Mode pushes XML into Final Cut, but current timelines still come back by manual File > Export XML.",
-      "Ten minor versions since August and a doubled tool surface, so cached tool lists go stale quickly."
+      "Over 25 minor versions since August (v0.41.0 in December) and 111 operations behind 15 grouped tools, so cached tool lists go stale quickly."
     ],
-    "notes": "Rename direction: `DareDev256/fcpxml-mcp-server` is the OLD path and 301-redirects to the canonical `DareDev256/fcp-mcp-server`; use the latter. Name collision warning: the `fcp-mcp` entry in this directory is dreliq9's separate Final Cut server, not this one. Re-checked 12 Oct 2026: MIT, v0.26.0 released Oct 9 2026 and matched on PyPI, 122 stars, Python >=3.10, MCP SDK 1.21.1 through 2.x, Final Cut Pro 10.4–12.x (live-verified on 12.2), reads FCPXML v1.8–1.14. Ten minor versions since August, and the surface has doubled: 15 grouped tools now (the original seven plus preview, watch, index, scenes, organize, find, view, gen) dispatch 102 operations; FCP_MCP_LEGACY_TOOLS=1 adds 71 flat schemas. The new `gen` group calls paid generation APIs (fal, Runway, Luma, Gemini, ElevenLabs) when you supply their keys, with spend capped by FCP_MCP_GEN_MAX_USD (default $5) — a cost surface the earlier build did not have. Optional extras install with `uvx --from \"fcp-mcp-server[intelligence,transcribe]\" fcp-mcp-server`. Writes stay beside the source file with `_modified` suffixes and are journaled for undo. Read the sandbox docs before pointing it at a shared machine: FCP_PROJECTS_DIR confines *listing* only and never restricts which files a tool can open — the opt-in FCP_PROJECTS_DIRS (PATH-separated roots, new in 0.16.0) is the variable that actually confines reads, and it is off by default. This is not an in-FCP plugin: Live Mode pushes XML into Final Cut via an Apple event, but current timelines still come back by manual File > Export XML."
+    "notes": "Rename direction: `DareDev256/fcpxml-mcp-server` is the OLD path and 301-redirects to the canonical `DareDev256/fcp-mcp-server`; use the latter. Name collision warning: the `fcp-mcp` entry in this directory is dreliq9's separate Final Cut server, not this one. Re-checked 12 Dec 2026: MIT, v0.41.0 released Dec 10 2026 and matched on PyPI, 186 stars, Python 3.10–3.12, MCP SDK 1.21.1 through 2.x, Final Cut Pro for Mac 10.4–12.4 with 13.0 only partly checked (one generated-clip round trip; camera footage not yet tested), reads FCPXML v1.8–1.14 and 1.15 in part, writes v1.13. The iPad app has no FCPXML path and is unsupported. The surface keeps growing: 15 grouped tools (inspect, diagnose, edit, mark, generate, transcript, deliver, preview, watch, index, scenes, organize, find, view, gen) dispatch 111 operations; FCP_MCP_LEGACY_TOOLS=1 adds 78 flat schemas. The `gen` group is quote-then-confirm: `gen_quote` prices a fal Kling/Wan or Gemini job, and generation refuses without a quote id, confirm=true, a key and a price under FCP_MCP_GEN_MAX_USD (default $5 per call); Runway and Luma are stubs. A `preview_render` output-path bypass (GHSA-wcpc-pq5j-rgff) was fixed in 0.36.1 — stay current. Optional extras install with `uvx --from \"fcp-mcp-server[intelligence,transcribe]\" fcp-mcp-server`. Writes stay beside the source file with `_modified` suffixes and are journaled for undo. Read the sandbox docs before pointing it at a shared machine: FCP_PROJECTS_DIR confines *listing* only and never restricts which files a tool can open — the opt-in FCP_PROJECTS_DIRS (PATH-separated roots, new in 0.16.0) is the variable that actually confines reads, and it is off by default. This is not an in-FCP plugin: Live Mode pushes XML into Final Cut via an Apple event, but current timelines still come back by manual File > Export XML."
   },
   {
     "slug": "premiere-pro",
@@ -2511,5 +2511,122 @@
       "Tool names are from the vendor's docs, which are in Japanese; the live list needs an account. Free-plan output is watermarked."
     ],
     "notes": "Checked 8 Dec 2026 against the endpoint, its OAuth metadata, the developer docs, the pricing page, the commercial disclosure and the MCP Registry; submitted by the vendor in issue #328. https://filmee.app/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server is the vendor's Clerk instance. tools/list needs an account, so the nine tool names come from the developer page and none was called. The registry record is app.filmee/anime-video, first published 16 Sep 2026 and at 1.2.0 since 6 Dec; its name and description cover only the anime tools, though the same endpoint carries the talk-video ones. The operator is named in the Japanese commercial disclosure: 有限会社ホリエホールディングスグループ of Utsunomiya, Tochigi, trading as ハイパーAIクリエーション (Hyper AI Creation), which is the name that appears on card statements; payment goes through Stripe. Credits are charged once, on the first call to get_video_link or get_talk_video_link; starting a job, polling it and a failed job cost nothing, and create_anime_video with test_mode true returns a sample without generating or charging. Talk-video editing costs 12 credits a minute, plus 1 for subtitles, 2 for skin retouch and 2 for music, rounded up to the minute. Anime shorts cost 100, 250, 400 and 700 credits for 1, 3, 5 and 10 minutes, which the vendor prices at roughly $3 to $5 for the one-minute length depending on how the credits were bought. Plans are $19, $59 and $119 a month for 500, 1,500 and 3,000 credits, with packs from $5 per 100; only the $119 plan outputs 4K. The developer page says the free plan gets 200 credits every month, while the pricing page words it as a 200-credit trial for new sign-ups, so treat the monthly refill as the vendor's claim. Limits from the docs: ten new videos an hour per account and three talk-video jobs at once. The privacy policy says uploads sit on Railway in the United States and input files are deleted automatically after six hours. The vendor describes the anime output as picture-book style; no sample was watched here, so how much it moves is unverified. For a transcript-driven edit of longer material, compare descript; for avatar presenters instead of your own footage, see heygen."
+  },
+  {
+    "slug": "openmotion",
+    "name": "OpenMotion",
+    "vendor": "OpenDesign (nexu-io)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Hosted OAuth MCP into an open-source HTML motion studio that rebuilds a reference video with your brand kit.",
+    "description": "OpenMotion treats a video as an HTML project: an agent breaks down a reference clip or social link, rebuilds its shots and transitions from templates, generates missing assets with your own model keys, and exports an MP4, while a human tweaks timing in the browser Studio. For a filmmaker it is a motion-graphics and promo-recreation bench rather than a generator: the project stays editable source, and its Motion.md format writes shot order, timing and transitions down as text you can version.",
+    "capabilities": [
+      "motion-graphics",
+      "template-video",
+      "programmatic-video",
+      "render",
+      "asset-upload",
+      "brand-kits",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "openmotion_show_template_recommendations",
+      "openmotion_get_template",
+      "openmotion_apply_template",
+      "openmotion_create_project",
+      "openmotion_edit_project",
+      "openmotion_import_assets",
+      "openmotion_studio_look",
+      "openmotion_open_preview",
+      "openmotion_export_request",
+      "openmotion_get_project"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http --scope user openmotion https://apps.open-design.ai/mcp",
+      "remote_url": "https://apps.open-design.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "OAuth 2.1 sign-in at https://apps.open-design.ai; a Personal Access Token (om_pat_*) from Settings → Account works as a Bearer header for clients without OAuth"
+    },
+    "pricing": "freemium",
+    "pricing_note": "The software is Apache-2.0 and charges no per-render fee; generation bills your own provider keys or an optional OpenDesign Go model subscription. Hosted-workspace limits are not published in the repo.",
+    "links": {
+      "repo": "https://github.com/nexu-io/openmotion",
+      "docs": "https://github.com/nexu-io/openmotion/blob/main/docs/install.md",
+      "site": "https://open-design.ai/motion/"
+    },
+    "added": "2026-12-12",
+    "verified": "2026-12-12",
+    "caveats": [
+      "Videos are HTML compositions rendered to MP4: strong for promos, kinetic type and social remakes, not a camera-footage NLE or a video model.",
+      "The hosted endpoint is shared with OpenGame, so tools/list also returns about twenty game-authoring tools beside the video ones.",
+      "Remaking a competitor's ad 'with your brand kit' is the headline use case; rights in the reference footage and design are yours to clear."
+    ],
+    "notes": "Verified 12 Dec 2026 from the repo (Apache-2.0, about 19.7k stars, created May 2026 and pushed daily): the install guide is a template whose origin resolves, via the project's own stable.json, to https://apps.open-design.ai, and that /mcp endpoint answered an anonymous initialize with 401 and published OAuth protected-resource metadata (scopes mcp:tools, assets:read, media:generate, projects:read, projects:write). The guide's Claude Code command is the user-scope one listed here, followed by `claude mcp login openmotion` or /mcp to authorise. The README's headline path is `npx skills add nexu-io/openmotion --skill openmotion`, which only copies instructions and does not connect MCP. A local stdio server from a source checkout (`npm run mcp`) and a self-hosted deployment are documented but marked legacy or separate. The same hosted service also serves OpenGame, so expect openmotion_game_* tools next to the video ones. What it is not: there is no in-house video model; Seedance, Suno, GPT Image and ElevenLabs are reached through your own keys. For timeline editing of real footage use `palmier-pro`, `velorn` or `davinci-resolve`."
+  },
+  {
+    "slug": "velorn",
+    "name": "Velorn",
+    "vendor": "Velorn Labs",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Open-source desktop NLE whose local MCP server exposes 100+ preview-first timeline, generation and export tools.",
+    "description": "Velorn is a GPL-3.0 video editor for Windows, macOS and Linux with a loopback MCP server built in. An agent can inspect shots and frame contact sheets, trim, split, retime, add titles, GLSL effects, keyframes and captions, queue image, video, voice and music generation through ComfyUI or Comfy's cloud router, and export H.264, social batches or FCPXML. Most writes return a preview plan first and land on the editor's normal undo stack, which is the right shape for an agent working on a cut a human still owns.",
+    "capabilities": [
+      "nle-control",
+      "timeline-editing",
+      "captioning",
+      "motion-graphics",
+      "comfyui-integration",
+      "music-generation",
+      "cross-nle-export",
+      "render"
+    ],
+    "tools_sample": [
+      "get_timeline",
+      "analyze_timeline",
+      "inspect_visible_shots",
+      "find_timeline_items",
+      "trim_clips",
+      "split_clip",
+      "add_text_clip",
+      "generate_captions",
+      "prepare_generation_from_timeline_context",
+      "queue_prepared_generation",
+      "create_project_checkpoint",
+      "run_mcp_action_plan",
+      "export_fcpxml",
+      "export_timeline"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http velorn http://127.0.0.1:19790/mcp",
+      "remote_url": null,
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "local-app",
+      "env_var": null,
+      "key_url": "Requires the Velorn desktop app running with a project open (Settings > Agents (MCP) shows the server as Running); generation needs your own Comfy key or a local ComfyUI"
+    },
+    "pricing": "free",
+    "pricing_note": "The editor is GPL-3.0 and free; Visuals and Sound generation spend Comfy Router credits on your own Comfy key, with the price shown before each run.",
+    "links": {
+      "repo": "https://github.com/VelornLabs/velorn",
+      "docs": "https://github.com/VelornLabs/velorn/blob/main/docs/MCP.md",
+      "site": "https://velorn.ai"
+    },
+    "added": "2026-12-12",
+    "verified": "2026-12-12",
+    "caveats": [
+      "Loopback-only with no auth: any local process can drive it while the app is open, so never proxy port 19790.",
+      "Pre-1.0 (v0.4.6, Dec 2026) and the MCP guide documents unreleased changes, so trust tools/list over the written catalogue.",
+      "Generation runs through Comfy Router credits or a local ComfyUI; editing, captions and export work without either."
+    ],
+    "notes": "Verified 12 Dec 2026 from the repo and its MCP guide: GPL-3.0, v0.4.6 released 8 Dec 2026, about 560 stars, installers for Windows, macOS (Apple Silicon and Intel) and Linux. The server listens only on http://127.0.0.1:19790/mcp while the app is running; timeline and asset tools need a project open, and the in-app Settings > Agents (MCP) panel copies the per-client command (Codex: `codex mcp add velorn --url http://127.0.0.1:19790/mcp`). There is no authentication on the loopback port — the guide's own warning is that any local process can call it, so do not expose it. Most write tools default to previewOnly and return a suggested apply call; the guide asks agents to apply that call unchanged and to checkpoint with create_project_checkpoint before multi-step work. Export and generation job IDs mean accepted, not finished — poll the status tools. Imports, exports and generated files are not undoable. The guide's top section describes an unreleased feature-parity update, so the written tool catalogue runs ahead of the shipped build. A music-video pipeline (cast, keyframes, shots, regeneration) sits on top of the editor. For a closed Mac-only alternative with the same local-MCP shape, see `palmier-pro`; for a pro NLE, `davinci-resolve`."
   }
 ]
