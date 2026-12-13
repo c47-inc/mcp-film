@@ -774,14 +774,14 @@
       "site": null
     },
     "added": "2026-06-11",
-    "verified": "2026-10-13",
+    "verified": "2026-12-13",
     "caveats": [
       "macOS only per the README, and there is no published package, so the stdio command needs your own checkout path.",
       "No commits since May 2026, and the last one was an argument-injection fix, so treat that as the floor of its hardening.",
       "The play_video tool shells out to ffplay, which does nothing useful on a headless agent box.",
       "Kinocut (slug mcp-video) is cross-platform and actively released; this is the minimal-surface fallback."
     ],
-    "notes": "153 stars, last pushed May 20 2026 — nearly five months without a commit as of 13 Oct 2026, and the last commit was a security fix (shlex-quoting paths against FFmpeg argument injection, CWE-88), so treat that as the floor of its hardening rather than a maintained baseline. Caveats: README states macOS only (ARM64 or x86_64), and install means cloning the repo and running `uv sync` — there is no published package, so the stdio command needs your own checkout path. The README also lists a play_video tool that shells out to ffplay, which does nothing useful on a headless agent box. The older egoist/ffmpeg-mcp has been dormant since Mar 2025. Alternatives: kevinwatt/ffmpeg-mcp-lite (27 stars, last pushed May 8 2026 — no more current than this one) and Kinocut (listed here under the mcp-video slug), which is cross-platform, actively released, and adds guardrails on top of FFmpeg. On current evidence Kinocut is the better default and this entry is the minimal-surface fallback."
+    "notes": "159 stars, last pushed May 20 2026 — nearly seven months without a commit as of 13 Dec 2026 (repo not archived), and the last commit was a security fix (shlex-quoting paths against FFmpeg argument injection, CWE-88), so treat that as the floor of its hardening rather than a maintained baseline. Caveats: README states macOS only (ARM64 or x86_64), and install means cloning the repo and running `uv sync` — there is no published package, so the stdio command needs your own checkout path. The README also lists a play_video tool that shells out to ffplay, which does nothing useful on a headless agent box. The older egoist/ffmpeg-mcp has been dormant since Mar 2025. Alternatives: kevinwatt/ffmpeg-mcp-lite (29 stars, last pushed May 8 2026 — no more current than this one) and Kinocut (listed here under the mcp-video slug), which is cross-platform, actively released, and adds guardrails on top of FFmpeg. On current evidence Kinocut is the better default and this entry is the minimal-surface fallback."
   },
   {
     "slug": "mcp-video",
@@ -963,9 +963,9 @@
     "official": true,
     "category": "editing-post",
     "featured": false,
-    "status": "deprecated",
-    "tagline": "Remotion's docs MCP, deprecated — the hosted server shuts down no earlier than Aug 31 2026.",
-    "description": "Remotion's official MCP server indexed the entire Remotion documentation into a vector store so coding agents could correctly build React-based videos, animated graphics, and captions. Remotion has now deprecated it: the docs direct you to install Remotion Agent Skills and use /remotion-docs instead, and the hosted MCP is scheduled to shut down. Listed for continuity, not as a recommendation — do not wire it into a new pipeline.",
+    "status": "dead",
+    "tagline": "Dead: Remotion shut down its docs MCP on 26 Oct 2026 — use Remotion's Agent Skills instead.",
+    "description": "Remotion's official docs MCP indexed the Remotion documentation so coding agents could build React-based videos, animated graphics and captions correctly. Remotion shut the hosted server down on 26 Oct 2026 and deprecated the npm package, pointing agents to its Agent Skills and /remotion-docs instead. Kept for continuity; there is nothing left to connect to.",
     "capabilities": [
       "docs-search",
       "programmatic-video",
@@ -973,9 +973,9 @@
     ],
     "tools_sample": null,
     "install": {
-      "claude_code": "claude mcp add remotion -- npx @remotion/mcp@latest",
+      "claude_code": null,
       "remote_url": null,
-      "stdio_command": "npx @remotion/mcp@latest"
+      "stdio_command": null
     },
     "auth": {
       "type": "none",
@@ -985,18 +985,18 @@
     "pricing": "free",
     "links": {
       "repo": "https://github.com/remotion-dev/remotion",
-      "docs": "https://www.remotion.dev/docs/ai/mcp",
+      "docs": "https://www.remotion.dev/docs/ai/skills",
       "site": "https://www.remotion.dev"
     },
     "added": "2026-06-11",
-    "verified": "2026-10-10",
+    "verified": "2026-12-13",
     "caveats": [
-      "Deprecated by Remotion, and the hosted MCP's shutdown window (no earlier than 31 Aug 2026) has passed, so it can go dark at any moment.",
-      "The replacement is npx remotion skills add plus the /remotion-docs skill, which is a skill, not an MCP server.",
-      "npm @remotion/mcp still publishes with every core release, but that is release automation, not maintenance.",
-      "Remotion itself requires a paid company license for teams over three people."
+      "Dead: Remotion shut the docs MCP down on 26 Oct 2026, and npm marks @remotion/mcp deprecated with that message.",
+      "The replacement is npx remotion skills add plus /remotion-docs, a skill rather than an MCP server.",
+      "remotion.dev/mcp is now a different MCP for Company License admin (billing, seats, keys); it does not help you make videos.",
+      "For agent-driven programmatic video over MCP, look at shotstack, creatomate or json2video-cli."
     ],
-    "notes": "Deprecated by Remotion, and the shutdown window is open. As of 10 Oct 2026 the docs page is still titled 'MCP (deprecated)' and still says the hosted MCP will shut down no earlier than Aug 31 2026 — that date has passed, so assume the hosted side can go dark at any moment and do not wire it into anything. Remotion's stated reasons are that it pays the token costs for MCP requests and that agents do not invoke MCP servers reliably. The replacement is `npx remotion skills add` plus the /remotion-docs skill — a skill, not an MCP server, so it falls outside this directory. The npm package @remotion/mcp is still published and still version-locked to Remotion core (4.0.534 on 7 Oct 2026, still moving with every core release), so the install command keeps resolving; that is release automation dragging the package along with the monorepo, not maintenance, and the package README says nothing about the deprecation at all. Remotion itself requires a paid company license for teams over three people. gyoridavid/short-video-maker (1.3k stars) is often cited as a Remotion-powered video MCP but has not been pushed since Jun 2025."
+    "notes": "Dead. Checked 13 Dec 2026: every version of npm @remotion/mcp (latest 4.0.539) now carries the deprecation message 'The Remotion MCP server shut down on October 26, 2026. Use Remotion Agent Skills and /remotion-docs instead', so install fields are nulled — the package still downloads, but the hosted docs index it talked to is gone. Remotion's stated reasons when it deprecated the server were that it paid the token costs for MCP requests and that agents do not invoke MCP servers reliably. The replacement, `npx remotion skills add` plus the /remotion-docs skill, is a skill, not an MCP server, so it falls outside this directory. Do not confuse this listing with Remotion's new MCP at https://remotion.dev/mcp (OAuth, streamable HTTP): the old /docs/ai/mcp URL now redirects to its docs, and it only manages Company Licenses — buying, upgrading or cancelling a license, adding team members, fetching license keys. Remotion says outright that you do not need it to make videos. Remotion itself still requires a paid company license for teams over three people. If you want an agent to assemble video over MCP rather than write Remotion code, use shotstack, creatomate or json2video-cli."
   },
   {
     "slug": "json2video",
@@ -1051,53 +1051,59 @@
     "official": true,
     "category": "editing-post",
     "featured": false,
-    "tagline": "The vendor's own MCP: render JSON movies, validate them, and manage the media library.",
-    "description": "JSON2Video's official MCP server, shipped as the `mcp` subcommand of its CLI. An agent describes a movie as JSON — scenes of video, images, text, HTML, voice-over and subtitles — validates it before spending credits, renders it server-side, then polls for the MP4. It also exposes the template catalogue and full media-library CRUD, which is what makes it usable for batch work: upload plates once, reference them across a hundred data-driven cuts without re-uploading.",
+    "tagline": "The vendor's own MCP, hosted or local: render JSON movies, validate them, save templates, manage media.",
+    "description": "JSON2Video's official MCP server, now offered two ways with the same tools: a hosted streamable-HTTP endpoint you sign into with your JSON2Video account, or the `mcp run` subcommand of its CLI over stdio. An agent describes a movie as JSON — scenes of video, images, text, HTML, voice-over and subtitles — validates it before spending credits, renders it server-side, then polls for the MP4. Template saving and full media-library CRUD are what make it usable for batch work: design once, then render a hundred data-driven cuts from template_id plus variables.",
     "capabilities": [
       "cloud-render",
       "template-video",
       "captioning",
       "video-assembly",
       "tts",
-      "asset-management"
+      "asset-management",
+      "remote-mcp"
     ],
     "tools_sample": [
       "render_video",
       "check_status",
       "validate_movie",
       "list_templates",
+      "list_featured_templates",
       "get_template",
+      "save_template",
       "get_example",
+      "get_help",
+      "list_recent_renders",
       "get_account",
       "media_list",
+      "media_get",
       "media_upload",
       "media_delete"
     ],
     "install": {
-      "claude_code": "claude mcp add json2video -e JSON2VIDEO_API_KEY=YOUR_KEY -- npx -y @json2video/cli mcp",
-      "remote_url": null,
-      "stdio_command": "npx -y @json2video/cli mcp"
+      "claude_code": "claude mcp add --transport http json2video https://mcp.json2video.com/mcp",
+      "remote_url": "https://mcp.json2video.com/mcp",
+      "stdio_command": "npx -y @json2video/cli mcp run"
     },
     "auth": {
-      "type": "api_key",
+      "type": "oauth",
       "env_var": "JSON2VIDEO_API_KEY",
-      "key_url": "https://json2video.com"
+      "key_url": "The hosted endpoint signs in with your JSON2Video account (OAuth) or takes an API key as Authorization: Bearer or x-api-key; the local server reads JSON2VIDEO_API_KEY from https://json2video.com/dashboard/"
     },
     "pricing": "freemium",
     "links": {
-      "repo": null,
+      "repo": "https://github.com/JSON2Video/json2video-mcp",
       "docs": "https://json2video.com/docs/v2/help-for-ai-agents/mcp-server",
       "site": "https://json2video.com"
     },
     "added": "2026-08-31",
-    "verified": "2026-10-13",
+    "verified": "2026-12-13",
     "caveats": [
-      "Do not run npx @json2video/mcp, which does not exist on npm; the working command is npx -y @json2video/cli mcp.",
-      "Closed source with no public repo, so the thirteen tools in the docs are the only description of the surface.",
-      "The free tier is 600 credits (about 10 minutes of render) and paid starts around $50 a month, so call validate_movie before render_video.",
-      "Stdio only, Node 20+, and it needs outbound HTTPS to api.json2video.com and cdn.json2video.com."
+      "Do not run npx @json2video/mcp, which does not exist on npm; the local command is npx -y @json2video/cli mcp run.",
+      "The server source is closed: the public JSON2Video/json2video-mcp repo holds only the Claude Code plugin, configs and README.",
+      "The hosted server's media_upload takes public URLs only (50 MB cap); upload local files through the dashboard or the local server.",
+      "The free tier is 600 credits (about 10 minutes of render) and paid starts around $50 a month, so call validate_movie before render_video."
     ],
-    "notes": "Do not run `npx @json2video/mcp` — JSON2Video's own marketing page tells you to, and that package does not exist on npm (still 404 on 13 Oct 2026). The working command is the CLI's subcommand, `npx -y @json2video/cli mcp`, which is what the actual MCP docs specify. The server is not open source: npm @json2video/cli is MIT-licensed but has no repository field and no public repo exists, so the thirteen tools listed in the docs are the only description of the surface you get. Two versions ever, 1.0.0 and 1.0.1 (Apr 14 2026), and still nothing newer six months on — quiet rather than proven, though the API behind it is mature and the vendor advertises 99.9% uptime. Node >=20, stdio only, no hosted endpoint. Needs outbound HTTPS to api.json2video.com and cdn.json2video.com, which matters in locked-down CI. Free tier is 600 credits (~10 minutes of render); paid starts around $50/month, so make the agent call validate_movie before render_video — a malformed movie that fails late still costs you. `json2video auth` writes credentials to ~/.config/json2video/config.json instead of the env var; pick one and stay with it."
+    "notes": "Re-checked 13 Dec 2026: JSON2Video added a hosted remote at https://mcp.json2video.com/mcp (streamable HTTP, OAuth sign-in with your JSON2Video account; it answered an anonymous initialize with 401, as expected). For CI and headless clients it also takes an API key as `Authorization: Bearer` or `x-api-key`. Each app you approve gets its own API key named '<App> (connected app)', revocable from Dashboard → Account → Connected apps, and an account is capped at 20 keys. The local server is still the CLI, but the documented command is now `npx -y @json2video/cli mcp run` (CLI 1.1.6, 2 Dec 2026; seven releases since Oct 20 after six quiet months), Node >=20, stdio. Do not run `npx @json2video/mcp` — that package still 404s on npm. The public JSON2Video/json2video-mcp repo (MIT, 1 star) is a Claude Code plugin (`/plugin install json2video --marketplace JSON2Video/json2video-mcp`) plus config snippets; the server code lives in a CLI repo the docs link to but which is not public, so the fifteen documented tools are the only description of the surface. save_template needs CLI 1.1.0+, and list_recent_renders exists only on the remote and newer local builds. The remote's media_upload takes public URLs only, up to 50 MB. Local runs need outbound HTTPS to api.json2video.com and cdn.json2video.com. Free tier is 600 credits (~10 minutes of render); paid starts around $50/month, so make the agent call validate_movie before render_video."
   },
   {
     "slug": "capcut",
