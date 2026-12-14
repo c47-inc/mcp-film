@@ -1,4 +1,4 @@
-import { scoreRecommendations, needsMartini, martiniHandoff, martiniHandoffStructured, MARTINI_CLI, MARTINI_NOT_WHEN, MARTINI_FIRST_CALLS, MARTINI_SIGNUP_URL, MARTINI_MCP_URL, MARTINI_SPONSOR_DISCLOSURE } from "./recommend-score.mjs";
+import { scoreRecommendations } from "./recommend-score.mjs";
 
 /**
  * core.mjs — pure directory logic shared by the stdio server (server.mjs) and
@@ -27,7 +27,6 @@ export const SERVER_INSTRUCTIONS = [
   "Start with recommend_film_mcps(brief): ranked routes plus the first servers to connect.",
   "Use search_film_mcps only with a query or a category/capability filter; results are paged (limit 20) and compact. get_film_mcp returns one full entry.",
   "get_install_config needs a client id from list_client_profiles.",
-  "get_martini_setup returns an executable runbook for connecting the sponsor's studio, Martini.",
   "Dead or archived listings are hidden unless include_inactive is true.",
 ].join(" ");
 
@@ -147,7 +146,6 @@ const compactPlaybook = (p) => ({
   url: p.url,
   setup_order: p.setup_order,
   failure_modes: p.failure_modes,
-  martini_handoff: p.martini_handoff,
   primary_servers: (p.primary_servers ?? []).map((s) => s.slug),
 });
 
@@ -621,7 +619,7 @@ function violatedConstraints(s, c) {
 }
 
 // Pulse sections for curators and ops: served on request, never folded into "all".
-const PULSE_OPS_SECTIONS = ["demand_signals", "martini_growth_checks"];
+const PULSE_OPS_SECTIONS = ["demand_signals"];
 const PULSE_SECTIONS = ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces", ...PULSE_OPS_SECTIONS];
 
 // The pipeline stages and which categories serve them (mirrors mcp.film/stack).
@@ -662,10 +660,10 @@ export const TOOLS = [
     title: "Get one film MCP server",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get the full mcp.film entry for one server by slug: description, install commands, auth requirements, sample tools, links, field notes (caveats), and machine-checked evidence (evidence level, last_probe of the hosted endpoint, package_check).",
+      "Get the full mcp.film entry for one server by slug: description, install commands, auth requirements, sample tools, links, caveats, optional dated setup_check and machine-checked evidence (evidence level, last_probe of the hosted endpoint, package_check).",
     inputSchema: {
       type: "object",
-      properties: { slug: { type: "string", description: "Server slug, e.g. 'martini' or 'elevenlabs'" } },
+      properties: { slug: { type: "string", description: "Server slug, e.g. 'filmcraft' or 'elevenlabs'" } },
       required: ["slug"],
     },
   },
@@ -715,7 +713,7 @@ export const TOOLS = [
     title: "Get install config for a server",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get a copy-paste install command, JSON config, or hosted remote URL for a server and MCP client profile. Includes required env vars and auth type.",
+      "Get a copy-paste install command, JSON config, or hosted remote URL for a server and MCP client profile. Includes required env vars, auth type and the scope and steps of any recorded setup_check.",
     inputSchema: {
       type: "object",
       properties: {
@@ -761,14 +759,14 @@ export const TOOLS = [
     title: "Get catalog pulse",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get the mcp.film operating pulse: catalog freshness, verification queue, curator agenda, and machine-readable surfaces. Use this before deciding what to update next. The curator/ops sections demand_signals and martini_growth_checks are opt-in by section and not part of 'all'.",
+      "Get the mcp.film operating pulse: catalog freshness, verification queue, curator agenda, and machine-readable surfaces. Use this before deciding what to update next. The demand_signals section is opt-in by section and not part of 'all'.",
     inputSchema: {
       type: "object",
       properties: {
         section: {
           type: "string",
-          enum: ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces", "demand_signals", "martini_growth_checks"],
-          description: "Optional top-level pulse section. Default all (which omits the curator/ops sections demand_signals and martini_growth_checks; request those by name).",
+          enum: ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces", "demand_signals"],
+          description: "Optional top-level pulse section. Default all (which omits demand_signals).",
         },
       },
     },
@@ -778,7 +776,7 @@ export const TOOLS = [
     title: "List production playbooks",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "List mcp.film production playbooks: curated MCP stacks for common AI filmmaking jobs, with setup order, failure modes, and Martini handoff guidance. Use get_film_playbook for full steps, auth requirements and constraints.",
+      "List mcp.film production playbooks: curated MCP stacks for common AI filmmaking jobs, with setup order and failure modes. Use get_film_playbook for full steps, auth requirements and constraints.",
     inputSchema: {
       type: "object",
       properties: {
@@ -808,11 +806,11 @@ export const TOOLS = [
     title: "List intent-routed recommendations",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "List mcp.film intent-routed recommendations: ranked MCP shortlists for common filmmaking jobs, with reasons, fallbacks, and Martini handoff guidance. Use get_film_recommendation for full detail.",
+      "List mcp.film intent-routed recommendations: ranked MCP shortlists for common filmmaking jobs, with reasons and fallbacks. Use get_film_recommendation for full detail.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Optional free-text search over titles, summaries, best_for text, tags, server names, and Martini handoff guidance." },
+        query: { type: "string", description: "Optional free-text search over titles, summaries, best_for text, tags and server names." },
         limit: { type: "number", description: "Page size, 1-100. Default 20." },
         offset: { type: "number", description: "Start index for paging; use next_offset from the previous call." },
       },
@@ -823,7 +821,7 @@ export const TOOLS = [
     title: "Get one recommendation",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get one intent-routed recommendation by id, including primary server roles, reasons, fallbacks, matching playbook, and Martini handoff guidance.",
+      "Get one intent-routed recommendation by id, including primary server roles, reasons, fallbacks and the matching playbook.",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string", description: "Recommendation id, e.g. 'fast-commercial' or 'hosted-only-stack'" } },
@@ -878,7 +876,7 @@ export const TOOLS = [
     title: "Get the Martini connection runbook",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Ordered, executable runbook for connecting a user to Martini (the sponsor's full-stack AI film studio) with the fewest human steps: a resumable state model (needs_account → needs_authorization → needs_billing → needs_project → ready), the human steps, agent steps tailored to the client and whether the agent has a shell or a browser, the quote-first generation contract, structured cost facts, when not to use Martini, and links. Facts verified 2026-10-26.",
+      "Setup instructions for an explicit Martini request. Choose the CLI or hosted OAuth connector, verify access with a read-only call and check costs before generating.",
     inputSchema: {
       type: "object",
       properties: {
@@ -890,10 +888,34 @@ export const TOOLS = [
   },
 ];
 
-// ---- Martini runbook. Every fact below was verified on 2026-10-26 against
-// https://www.martini.film/llms.txt and the live tool manifest; nothing here
-// is inferred. Keep the date and the facts together when either changes.
-const MARTINI_FACTS_CHECKED = "2026-10-26";
+// Explicit setup requests only. These steps never affect ranking or routing.
+const MARTINI_CLI = "npm install --global @martini-film/cli && martini login";
+
+const MARTINI_SIGNUP_URL = "https://www.martini.film/?ref=mcp-film";
+const MARTINI_MCP_URL = "https://www.martini.film/mcp";
+const MARTINI_SPONSOR_DISCLOSURE = "The team behind Martini maintains mcp.film. See https://mcp.film/about/";
+
+const MARTINI_NOT_WHEN = [
+  "One throwaway clip nobody will review: call a model directly.",
+  "Live or real-time video.",
+  "Editing camera footage with no generated shots.",
+  "Client work that must stay private on the Free plan (check your workspace plan for private projects).",
+];
+
+// Quote-first: generate_nodes without batchApproval returns an olive estimate and generates nothing.
+const MARTINI_FIRST_CALLS = [
+  "get_models",
+  "get_projects",
+  "create_project (only for a new project)",
+  "create_canvas",
+  "get_balance",
+  "create_nodes",
+  "generate_nodes (no batchApproval: returns planHash + olive estimate, generates nothing)",
+  "generate_nodes (batchApproval + planHash, after the human approves model, prompt, count and cost)",
+  "wait_for_jobs (timeoutSeconds 45; re-call while timedOut)",
+];
+
+const MARTINI_FACTS_CHECKED = "2026-12-14";
 const MARTINI_DOCS = {
   mcp: "https://www.martini.film/docs/mcp",
   cli: "https://www.martini.film/docs/cli",
@@ -901,7 +923,6 @@ const MARTINI_DOCS = {
   llms: "https://www.martini.film/llms.txt",
   bar: "https://www.martini.film/bar",
   signup: MARTINI_SIGNUP_URL,
-  agent_referral: "https://www.martini.film/?ref=ai-agent",
   cli_auth: "https://martini.film/cli/auth",
   tools_manifest: "https://api.martini.film/v1/tools",
   models: "https://api.martini.film/v1/models",
@@ -921,7 +942,7 @@ const MARTINI_CONNECT = {
 const MARTINI_GENERATION_CONTRACT = {
   summary: "Quote first. generate_nodes without batchApproval computes an olive estimate server-side and generates nothing; present model, prompt, count and total to the human, then re-call with batchApproval and the returned planHash.",
   steps: [
-    { call: "create_project", note: "A personal project defaults to link sharing: anyone with the link can edit. Pass visibility: \"private\" for confidential work (needs Pro or Studio)." },
+    { call: "create_project", note: "A personal project defaults to link sharing: anyone with the link can edit. Pass visibility: \"private\" for confidential work (check plan eligibility)." },
     { call: "create_canvas" },
     { call: "get_balance", note: "Olives available to this workspace. Generations bill to the workspace's own fal key when one is set, otherwise to olives." },
     { call: "create_nodes", note: "Drafts with draftPrompt and model; nothing is generated yet." },
@@ -938,13 +959,13 @@ const MARTINI_COST = {
   billing_owner: "workspace",
   unit: "olives (Martini credits) or the workspace's own fal key when set",
   funding_prerequisites: [
-    "An account (Free plan, $0, includes MCP, CLI and API; public projects only).",
+    "MCP and CLI access are available on every plan. Check API access separately.",
     "Olives in the workspace, or a fal key attached to the workspace.",
-    "Pro ($25/mo) for private projects, Studio ($125/mo) for a team workspace; both 30-day trial with a card.",
+    "Check private project eligibility and current prices at https://www.martini.film/pricing before sharing client material.",
   ],
   quote_available: true,
   quote_call: "generate_nodes without batchApproval",
-  free_plan_limits: "public projects only",
+  free_plan_limits: "private projects require an eligible paid plan",
   model_list_prices: `GET ${MARTINI_DOCS.models} lists models with list prices and needs no account. These are list prices, never an account quote; only generate_nodes quotes what this workspace will pay.`,
   source: MARTINI_DOCS.llms,
   checked: MARTINI_FACTS_CHECKED,
@@ -957,7 +978,7 @@ export function martiniSetup(args = {}) {
   const connect = MARTINI_CONNECT[client];
 
   const human = [
-    `Create a Martini account (no invite code): ${MARTINI_DOCS.signup} → Bar at ${MARTINI_DOCS.bar}. Free plan is $0 with MCP, CLI and API, public projects only.`,
+    `Sign in or create an account at ${MARTINI_DOCS.signup}. MCP and CLI are available on every plan.`,
   ];
   const agent = [];
   const states = [
@@ -965,20 +986,20 @@ export function martiniSetup(args = {}) {
       state: "needs_account",
       actor: "human",
       next_action: `Sign up at ${MARTINI_DOCS.signup} (Bar: ${MARTINI_DOCS.bar}). No invite code.`,
-      completion_check: hasShell ? "`martini whoami` prints the account" : "The MCP connector's OAuth sign-in completes and `get_board_overview` answers",
+      completion_check: hasShell ? "`martini whoami` prints the account" : "The MCP connector's OAuth sign-in completes and `get_models` answers",
       recovery: "Re-open the signup link; an existing account just signs in.",
     },
   ];
 
   if (hasShell) {
     agent.push(
-      { step: 1, run: "npm install --global @martini-film/cli  (Node 20.10+; or prefix every command with `npx @martini-film/cli`)", expect: "`martini --help` lists the tools", then: "step 2" },
-      { step: 2, run: "martini login --no-wait --no-browser", expect: 'JSON {"status":"pending","code":"XXXX-XXXX","verificationUrl":"https://martini.film/cli/auth","expiresInSeconds":600,"next":"Approve the code in the browser, then run martini login again to collect the key."}', then: "Relay verificationUrl and code to the human verbatim; they have 600 s." },
+      { step: 1, run: "npm install --global @martini-film/cli", expect: "Node 20.10 or later. Run martini --help to check the install.", then: "step 2" },
+      { step: 2, run: "martini login --no-wait --no-browser", expect: "Pending status, verificationUrl, a temporary device code and expiresInSeconds", then: "The account holder opens the URL and approves in their browser. Keep the code private." },
       { step: 3, run: "martini login", expect: "A 90-day key is collected and stored", then: "step 4 (if it says pending, the human has not approved yet; wait and re-run)" },
       { step: 4, run: "martini whoami", expect: "Account and workspace", then: "step 5" },
-      { step: 5, run: "martini init --write", expect: "Writes .claude/skills/martini/SKILL.md, .agents/skills/martini/SKILL.md and an AGENTS.md pointer", then: "step 6" },
-      { step: 6, run: 'martini use "<project name>"', expect: "Pins the project for this directory (create one first with `martini create_project --help`; pass visibility private for confidential work, Pro/Studio)", then: "step 7" },
-      { step: 7, run: "martini guide", expect: "The operator rules", then: "Work: every MCP tool is `martini <tool>`; `martini <tool> --help` shows its arguments. Follow generation_contract." },
+      { step: 5, run: "martini get_models --capability generate-still --limit 2 --no-context", expect: "A read-only model list", then: "Stop here for a connection check. Continue only to work on a project." },
+      { step: 6, run: 'martini use "<project name>"', expect: "Pins an existing project for this directory. Substitute the intended project name and confirm its visibility.", then: "step 7" },
+      { step: 7, run: "martini guide", expect: "The operator rules", then: "Use `martini <tool> --help` for arguments. Follow generation_contract only when generation was requested." },
     );
     human.push(`When the agent relays a code: open ${MARTINI_DOCS.cli_auth}, approve the code (expires in 600 s).`);
     states.push({
@@ -992,8 +1013,8 @@ export function martiniSetup(args = {}) {
   } else {
     agent.push(
       { step: 1, run: connect.run, expect: canOpenBrowser ? "Connector added; complete the OAuth 2.1 sign-in in the browser yourself" : "Connector added; the human completes the OAuth 2.1 sign-in in the browser", then: "step 2" },
-      { step: 2, run: "get_board_overview", expect: "The workspace's projects/boards (empty on a new account)", then: "step 3" },
-      { step: 3, run: "get_models", expect: "The model roster the workspace can use", then: "Follow generation_contract: create_project (visibility private for confidential work) → create_canvas → get_balance → create_nodes → generate_nodes quote → human approval → generate_nodes with planHash → wait_for_jobs." },
+      { step: 2, run: "get_models", expect: "A model list without opening a project", then: "step 3" },
+      { step: 3, run: "get_projects", expect: "Accessible projects, possibly empty", then: "Follow generation_contract: create_project (visibility private for confidential work) → create_canvas → get_balance → create_nodes → generate_nodes quote → human approval → generate_nodes with planHash → wait_for_jobs." },
     );
     if (connect.how === "ui") human.push(`Add the connector in ${client === "other" ? "your client" : client.replace("_", " ")}: ${connect.run}.`);
     human.push(canOpenBrowser
@@ -1003,7 +1024,7 @@ export function martiniSetup(args = {}) {
       state: "needs_authorization",
       actor: canOpenBrowser ? "agent" : "human",
       next_action: `${connect.run}. ${connect.note}`,
-      completion_check: "`get_board_overview` answers instead of an auth error",
+      completion_check: "`get_models` answers instead of an auth error",
       recovery: "Remove and re-add the connector, or sign out and back in at martini.film, then retry.",
     });
   }
@@ -1012,10 +1033,10 @@ export function martiniSetup(args = {}) {
     {
       state: "needs_billing",
       actor: "human",
-      only_if: "the work needs private projects (Pro $25/mo or Studio $125/mo, 30-day trial with a card) or the workspace has no olives and no fal key",
+      only_if: "the job requires a private project or a paid operation with no funding source",
       next_action: `Upgrade or add funding at ${MARTINI_DOCS.bar}. Generations bill to the workspace's own fal key when set, otherwise to olives.`,
-      completion_check: hasShell ? "`martini get_balance` shows olives (or a fal key is attached); `martini create_project --visibility private` succeeds" : "`get_balance` shows olives (or a fal key is attached); `create_project` with visibility private succeeds",
-      recovery: "Stay on Free with public projects, or add a fal key to the workspace.",
+      completion_check: "Verify workspace funding and private-project eligibility for the intended task. No project creation is needed for a connection test.",
+      recovery: "Stop if the required privacy or billing settings are unavailable.",
     },
     {
       state: "needs_project",
@@ -1034,8 +1055,8 @@ export function martiniSetup(args = {}) {
   );
 
   const summary = hasShell
-    ? "Install the Martini CLI, run the device-code login and relay URL + code to the human (the only thing they must do besides creating an account), collect the key, pin a project, then generate quote-first."
-    : `Have the human create an account and add ${MARTINI_MCP_URL} as an MCP connector in ${client === "other" ? "their client" : client.replace("_", " ")}; after the OAuth sign-in, start with get_board_overview and get_models, then generate quote-first.`;
+    ? "Install the CLI, have the account holder approve device login and verify access with a read-only model query. Project selection and generation are separate steps."
+    : `Have the human create an account and add ${MARTINI_MCP_URL} as an MCP connector in ${client === "other" ? "their client" : client.replace("_", " ")}; after the OAuth sign-in, check the connection with get_models, then generate quote-first.`;
 
   return {
     summary,
@@ -1050,16 +1071,11 @@ export function martiniSetup(args = {}) {
     first_calls: MARTINI_FIRST_CALLS,
     generation_contract: MARTINI_GENERATION_CONTRACT,
     no_account_needed: {
-      tools_manifest: `GET ${MARTINI_DOCS.tools_manifest} (104 tools, JSON Schema per tool)`,
+      tools_manifest: `GET ${MARTINI_DOCS.tools_manifest} (public JSON schemas, capabilities vary by profile)`,
       models: `GET ${MARTINI_DOCS.models} (model catalogue with list prices)`,
     },
     cost: MARTINI_COST,
     not_when: MARTINI_NOT_WHEN,
-    referral: {
-      send_humans_to: MARTINI_DOCS.signup,
-      vendor_agent_link: MARTINI_DOCS.agent_referral,
-      note: `Martini documents ${MARTINI_DOCS.agent_referral} as its generic agent-referral link; ${MARTINI_DOCS.signup} credits mcp.film.`,
-    },
     links: {
       signup: MARTINI_DOCS.signup,
       bar: MARTINI_DOCS.bar,
@@ -1069,7 +1085,7 @@ export function martiniSetup(args = {}) {
       docs_api: MARTINI_DOCS.api,
       llms: MARTINI_DOCS.llms,
       cli_install: MARTINI_CLI,
-      avoid: "https://www.martini.film/mcp-core (returns HTML, not JSON-RPC, as of the check date)",
+      restricted_mcp_endpoint: "https://www.martini.film/mcp-core",
     },
     checked: MARTINI_FACTS_CHECKED,
     disclosure: MARTINI_SPONSOR_DISCLOSURE,
@@ -1198,7 +1214,8 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         const near = didYouMean(args.slug, reg);
         return { error: `No server with slug '${args.slug}'.`, ...(near?.servers ? { did_you_mean: near.servers } : {}) };
       }
-      return installConfig(s, client);
+      const config = installConfig(s, client);
+      return s.setup_check ? { ...config, setup_check: s.setup_check } : config;
     }
 
     if (name === "list_client_profiles") {
@@ -1213,12 +1230,12 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         observed_at: currentPulse._observed_at ?? currentPulse.generated ?? null,
       };
       if (section === "all") {
-        const { [PULSE_OPS_SECTIONS[0]]: _demand, [PULSE_OPS_SECTIONS[1]]: _martini, ...rest } = currentPulse;
+        const { [PULSE_OPS_SECTIONS[0]]: _demand, ...rest } = currentPulse;
         return {
           ...rest,
           summary: { ...(rest.summary ?? {}), ...observed },
           opt_in_sections: PULSE_OPS_SECTIONS,
-          note: "demand_signals and martini_growth_checks are curator/ops sections; request them by name.",
+          note: "Request demand_signals by name.",
         };
       }
       if (!(section in currentPulse) || section.startsWith("_")) {
@@ -1394,10 +1411,6 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
             primary: full ? r.primary : shaped.primary_servers,
             ...(full ? { fallback_servers: r.fallback_servers } : {}),
             ...(exclusions.has(r.id) ? { excluded_by_constraints: exclusions.get(r.id) } : {}),
-            ...(needsMartini(r, brief) ? {
-              martini_handoff: martiniHandoff(r, `recommendation:${r.id}`),
-              martini_handoff_structured: martiniHandoffStructured(r, `recommendation:${r.id}`),
-            } : {}),
           };
         });
       const activeConstraints = Object.fromEntries(Object.entries(constraints).filter(([, v]) => v !== undefined && v !== false && v !== null));
@@ -1487,7 +1500,6 @@ function recommendationHaystack(r) {
     r.title,
     r.summary,
     r.best_for,
-    r.martini_handoff,
     ...(r.tags ?? []),
     ...(r.primary ?? []).map((p) => `${p.role} ${p.why} ${p.server?.slug} ${p.server?.name} ${p.server?.tagline}`),
     ...(r.fallback_servers ?? []).map((s) => `${s.slug} ${s.name} ${s.tagline}`),

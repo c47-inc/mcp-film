@@ -26,7 +26,7 @@ const isFree = (s) => ["free", "freemium"].includes(s.pricing);
 const cases = [
   { brief: "make a polished 30 second product commercial fast", top: "fast-commercial" },
   { brief: "compare veo, kling and seedance looks before spending the budget", top: "model-shootout" },
-  { brief: "build a character-consistent episodic series with recurring characters", top: "character-series", martini_handoff: true },
+  { brief: "build a character-consistent episodic series with recurring characters", top: "character-series" },
   { brief: "edit confidential client footage locally without uploading anything", top: "local-edit-bay", constraints: ["local_only", "no_upload"], every: isPrivate, no_martini: true },
   { brief: "turn an archive of interview dailies into a trailer", top: "archive-to-trailer" },
   { brief: "avatar talking-head ugc ad with lip sync", top: "avatar-ugc", no_martini: true },
@@ -98,11 +98,10 @@ for (const c of cases) {
   }
   if (c.no_martini) {
     assert.ok(!top.primary_servers.some((p) => p.slug === "martini"), `${label}: top route ${top.id} must not pick martini`);
-    assert.equal(Object.hasOwn(top, "martini_handoff"), false, `${label}: no sponsor handoff on the top route`);
     if (c.every) for (const r of result.recommendations) assert.ok(!r.primary_servers.some((p) => p.slug === "martini"), `${label}: ${r.id} cannot pick martini under the constraint`);
   }
-  if (c.martini_handoff) assert.ok(top.martini_handoff, `${label}: handoff expected`);
-  rows.push({ brief: c.brief, top: top.id, routes: result.recommendations.map((r) => r.id), constraints: result.constraints ?? {}, martini_handoff: Boolean(top.martini_handoff) });
+  assert.ok(result.recommendations.every((r) => !("martini_handoff" in r || "martini_handoff_structured" in r)), label);
+  rows.push({ brief: c.brief, top: top.id, routes: result.recommendations.map((r) => r.id), constraints: result.constraints ?? {} });
 }
 
 // Phrase detection on its own.

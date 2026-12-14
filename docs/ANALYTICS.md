@@ -15,7 +15,7 @@ mcp.film has two analytics layers:
 - Cloudflare edge events from generated `dist/_worker.js` capture request
   traffic that JavaScript cannot see: agents fetching `/llms.txt`, markdown,
   JSON API routes, feeds, and MCP discovery. The event is
-  `mcpfilm_edge_request`. First-party Martini handoff redirects at
+  `mcpfilm_edge_request`. Legacy first-party Martini redirects at
   `/go/martini` also emit `mcpfilm_martini_handoff` so agent and markdown
   referrals are measurable without browser JavaScript.
 
@@ -165,6 +165,14 @@ Browser events include:
 | `verified_bot` | Cloudflare's cryptographically verified bot flag. `null` where the plan does not expose it. |
 | `verified_bot_category` | Cloudflare's verified bot category, e.g. `AI Crawler`, `Search Engine Crawler`. Ground truth to check `agent_family` against. |
 
+The current directory links directly to each vendor's site and docs with
+the same referral tagging. `/go/martini` remains for older links. After the
+placement change, compare direct clicks and tagged arrivals separately from
+legacy redirects. A copy, a redirect, a destination visit and a signup are
+distinct observations. Copies from step-by-step checks have kind `setup-check` and produce
+`mcpfilm_copy`. Keep them separate from ordinary connection snippets, which
+also produce `mcpfilm_connect`.
+
 `mcpfilm_martini_handoff` includes:
 
 | Field | Meaning |
@@ -182,8 +190,7 @@ curator agents:
 
 - Browser and edge events define the demand signals to watch.
 - `/api/pulse.json` and `/pulse.md` expose those signals alongside catalog
-  freshness, stale verification targets, thin categories, hosted-coverage gaps,
-  and Martini handoff-quality checks.
+  freshness, stale verification targets, thin categories and hosted coverage.
 - The packaged `mcp-film` server exposes the same view through
   `get_catalog_pulse`, so agents can decide what to update before opening files
   or filing submissions.

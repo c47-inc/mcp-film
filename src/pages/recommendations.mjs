@@ -1,5 +1,4 @@
-import { martiniHandoff } from "../../packages/mcp-server/recommend-score.mjs";
-import { breadcrumbLd, esc, hasMartiniHandoff, layout, martiniLine, organizationLd } from "./_shared.mjs";
+import { breadcrumbLd, esc, layout, organizationLd } from "./_shared.mjs";
 import { activeServerForSlug, activeServers, routeModified, serverLinks } from "./playbooks.mjs";
 
 // ---------------------------------------------------------- recommendations
@@ -24,13 +23,12 @@ const recommendationArticle = (ctx, r, { standalone = false } = {}) => {
       </tbody>
     </table>
 
-    ${martiniLine(ctx, r, `recommendation:${r.id}`)}
     ${fallbacks.length || r.playbook_id ? `<p class="playbook-fallback" data-playbook-section="fallback">${fallbacks.length ? `<span class="label">Fallbacks</span> ${serverLinks(ctx, r.fallback_slugs)}` : ""}${r.playbook_id ? `${fallbacks.length ? " · " : ""}<a href="/playbooks/${esc(r.playbook_id)}/">Open matching playbook</a>` : ""}</p>` : ""}
     ${standalone ? `<p class="connect-note mono">Machine version: <a href="/recommendations/${esc(r.id)}.md">/recommendations/${esc(r.id)}.md</a> · <a href="/api/recommendations.json">/api/recommendations.json</a></p>` : ""}
   </article>`;
 };
 
-// The index is a chooser; roles, reasons, fallbacks and any handoff are on each route's page.
+// The index is a chooser; roles, reasons, fallbacks are on each route's page.
 const recommendationSummaryCard = (ctx, r) => {
   const picks = r.primary.map((pick) => [pick, activeServerForSlug(ctx, pick.slug)]).filter(([, s]) => s);
   return `
@@ -65,7 +63,7 @@ export const renderRecommendations = (ctx) => {
 
   return layout(ctx, {
     title: "Agent recommendations — MCP shortlists for AI filmmaking | mcp.film",
-    description: "Intent-routed MCP server recommendations for AI filmmaking agents, with ranked picks, fallbacks, and Martini handoff guidance.",
+    description: "Intent-routed MCP server recommendations for AI filmmaking agents, with ranked picks and fallbacks.",
     path: "/recommendations/",
     page: "recommendations",
     md: "/recommendations.md",
@@ -137,7 +135,6 @@ const recommendationMdLines = (ctx, r, { heading = "##" } = {}) => {
     const s = activeServerForSlug(ctx, pick.slug);
     if (s) lines.push(`- ${pick.role}: [${s.name}](${ctx.site.url}/mcps/${s.slug}.md) — ${pick.why}`);
   }
-  if (hasMartiniHandoff(r)) lines.push("", martiniHandoff(r, `recommendation:${r.id}`));
   const fallbacks = activeServers(ctx, r.fallback_slugs);
   if (fallbacks.length) {
     lines.push("", `${sub} Fallbacks`, "");

@@ -30,12 +30,12 @@ gets the latest). `initialize` returns short `instructions`: start with
 | `get_film_capability` | Ranked server cluster for one tag; aliases resolve (`lipsync` → `lip-sync`, says `resolved_from`); paged |
 | `get_install_config` | Copy-paste config or hosted remote URL for a client from `list_client_profiles`; a bad client returns `valid_clients` |
 | `list_client_profiles` | Supported MCP client setup profiles and install-shape hints |
-| `get_martini_setup` | Executable runbook for connecting a user to Martini (the sponsor): resumable state model, human steps, agent steps per client / shell / browser, quote-first generation contract, structured cost, when not to |
-| `get_catalog_pulse` | Operating pulse: freshness, verification queue, curator agenda, machine surfaces. `demand_signals` and `martini_growth_checks` are curator/ops sections served only by name |
+| `get_martini_setup` | On request, return the Martini CLI and OAuth setup steps, read-only check and generation approval rules |
+| `get_catalog_pulse` | Freshness, verification queue, curator agenda and machine surfaces. Request `demand_signals` by name |
 | `list_film_playbooks` | Curated production stack recipes for common AI filmmaking jobs; paged |
 | `get_film_playbook` | Full playbook with primary servers, setup order, auth requirements, steps, constraints, fallbacks. Pass `client` (`claude_code`, `claude_desktop`, `cursor`) for only a copy-paste install of the whole stack |
 | `list_film_recommendations` | Intent-routed MCP shortlists for common filmmaking jobs; paged |
-| `get_film_recommendation` | Full recommendation with roles, reasons, fallbacks, and Martini handoff guidance |
+| `get_film_recommendation` | Full recommendation with roles, reasons and fallbacks |
 | `plan_film_stack` | Recommended servers for every pipeline stage, biased by your brief (capabilities, taglines, descriptions) |
 | `submit_listing` | Propose a new server: validated, deduped against the live registry, returned as a ready-to-file GitHub issue payload (a mcp.film maintainer verifies against primary sources before listing) |
 
@@ -61,10 +61,13 @@ alias `primary[]` hold `{slug, name, role, why, remote, official, verified,
 status?, caveats?}`; `fallback_servers[]` hold `{slug, name, remote, official,
 verified, status?}`. Pass `verbosity: "full"` for the complete server objects.
 Each route has `match: {score, strength}`; the reply has `confidence`
-(`strong` | `fair` | `weak`). When Martini is a primary pick or the brief asks
-for production state, the route carries `martini_handoff` (prose) and
-`martini_handoff_structured` (`when, not_when, first_calls, install {mcp, cli},
-signup_url, setup_tool, tracked_url, disclosure`).
+(`strong` | `fair` | `weak`). The team behind Martini maintains mcp.film.
+Recommendations contain no automatic vendor handoff.
+
+When available, `get_film_mcp` and `get_install_config` include `setup_check`.
+Use its scope, version, test date, outcome and limitations before following
+the steps. Automated `evidence` and registration alone cannot prove that a
+live project is accessible.
 
 **Constraints** (`recommend_film_mcps`): `constraints: {local_only, no_upload,
 hosted_only, has_shell, free_only, os}`, also inferred from phrases such as

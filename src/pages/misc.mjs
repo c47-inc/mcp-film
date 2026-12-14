@@ -1,4 +1,4 @@
-import { esc, layout, sponsorLink } from "./_shared.mjs";
+import { esc, layout } from "./_shared.mjs";
 import { codeBlock } from "./server.mjs";
 import { changeLog } from "./changes.mjs";
 
@@ -17,13 +17,17 @@ export const renderAbout = (ctx) => {
   <p>This site is maintained by agents, on a schedule, in the open:</p>
   <ul class="agents-list">
     <li><strong>Daily curation</strong> — an agent re-verifies links and install commands, hunts for new servers, and updates the registry data.</li>
-    <li><strong>Ranking</strong> — position comes from official status, maintenance and the caveats in the notes. Feedback you leave on a server page reaches the maintainers; it is not scored.</li>
+    <li><strong>Feedback</strong> — reports reach the maintainers for review. They do not change the ranking automatically.</li>
     <li><strong>Open contributions</strong> — humans and agents submit servers via GitHub; a maintainer verifies and merges.</li>
   </ul>
   <p>Every change lands as a commit in <a href="https://github.com/${site.github_repo}" rel="noopener">the public repo</a>, so the whole history is auditable.</p>
 
   <h2>Who's behind it</h2>
-  <p>mcp.film is maintained by the team behind ${sponsorLink(ctx, "about-sponsor")}, the film set for AI videos. Martini's own MCP server is listed here — clearly marked, same verification standards as everything else. The directory is a community service: official servers, community servers, and direct competitors are all listed on merit.</p>
+  <p>mcp.film is maintained by the team behind <a href="${esc(ctx.site.sponsor.url)}">Martini</a>. We also list its <a href="/mcps/martini/">MCP server</a>. There is no paid or reserved placement. Category grids put active entries first, then sort by official status, hosted availability and name. Recommendations describe the job each tool can do.</p>
+
+  <h2 id="setup-checks">What we tested</h2>
+  <p><strong>Documentation checked</strong> means a curator checked the setup instructions. <strong>Connection tested</strong> means we connected and listed tools or made a read-only request over the named interface. <strong>Workflow tested</strong> means we checked a result in a test project or scene. A <strong>compatibility warning</strong> calls out a specific limitation. Each test names its version, date and scope.</p>
+  <p>Automated checks run separately. A package can exist or a login page can answer even when the app is unreachable. The homepage shows recent workflow tests by date, with ties sorted by name.</p>
 
   <h2>Open source</h2>
   <p>The whole site — data, generator, meta-MCP server, automation — is MIT licensed. Fork it, build on the data, or <a href="/submit/">add what we're missing</a>.</p>

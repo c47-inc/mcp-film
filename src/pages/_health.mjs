@@ -46,7 +46,7 @@ const line = (summary, prefix = "") => summary
 export const evidenceRowsHtml = (ctx, s) => {
   const f = factsFor(ctx, s);
   if (!f) return "";
-  return `<div><dt>Evidence</dt><dd>${esc(evidenceLabel(ctx, f.evidence).toLowerCase())}</dd></div>`;
+  return `<div><dt>Automated check</dt><dd>${esc(evidenceLabel(ctx, f.evidence).toLowerCase())}</dd></div>`;
 };
 export const probeLinesHtml = (ctx, s) => {
   const f = factsFor(ctx, s);
@@ -113,6 +113,7 @@ const METHOD = [
 
 export const evidenceDocHtml = (ctx) => `
   <h2 id="evidence">Evidence levels and endpoint checks</h2>
+  <p>The optional <code class="mono">setup_check</code> records a dated connection or workflow test. Read its scope, outcome and warning before using its steps. See <a href="/about/#setup-checks">how we test</a>.</p>
   <p>Every listing carries <code class="mono">evidence</code>: the strongest machine check that passed recently. The curator's <code class="mono">verified</code> date is a person or agent reading the docs; these are the checks a script repeats daily.</p>
   <ul class="agents-list">
     ${(ctx.evidenceLevels ?? []).map((l) => `<li><strong>${esc(l.id)}</strong>: ${esc(l.definition)}</li>`).join("\n    ")}
@@ -125,6 +126,7 @@ export const evidenceDocHtml = (ctx) => `
 export const evidenceDocMd = (ctx) => [
   "## Evidence levels and endpoint checks",
   "",
+  "Optional `setup_check` records a manual test. Read its date, scope, outcome and warning before following its steps.",
   "Every listing carries `evidence`: the strongest machine check that passed recently.",
   "",
   ...(ctx.evidenceLevels ?? []).map((l) => `- \`${l.id}\`: ${l.definition}`),

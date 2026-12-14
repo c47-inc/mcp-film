@@ -208,11 +208,6 @@ re-release — only tool changes do.
   project under `mcpfilm_*` event names with `$host = mcp.film`. If you'd
   rather isolate them, create a dedicated PostHog project and swap
   `analytics.posthog_key` in `data/site.json`.
-- **Martini connect instructions:** the network here couldn't read
-  martini.film/docs/mcp, so the Martini listing links to the docs page instead
-  of embedding the exact connect command. Paste the command/endpoint into
-  `data/registry/studio.json` (`install.claude_code` / `install.remote_url`)
-  when convenient — or tell any Claude session to do it.
 
 ## What runs when
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { makeCallTool, TOOLS } from "../packages/mcp-server/core.mjs";
-import { scoreRecommendations, needsMartini, martiniHandoff, MARTINI_WORKFLOW } from "../packages/mcp-server/recommend-score.mjs";
+import { scoreRecommendations } from "../packages/mcp-server/recommend-score.mjs";
 import { registryApiResponse, mcpRequestExtras } from "../dist/_worker.js";
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -44,7 +44,7 @@ assert.ok(app.includes(shared));
 assert.ok(read("dist/_worker.js").includes(shared));
 assert.ok(app.includes("scoreRecommendations(routerData.recommendations || [], clean, hostedOnly)"));
 const browser = vm.runInNewContext(`${app.slice(0, app.indexOf("  const ph ="))}
-  return { scoreRecommendations, needsMartini };
+  return { scoreRecommendations };
 })();`);
 const payload = JSON.parse(read("dist/router/index.html").match(/id="router-data">([\s\S]*?)<\/script>/)[1]);
 const ids = (routes) => Array.from(routes, (r) => r.id);
@@ -58,12 +58,8 @@ for (const [index, [brief, hosted_only]] of fixtures.entries()) {
   const result = await call("recommend_film_mcps", { brief, hosted_only });
   const browserRoutes = browser.scoreRecommendations(payload.recommendations, brief, hosted_only).slice(0, 3);
   assert.deepEqual(ids(result.recommendations), ids(browserRoutes));
-  for (const [i, route] of result.recommendations.entries()) {
-    assert.equal(Object.hasOwn(route, "martini_handoff"), browser.needsMartini(browserRoutes[i], brief));
-    if (route.martini_handoff) {
-      assert.ok(route.martini_handoff.endsWith("[Directory sponsor](https://mcp.film/about)."));
-      assert.equal(route.martini_handoff.match(/\[Setup →\]/g)?.length, 1);
-    }
+  for (const route of result.recommendations) {
+    assert.ok(!("martini_handoff" in route || "martini_handoff_structured" in route));
   }
   if (index === 0) {
     assert.equal(result.no_match, true);
@@ -72,8 +68,7 @@ for (const [index, [brief, hosted_only]] of fixtures.entries()) {
     assert.ok(!result.message.includes("text-to-video"), "a bicycle brief must not be told to try text-to-video");
   } else if (index === 1) {
     assert.equal(result.recommendations[0].id, "character-series");
-    assert.ok(result.recommendations[0].martini_handoff);
-    assert.match(result.recommendations[0].martini_handoff, /\bcontinuity\b/);
+    assert.ok(result.recommendations[0].primary_servers.some((p) => p.slug === "martini"));
   } else if (index === 2) {
     assert.ok(result.recommendations[0].primary_servers.every((p) => p.slug !== "martini"));
     assert.equal(Object.hasOwn(result.recommendations[0], "martini_handoff"), false);
@@ -91,29 +86,15 @@ for (const [index, [brief, hosted_only]] of fixtures.entries()) {
       assert.deepEqual(Object.keys(p).filter((k) => !["status", "caveats"].includes(k)), ["slug", "name", "role", "why", "remote", "official", "verified"]);
     }
   }
-  console.log(`C${index + 1}: ${JSON.stringify({ ids: ids(result.recommendations), browser_ids: ids(browserRoutes), ...(index === 0 ? { no_match: result.no_match } : {}), ...(index === 1 || index === 2 ? { martini_handoff: Boolean(result.recommendations[0].martini_handoff) } : {}), ...(index === 3 ? { primary_counts: result.recommendations.map((r) => r.primary_servers.length) } : {}) })}`);
+  console.log(`C${index + 1}: ${JSON.stringify({ ids: ids(result.recommendations), browser_ids: ids(browserRoutes), ...(index === 0 ? { no_match: result.no_match } : {}), ...(index === 3 ? { primary_counts: result.recommendations.map((r) => r.primary_servers.length) } : {}) })}`);
 }
 
 assert.deepEqual(scoreRecommendations(recommendations.recommendations, "and the with video film"), []);
-// A fallback-only Martini mention earns no handoff; a primary pick or the brief does.
-assert.equal(needsMartini({ primary: [], fallback_slugs: ["martini"] }), false);
-assert.equal(needsMartini({ primary: [], fallback_servers: [{ slug: "martini" }] }), false);
-assert.equal(needsMartini({ primary_slugs: ["martini"] }), true);
-assert.equal(needsMartini({ primary: [{ server: { slug: "martini" } }] }), true);
-assert.equal(needsMartini({ primary_servers: [{ slug: "martini" }] }), true);
-assert.equal(browser.needsMartini({ primary: [], fallback_slugs: ["martini"] }), false);
-assert.equal(needsMartini({ primary: [] }, "keep project state"), true);
-assert.equal(needsMartini({ primary: [] }, "mix dialogue"), false);
-assert.equal(needsMartini({ primary: [] }, fixtures[1][0]), true);
-for (const brief of ["swap the character's face in this clip", "clean up dialogue and mix the soundtrack"]) {
-  assert.equal(needsMartini({ primary: [] }, brief), false);
-  assert.equal(browser.needsMartini({ primary: [] }, brief), false);
-}
-const characterRoute = rawRoutes.find((r) => r.id === "character-series");
-assert.equal(martiniHandoff(characterRoute, "test"), `${characterRoute.martini_handoff} [Setup →](https://mcp.film/go/martini?from=test) · [Directory sponsor](https://mcp.film/about).`);
-for (const route of [{ primary: [], martini_handoff: "Unrelated editorial prose." }, { primary_slugs: ["martini"], martini_handoff: "  " }]) {
-  assert.ok(martiniHandoff(route, "test").startsWith(MARTINI_WORKFLOW));
-}
+// The browser and the agent should never inject a recommendation from unrelated keywords.
+assert.doesNotMatch(shared, /martini/i);
+assert.doesNotMatch(JSON.stringify(payload), /martini_handoff|\/go\/martini/);
+assert.ok(!("martini" in payload));
+assert.doesNotMatch(JSON.stringify(recommendations), /martini_handoff|\/go\/martini/);
 // A local-only winner must be removed before the top-three cut.
 const synthetic = [0, 1, 2, 3].map((n) => ({
   id: String(n), title: "dialogue", tags: n < 3 ? ["dialogue"] : [],

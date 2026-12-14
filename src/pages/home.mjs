@@ -1,9 +1,12 @@
-import { avatar, badge, card, esc, layout, nice, truncate } from "./_shared.mjs";
+import { avatar, browseSort, card, esc, isInactive, layout, nice } from "./_shared.mjs";
 
 // --------------------------------------------------------------------- home
 export const renderHome = (ctx) => {
   const { site, categories, servers } = ctx;
-  const featured = servers.filter((s) => s.featured);
+  const tested = servers
+    .filter((s) => !isInactive(s) && s.setup_check?.level === "workflow_tested")
+    .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name))
+    .slice(0, 4);
   const newest = [...servers]
     .sort((a, b) =>
       b.added.localeCompare(a.added)
@@ -11,14 +14,10 @@ export const renderHome = (ctx) => {
       || a.name.localeCompare(b.name)
     )
     .slice(0, 6);
-  // Within a category: official first, then hosted remotes, then name. The registry
-  // itself is alphabetical; the home grid ranks on the signals /about says it ranks on.
+  // Use the same ordering as the full category pages.
   const byCat = (id) => servers
     .filter((s) => s.category === id)
-    .sort((a, b) =>
-      Number(Boolean(b.official)) - Number(Boolean(a.official))
-      || Number(Boolean(b.install?.remote_url)) - Number(Boolean(a.install?.remote_url))
-      || a.name.localeCompare(b.name));
+    .sort(browseSort);
 
   // Progressive disclosure on phones and tablets: every card stays in the HTML (agents and
   // search engines read all of them); cards past the first six get a class the stylesheet
@@ -28,14 +27,12 @@ export const renderHome = (ctx) => {
   const rankedCard = (s, i) =>
     i >= PREVIEW ? card(ctx, s).replace('class="card"', 'class="card card-more"') : card(ctx, s);
 
-  const featuredHtml = featured.map((s) => `
-  <a class="feature" href="/mcps/${s.slug}/">
-    <div class="feature-eyebrow">Featured studio · from the team behind mcp.film</div>
-    <div class="feature-name">${avatar(ctx, s, 38)} ${esc(s.name)} ${badge(s)}</div>
-    <p class="feature-tag">${esc(s.tagline)}</p>
-    <p class="feature-desc">${esc(truncate(s.description, 170))}</p>
-    <span class="feature-cta">Open the listing</span>
-  </a>`).join("");
+  const testedHtml = tested.map((s) => `
+      <a href="/mcps/${s.slug}/#setup-check" class="tested-link" data-cat="${esc(s.category)}" data-remote="${Boolean(s.install?.remote_url)}" data-official="${Boolean(s.official)}">
+        ${avatar(ctx, s, 30)}
+        <span><strong>${esc(s.name)}</strong><small>${esc(s.setup_check.scope)} · ${nice(s.setup_check.date)}</small></span>
+        <span aria-hidden="true">↗</span>
+      </a>`).join("");
 
   const sections = categories
     .map((cat) => {
@@ -67,11 +64,11 @@ export const renderHome = (ctx) => {
     },
     {
       q: "How do I connect one to Claude or Cursor?",
-      a: `Every listing here has copy-paste connect commands for Claude Code, Claude Desktop, and Cursor, plus the auth you'll need. Hosted "remote" servers connect with one command and an OAuth login; local ones run via npx or uvx.`,
+      a: `Open the listing for client instructions, authentication requirements and caveats. Where we have run a connection or workflow, the setup check explains exactly what passed and how to repeat it.`,
     },
     {
       q: "Which video generation MCP should I use?",
-      a: `If you want one connection covering many models, start with a hub like <a href="/mcps/fal/">fal</a> or a studio like <a href="/mcps/martini/">Martini</a>. If you live on one platform, use its official server — <a href="/mcps/runway/">Runway</a>, <a href="/mcps/higgsfield/">Higgsfield</a>, and <a href="/mcps/pika/">Pika</a> all run hosted MCPs. <a href="/stack/">The Stack</a> walks the whole decision.`,
+      a: `For access to several models, compare <a href="/categories/studio/">studios</a> and model hubs such as <a href="/mcps/fal/">fal</a>. If you already use a platform, check its official server first. <a href="/stack/">The Stack</a> covers the rest of the pipeline.`,
     },
     {
       q: "I'm an AI agent. What's the fastest way to read this site?",
@@ -124,10 +121,15 @@ export const renderHome = (ctx) => {
   </div>
 </section>
 
-<section class="featured-row" data-track-section="home-featured">${featuredHtml}
+<section class="tested-row" data-track-section="home-tested">
+  ${tested.length ? `<div class="tested-list">
+    <h2 class="feature-eyebrow">Recently tested workflows</h2>
+    ${testedHtml}
+    <a class="tested-policy" href="/about/#setup-checks">How we test</a>
+  </div>` : ""}
   <div class="agent-callout">
     <div class="feature-eyebrow">For agents</div>
-    <p>This site is machine-first. One request gets you everything:</p>
+    <p>Read the full directory, including setup checks.</p>
     <pre class="mono" tabindex="0">curl -s ${site.url}/api/registry.json</pre>
     <p>Or start at <a href="/router/">brief router</a> · <a href="/llms.txt" class="mono">/llms.txt</a> · <a href="/recommendations/">agent recommendations</a> · <a href="/for-agents/">full agent docs</a></p>
   </div>

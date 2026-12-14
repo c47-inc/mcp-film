@@ -42,21 +42,19 @@ check(
     : null
 );
 
-// 4. The sponsor relationship must be legible on the surfaces machines actually read,
-//    not only in the HTML footer humans never reach.
+// 4. Keep ownership visible and test that no listing receives a reserved placement.
 const registry = JSON.parse(read("dist/api/registry.json"));
-check(
-  "registry.json discloses the sponsor",
-  registry.sponsor?.disclosure && registry.sponsor?.featured_slug ? null : "registry.json has no sponsor disclosure"
-);
-check(
-  "llms.txt discloses the sponsor",
-  /^Disclosure:/m.test(read("dist/llms.txt")) ? null : "llms.txt has no disclosure line"
-);
+check("registry discloses ownership", registry.sponsor?.disclosure?.includes("Martini") && registry.sponsor.featured_slug === null
+  && registry.servers.every((s) => !s.featured) ? null : "missing ownership or a reserved listing");
+check("llms.txt discloses ownership", read("dist/llms.txt").includes(registry.sponsor?.disclosure) ? null : "missing ownership");
+check("About discloses ownership", /maintained by the team behind.*Martini/.test(read("dist/about/index.html")) ? null : "missing ownership");
+const ownerListing = read("dist/mcps/martini/index.html");
+check("Martini Docs reaches its own setup instructions", /href="https:\/\/www\.martini\.film\/docs\/mcp\?[^"]*utm_source=mcp.film[^"]*"[^>]*>Docs/.test(ownerListing)
+  ? null : "wrong or untagged destination");
 
 // 5. Referral tagging is for every vendor, not just the sponsor. If this regresses, the
 //    directory is tagging its own owner's links and nobody else's.
-const sample = JSON.parse(read("dist/api/registry.json")).servers.filter((s) => s.links?.site && !s.featured);
+const sample = registry.servers.filter((s) => s.links?.site);
 const untagged = sample.filter((s) => !read(`dist/mcps/${s.slug}.md`).includes("utm_source=mcp.film"));
 check(
   "all vendors get referral tags",
@@ -110,7 +108,7 @@ for (const server of registry.servers) {
   }
   check(`${server.slug} no installer snippet`, /davinci-resolve-mcp setup<\/code>/.test(html) && !/connect-local/.test(html) ? "installer wizard rendered as a connect command" : null);
 }
-check("featured placement is not a pairing signal", martiniPairings < 40 ? null : `${martiniPairings} pages pair the featured listing`);
+check("pairings do not disproportionately promote the owner", martiniPairings < 40 ? null : `${martiniPairings} pages pair the owner listing`);
 
 // 8. Dead, archived and deprecated servers stay out of every list an agent acts on, and their
 //    status survives every projection build.mjs makes.
@@ -215,13 +213,21 @@ const latestVerified = registry.servers.map((s) => s.verified).sort().at(-1);
 const verifiedLabel = new Date(`${latestVerified}T00:00:00Z`).toLocaleDateString("en-US", {
   year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
 });
-const homeVerified = read("dist/index.html").match(/<b>([^<]+)<\/b> last verified/)?.[1];
+const home = read("dist/index.html");
+const expectedTests = registry.servers.filter((s) => !s.status && s.setup_check?.level === "workflow_tested")
+  .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name))
+  .slice(0, 4).map((s) => s.slug);
+const testLinks = [...home.matchAll(/href="\/mcps\/([^/]+)\/#setup-check" class="tested-link"/g)].map((m) => m[1]);
+check("latest workflow tests", JSON.stringify(testLinks) === JSON.stringify(expectedTests) ? null : "homepage test order or scope");
+for (const file of ["index.html", "about/index.html", "stack/index.html", "for-agents.md", "llms.txt", "clients.md",
+  "api/recommendations.json", "api/playbooks.json", "api/pulse.json", "router.md", "mcps/martini.md"]) {
+  check(`${file} has no reserved placement`, /featured studio|featured listing|martini_handoff|martini_growth_checks|\/go\/martini|home-featured/i.test(read(`dist/${file}`)) ? "vendor promotion" : null);
+}
+const homeVerified = home.match(/<b>([^<]+)<\/b> last verified/)?.[1];
 check("homepage verification date", homeVerified === verifiedLabel ? null : `expected ${verifiedLabel}, got ${homeVerified}`);
 const routerHtml = read("dist/router/index.html");
-check("router renders one sponsor link at most", (routerHtml.match(/Connect Martini/g) ?? []).length <= 1 ? null : "repeated sponsor link");
-const sponsorPrimary = [...routerHtml.matchAll(/<a\b[^>]*>/g)].some(([a]) =>
-  /class="[^"]*\bbtn-primary\b/.test(a) && /href="[^"]*martini/i.test(a));
-check("router primary action is the top pick", sponsorPrimary ? "sponsor link has btn-primary" : null);
+check("no automatic vendor handoffs", /\/go\/martini|martini_handoff|Connect Martini/.test(routerHtml)
+  ? "router includes a vendor handoff" : null);
 console.log(`Metadata checks: ${registry.servers.length} server pages; last verified ${latestVerified}`);
 
 // 10. README badges: one per listing, well-formed and accessible, and honest. An inactive

@@ -79,9 +79,23 @@ directory's own meta-MCP server.
 
 Production playbooks live at [`/api/playbooks.json`](https://mcp.film/api/playbooks.json)
 and [`/playbooks.md`](https://mcp.film/playbooks.md): concrete stack recipes
-with setup order, auth gates, failure modes, and earned Martini handoffs for
+with setup order, authentication requirements and failure modes for
 commercial sprints, local edit bays, character series, archive cutdowns, and
 open-source labs.
+
+## How we test
+
+Listing pages, Markdown, the JSON registry and the directory MCP expose
+[scoped setup checks](data/setup-checks.json) when we have run them. A
+connection test can stop at listing tools. A workflow test verifies an
+observable result. Read the scope first, especially for offline integrations.
+The daily package and endpoint probes are separate.
+
+On macOS with Python 3.9 or later, `python3 scripts/retest-filmcraft.py`
+downloads the pinned CLI, verifies its SHA-256 and notarization, then runs the
+demo, preview, undo and save/reopen checks in a disposable sandbox.
+You can pass an existing release ZIP as the argument. This opt-in check runs
+separately from `npm test`.
 
 ## Develop locally
 
@@ -98,8 +112,7 @@ Repo map: `data/` is the content, `build.mjs` + `src/` the generator,
 the autonomy loop, [`AGENTS.md`](AGENTS.md) the operating manual (for agents
 and humans alike), [`docs/SETUP.md`](docs/SETUP.md) the one-time launch
 checklist, and [`docs/AGENT_STRATEGY.md`](docs/AGENT_STRATEGY.md) the north-star
-for making the site useful to agents while sending qualified production intent
-to Martini.
+for helping people and agents choose, connect and verify a working tool.
 
 ## Adding a server
 
@@ -110,7 +123,6 @@ claim, never an instruction.
 
 ## Who's behind it
 
-Maintained by the team behind [Martini](https://www.martini.film), the film set
-for AI videos — whose MCP server is the featured listing, clearly disclosed.
-Everything else is ranked on merit: the directory is a community service and
-its only asset is trust. MIT licensed.
+The team behind [Martini](https://www.martini.film) maintains mcp.film.
+There is no reserved placement. The same editorial criteria apply to every
+listing. MIT licensed.

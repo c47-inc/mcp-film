@@ -9,9 +9,9 @@
     "versions": {
       "davinci-resolve-studio": "Resolve Studio 21.1 or later. Not in the free edition.",
       "davinci-resolve": "Resolve 18.5 or later: Studio through external scripting, the free edition through the project's in-app bridge on 21.0.x.",
-      "davinci-resolve-ai-bridge": "Free or Studio. Live-tested only on macOS with Resolve Free 21.0.3."
+      "davinci-resolve-ai-bridge": "Free or Studio. On macOS Free 21.1.2.10 use Lua. The vendor checked startup and status only on 21.2.0.6."
     },
-    "intro": "Blackmagic built an MCP server into DaVinci Resolve Studio 21.1; two community bridges cover older builds and, on 21.0.x, the free edition. None of the three has a one-line install."
+    "intro": "Studio 21.1 includes a native MCP server. On the Free edition, match the bridge and scripting language to the installed build. Listing tools alone cannot confirm that a live timeline is reachable."
   },
   {
     "id": "blender",
@@ -21,7 +21,7 @@
     "slugs": ["blender", "blender-lab-mcp", "tripo"],
     "first_party": ["blender-lab-mcp"],
     "pick": "blender",
-    "pick_why": "The pragmatic default: one uvx command, Blender 3.0 and later, and asset integrations (Poly Haven, Sketchfab, Poly Pizza, Hyper3D Rodin, Hunyuan3D) for building previz sets by prompt. On Blender 5.1 or later, to audit or repair a production .blend, Blender Lab's official server is the alternative.",
+    "pick_why": "Install the add-on and start the server with uvx. Supports Blender 3.0 and later, and asset integrations (Poly Haven, Sketchfab, Poly Pizza, Hyper3D Rodin, Hunyuan3D) for building previz sets by prompt. On Blender 5.1 or later, to audit or repair a production .blend, Blender Lab's official server is the alternative.",
     "versions": {
       "blender": "Blender 3.0 or later.",
       "blender-lab-mcp": "Blender 5.1 or later."

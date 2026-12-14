@@ -5,9 +5,7 @@
     "summary": "A fast route from brief to a finished 30-60 second commercial, product spot or brand ad, with generation, voice, finishing, and publishing covered.",
     "best_for": "Launch videos, UGC-style ads, app promos, product drops, and quick brand spots for a campaign.",
     "tags": ["commercial", "ad", "advert", "ugc", "product-video", "hosted", "campaign", "publish"],
-    "martini_handoff": "Use Martini as the production workspace when the agent and the team need to work the same shots — generation across models, client comments, approvals, and spend per shot — instead of juggling one-off tools.",
     "primary": [
-      { "slug": "martini", "role": "studio", "why": "Keeps shots, takes, approvals, and spend on one canvas and timeline that the team and the agent share, over MCP, CLI, or API." },
       { "slug": "agent-media", "role": "ugc-video", "why": "Strong direct fit for captioned product, app-demo, lip-synced, and social-ready UGC videos." },
       { "slug": "runway", "role": "video-generation", "why": "Hosted first-party video generation for hero shots and polished model output." },
       { "slug": "elevenlabs", "role": "voice-and-sfx", "why": "Voiceover, voice design, sound effects, music, and dialogue isolation in one official audio server." },
@@ -15,7 +13,7 @@
       { "slug": "canva", "role": "campaign-collateral", "why": "Official hosted MCP for posters, thumbnails, pitch decks, social variants, exports, and comments around the finished film." },
       { "slug": "youtube-yutu", "role": "publish", "why": "OAuth-based YouTube upload and channel automation when the final cut is ready to ship." }
     ],
-    "fallback_slugs": ["fal", "runapi", "topaz", "magnific", "vimeo"],
+    "fallback_slugs": ["fal", "runapi", "topaz", "magnific", "vimeo", "martini"],
     "playbook_id": "commercial-sprint"
   },
   {
@@ -24,9 +22,7 @@
     "summary": "Run the same shot across model hubs and direct endpoints, then assemble a fair comparison reel with prompt, cost, and task IDs intact.",
     "best_for": "Directors and creative technologists choosing between Veo, Kling, Seedance, Runway, FLUX, and other fast-moving models for a specific look.",
     "tags": ["model-comparison", "veo", "kling", "seedance", "runway", "flux", "budget"],
-    "martini_handoff": "Use Martini when the shootout becomes a production record: takes from every model side by side, with each keeper's model, prompt, references, and cost attached to the shot.",
     "primary": [
-      { "slug": "martini", "role": "shot-control", "why": "Runs candidate models side by side on one canvas and records which model, prompt, and references produced each keeper." },
       { "slug": "promptibus", "role": "prompt-and-cost-intelligence", "why": "Helps lint prompts, inspect pricing, and choose models with budget constraints in mind." },
       { "slug": "krea", "role": "hosted-model-workbench", "why": "Hosted model schemas, uploads, job widgets, and video/image model routing." },
       { "slug": "fal", "role": "model-hub", "why": "Broad hosted access to image, video, audio, and voice models with async jobs." },
@@ -34,7 +30,7 @@
       { "slug": "runware", "role": "model-hub", "why": "Direct Runware API route with schema validation, pricing, account balance, task lookup, and image/video/audio/3D tools." },
       { "slug": "mcp-video", "role": "comparison-reel", "why": "Local FFmpeg-backed assembly for contact sheets, reels, captions, and QC." }
     ],
-    "fallback_slugs": ["replicate", "kie-ai", "runway", "higgsfield", "google-genmedia"],
+    "fallback_slugs": ["replicate", "kie-ai", "runway", "higgsfield", "google-genmedia", "martini"],
     "playbook_id": "model-shootout"
   },
   {
@@ -43,12 +39,11 @@
     "summary": "A route for recurring characters, locked references, episode state, and repeatable social or short-film production.",
     "best_for": "Episodic shorts, AI influencers, recurring product mascots, explainers, and social series.",
     "tags": ["character-consistency", "series", "references", "continuity", "episodes"],
-    "martini_handoff": "Use Martini when continuity must live in the same place as the generated takes and the cut: a Library of recurring characters, props, and locations, the timeline, and a record of how every shot was made.",
     "primary": [
-      { "slug": "martini", "role": "series-studio", "why": "Library collections for recurring characters, props, and locations, shared across projects, plus the canvas and timeline where episodes are generated and cut." },
       { "slug": "higgsfield", "role": "character-aware-generation", "why": "Hosted video/image connector with character-consistency-oriented workflows." },
       { "slug": "recraft", "role": "style-and-assets", "why": "Official image server for repeatable styles, raster/vector assets, upscaling, and background work." },
       { "slug": "cartesia", "role": "character-voice", "why": "Low-latency TTS, voice cloning, localization, and pronunciation dictionaries." },
+      { "slug": "martini", "role": "series-studio", "why": "Library collections for recurring characters, props, and locations, shared across projects, plus the canvas and timeline where episodes are generated and cut." },
       { "slug": "studio-state", "role": "continuity-state", "why": "Keeps characters, locations, shot status, and session orientation grounded in project files." },
       { "slug": "airtable", "role": "production-tracking", "why": "Hosted production database operations for episodes, assets, reviews, and status fields." }
     ],
@@ -61,7 +56,6 @@
     "summary": "A workstation-first path for agents that need to inspect, transcode, caption, cut, finish, and export media locally.",
     "best_for": "Editors, post teams, agencies with client footage, and productions where local media access matters.",
     "tags": ["local", "editing", "ffmpeg", "timeline", "captions", "privacy"],
-    "martini_handoff": "Use Martini only when the edit needs new generated shots or a shared timeline for review; keep purely local editorial work in local tools.",
     "primary": [
       { "slug": "palmier-pro", "role": "agent-native-nle", "why": "Built around local agent-operated timeline editing, media search, captioning, and export." },
       { "slug": "davinci-resolve", "role": "professional-nle", "why": "Deep local Resolve Studio control for editing, grading, Fusion, and render workflows." },
@@ -78,7 +72,6 @@
     "summary": "Search footage semantically, pull moments, assemble a trailer or cutdown, and publish reviewable versions.",
     "best_for": "Dailies, interviews, event footage, generated clip archives, and b-roll libraries.",
     "tags": ["archive", "dailies", "search", "trailer", "cutdown", "review"],
-    "martini_handoff": "Use Martini if the archive cutdown needs newly generated inserts, team review on the shots, or XML back to Premiere or Resolve for finishing.",
     "primary": [
       { "slug": "twelvelabs", "role": "semantic-video-search", "why": "Indexes, searches, summarizes, and analyzes video libraries for moment retrieval." },
       { "slug": "frameio", "role": "review-workflow", "why": "Frame.io review comments, shares, versions, uploads, metadata, and webhooks." },
@@ -96,7 +89,6 @@
     "summary": "A route for product demos, explainers, digital twins, localized presenter videos, and lip-synced social spots.",
     "best_for": "Avatar explainers, founder-style ads, localized presenters, product walkthroughs, and high-volume social creative.",
     "tags": ["avatar", "talking-head", "ugc", "lip-sync", "localization", "presenter"],
-    "martini_handoff": "Use Martini when avatar clips need to sit in a broader cut with generated B-roll, music, and edits, reviewed by the team and tracked for spend.",
     "primary": [
       { "slug": "agent-media", "role": "ugc-generator", "why": "Purpose-built for captioned, lip-synced UGC and social publishing from an agent." },
       { "slug": "heygen", "role": "avatar-video", "why": "Hosted avatar videos, lipsync, digital twins, voice library, and translation." },
@@ -113,7 +105,6 @@
     "summary": "A focused audio route for voiceover, dialogue patching, temp scores, sound effects, speech-to-speech, and localization.",
     "best_for": "Narration, ADR-style patches, temp music, sound effects, character voice tests, and localized deliverables.",
     "tags": ["voice", "music", "tts", "sound-effects", "localization", "dialogue"],
-    "martini_handoff": "Use Martini when generated audio needs to stay attached to the shots and timeline it scores, alongside the approved video takes.",
     "primary": [
       { "slug": "elevenlabs", "role": "voice-sfx-music", "why": "Official server covering TTS, voice cloning, SFX, music, transcription, and audio isolation." },
       { "slug": "cartesia", "role": "performance-voice", "why": "Low-latency TTS, STT, cloning, localization, and pronunciation dictionaries." },
@@ -130,9 +121,7 @@
     "summary": "A cloud-agent-safe route for clients that can connect to hosted Streamable HTTP or SSE endpoints but cannot spawn local processes.",
     "best_for": "Web agents, locked-down sandboxes, demos, and automation where local binaries or desktop apps are unavailable.",
     "tags": ["hosted", "remote", "cloud-agent", "oauth", "no-local-install"],
-    "martini_handoff": "Use Martini as the hosted studio when the agent needs to move from tool discovery into coordinated production work: one remote MCP URL, or the CLI and API where the agent has a shell.",
     "primary": [
-      { "slug": "martini", "role": "hosted-studio", "why": "One OAuth remote MCP endpoint for a full AI video production workspace: models, canvas, Library, timeline, and export." },
       { "slug": "runway", "role": "hosted-video-generation", "why": "Official hosted video generation endpoint for agent clients." },
       { "slug": "fal", "role": "hosted-model-hub", "why": "Hosted endpoint for running and chaining many image, video, audio, and voice models." },
       { "slug": "krea", "role": "hosted-model-workbench", "why": "Hosted MCP for image/video models, schemas, uploads, and job widgets." },
@@ -141,7 +130,7 @@
       { "slug": "google-drive", "role": "hosted-files", "why": "Official remote file search, read, create, and governance-aware access." },
       { "slug": "cloudinary-assets", "role": "hosted-media-assets", "why": "Streamable HTTP endpoint for media uploads, search, transformations, archives, and CDN-ready asset delivery." }
     ],
-    "fallback_slugs": ["higgsfield", "pika", "recraft", "replicate", "dropbox"],
+    "fallback_slugs": ["higgsfield", "pika", "recraft", "replicate", "dropbox", "martini"],
     "playbook_id": "commercial-sprint"
   },
   {
@@ -150,7 +139,6 @@
     "summary": "A mostly local and inspectable route for labs, students, R&D teams, and technical filmmakers who want workflows they can modify.",
     "best_for": "Local GPU experiments, open-source film labs, student projects, pipeline R&D, and teams that prize control over polish.",
     "tags": ["open-source", "local", "comfyui", "blender", "ffmpeg", "research"],
-    "martini_handoff": "Use Martini when a lab experiment graduates into a production that needs shared state, team review, spend accounting, and delivery pressure.",
     "primary": [
       { "slug": "comfyui-artokun", "role": "workflow-workbench", "why": "Drive ComfyUI image, video, audio, and workflow graphs from Claude or ChatGPT." },
       { "slug": "comfyui", "role": "local-generation", "why": "Local workflow execution and graph control for inspectable generation pipelines." },
@@ -167,7 +155,6 @@
     "summary": "Transcription with speaker diarization, then add subtitles and captions as SRT or VTT files or burn them in, from hosted speech-to-text and local caption tools.",
     "best_for": "Interview and documentary transcripts, dialogue logging, subtitles for festival deliverables, closed captions, SRT and VTT export, and burned-in captions for social cuts.",
     "tags": ["transcription", "transcribe", "captions", "captioning", "subtitles", "srt", "vtt", "diarization", "speech-to-text", "stt", "accessibility"],
-    "martini_handoff": "Martini is not needed for transcription or captions; use it only if the captioned cut is one the team is already generating and reviewing on a shared Martini timeline.",
     "primary": [
       { "slug": "deepgram", "role": "transcription", "why": "Official Nova transcription with speaker diarization and audio intelligence, the strongest official cloud speech-to-text MCP." },
       { "slug": "multivoice", "role": "subtitles", "why": "Speaker-labelled and plain SRT/VTT subtitles across roughly a hundred source languages, with an exact quote a human approves first." },
@@ -182,7 +169,6 @@
     "summary": "Dubbing and translation of a finished cut: clone the original voice, translate the dialogue, dub the track and lip-sync the performer so the localized version keeps the take.",
     "best_for": "Localisation of a finished film or spot, AI dubbing into other languages, voice cloning for dubbed dialogue, lip sync on footage you shot, and translated subtitles alongside the dub.",
     "tags": ["dubbing", "dub", "translate", "translation", "localization", "localisation", "lip-sync", "lipsync", "voice-cloning", "languages"],
-    "martini_handoff": "Martini is not needed for dubbing or localisation; use it only if the dubbed versions belong to a cut the team is already reviewing on a shared Martini timeline.",
     "primary": [
       { "slug": "heygen", "role": "video-translation", "why": "Hosted video translation with lip-sync in 175+ languages, batches of up to 100, and voice cloning on the same OAuth connection." },
       { "slug": "sync-labs", "role": "lip-sync-on-footage", "why": "Regenerates the performer's mouth on footage you already shot, with cost estimation before the render; the ADR and dub-pass tool." },
@@ -197,7 +183,6 @@
     "summary": "The finishing pass on delivery masters: upscale to 4K, colour grade, denoise soft plates, and check loudness and true peak against broadcast and streaming specs.",
     "best_for": "Upscaling keeper frames and clips to 4K, color grading in Resolve, denoising generated footage that came out soft, and loudness normalization before delivery.",
     "tags": ["upscale", "upscaling", "4k", "enhance", "enhancement", "color", "colour", "grade", "grading", "denoise", "loudness", "finishing", "mastering", "delivery"],
-    "martini_handoff": "Martini is not needed for finishing; use it only if the shots being upscaled already live on a Martini timeline and the team reviews them there, where upscale_assets quotes before it spends.",
     "primary": [
       { "slug": "topaz", "role": "image-upscaling", "why": "Topaz Labs' own enhance and upscale models for stills, plates and frames; image only, so pair it with fal for video." },
       { "slug": "fal", "role": "video-upscaling", "why": "The practical MCP route to Topaz video upscaling (fal-ai/topaz/upscale/video) and other upscalers with no first-party server." },
@@ -214,7 +199,6 @@
     "summary": "Song generation first, then video shots generated to the track and cut to the beat: music video, lyric video and visualizer work where the audio drives the edit.",
     "best_for": "Music videos for a generated or licensed song, lyric videos, visualizers, artist promos, and cuts timed to the beat.",
     "tags": ["music-video", "music", "song", "song-generation", "lyrics", "beat", "visualizer", "artist", "track", "soundtrack"],
-    "martini_handoff": "Use Martini only when the video needs generated shots cut to the track on a shared timeline the artist or label reviews; the song itself comes from the music servers, not Martini.",
     "primary": [
       { "slug": "mureka", "role": "song-generation", "why": "Official server for lyrics, full songs and instrumentals; a first-party alternative to Suno resellers with no licensing cloud." },
       { "slug": "words-into-music", "role": "vocal-song", "why": "Prompt or your own lyrics to a 60-180 second recording with vocals in eleven languages, one credit per take." },
@@ -230,7 +214,6 @@
     "summary": "Script breakdown into scenes and a shot list, concept frames and storyboards, reference stills, and 3D previz before any generation credits are spent.",
     "best_for": "Screenplay breakdowns, shot lists, storyboard boards, concept art and keyframes, lookbooks and mood boards, location reference, and previs or 3D blocking of a scene.",
     "tags": ["storyboard", "storyboards", "previz", "previs", "shot-list", "script", "screenplay", "breakdown", "concept", "frames", "lookbook", "moodboard", "3d"],
-    "martini_handoff": "Martini is not needed for breakdowns, boards or previz; use it only when the boards are about to become generated shots the team reviews on one canvas.",
     "primary": [
       { "slug": "penshot", "role": "script-breakdown", "why": "Parses a screenplay into a shot-by-shot breakdown and emits video-model prompts with cross-shot character consistency." },
       { "slug": "flux-bfl", "role": "concept-frames", "why": "Official FLUX.2 stills and multi-reference composition for concept art, keyframes and start frames." },
@@ -246,7 +229,6 @@
     "summary": "Stylised and animated characters: anime, illustration and cartoon looks held across shots with style references, character references and image-to-video from drawn keyframes.",
     "best_for": "Anime and cartoon shorts, illustrated or painterly looks, animated characters that must stay on-model, motion transfer onto drawn frames, and open-model LoRA pipelines.",
     "tags": ["anime", "animation", "animated", "stylized", "stylised", "cartoon", "illustration", "character", "style-reference", "image-to-video", "keyframes", "lora"],
-    "martini_handoff": "Martini is not needed for stylised animation; use it only if the animated shots are part of a cut the team reviews on a shared Martini timeline.",
     "primary": [
       { "slug": "luma-official", "role": "style-and-character-references", "why": "create_image takes style, character and modify references and create_video pins frame0 and frame1, so a drawn look carries into motion." },
       { "slug": "pika", "role": "character-studio", "why": "Hosted Character Studio, Motion Transfer and Extend Video steps alongside Pika 2.5, Wan and Kling for stylised motion." },
@@ -277,7 +259,6 @@
     "summary": "The last mile: YouTube upload, social cutdowns and scheduling across platforms, review and approval links for the client, hosting with analytics, and thumbnails.",
     "best_for": "YouTube and Vimeo publishing, scheduling shorts and social posts, client review links with timecoded comments, festival and press-kit hosting, and channel analytics after release.",
     "tags": ["publish", "publishing", "youtube", "vimeo", "upload", "schedule", "scheduling", "social", "shorts", "review", "approval", "distribution", "thumbnails", "analytics"],
-    "martini_handoff": "Martini is not needed for publishing; use it only to render or export the MP4 at the end of a Martini production, then hand that file to these servers.",
     "primary": [
       { "slug": "youtube-yutu", "role": "youtube-upload", "why": "Still the only well-maintained MCP that does real YouTube uploads via OAuth, with metadata, playlists, captions and thumbnails." },
       { "slug": "autoposting", "role": "scheduling", "why": "Schedules and publishes to YouTube, Instagram, X, LinkedIn and Threads, with clip jobs that cut long footage into shorts." },
@@ -294,7 +275,6 @@
     "summary": "Repurpose long talking footage: pick the best moments into ranked clips, remove filler words, caption them, reframe to vertical shorts, and publish or schedule them.",
     "best_for": "Podcast episodes, interviews, webinars, panels and lectures that need highlight clips, shorts, captions and a publishing schedule without a manual edit.",
     "tags": ["podcast", "clips", "shorts", "highlights", "repurpose", "repurposing", "interview", "talking-head", "captions", "vertical", "clipping"],
-    "martini_handoff": "Martini is not needed for podcast repurposing; it is built for generated shots, and a clip pass over recorded talking footage has none.",
     "primary": [
       { "slug": "opusclip", "role": "ranked-clips", "why": "Ranks clips from a long file by virality score, pulls the word-timed transcript, fixes clips with named edit operations, then schedules them." },
       { "slug": "reap", "role": "clip-caption-publish", "why": "Prompt-driven moment detection, captions in 100+ languages, face-tracked 9:16 reframe and publishing to connected accounts." },
@@ -309,10 +289,9 @@
     "summary": "A narrative short from script to finished cut: a studio to hold the shots, video generation for coverage, directed dialogue and score, and an edit bay for the finish.",
     "best_for": "Narrative shorts, proof-of-concept scenes, festival pieces and pilots built from generated shots with recurring characters, dialogue, score and a real edit.",
     "tags": ["short-film", "short", "narrative", "scene", "story", "director", "cinematic", "dialogue", "score", "festival", "pilot"],
-    "martini_handoff": "Use Martini when the film is a sequence of generated shots the director reviews and cuts with the agent: Library continuity, provenance and spend per shot, and XML out to Resolve or Premiere for the finish. One generated clip does not need it.",
     "primary": [
-      { "slug": "martini", "role": "studio", "why": "Shots, takes, Library characters and the multi-track timeline on one canvas the director and agent share, with XML export to Premiere, Resolve or Final Cut." },
       { "slug": "framesail", "role": "alternative-studio", "why": "Hosted alternative that carries a script through storyboard, locked references, voiceover and shots to a cut MP4, aimed at long-form output." },
+      { "slug": "martini", "role": "studio", "why": "Shots, takes, Library characters and the multi-track timeline on one canvas the director and agent share, with XML export to Premiere, Resolve or Final Cut." },
       { "slug": "runway", "role": "video-generation", "why": "Hosted first-party access to Gen-4.5, Seedance, Kling and Veo for coverage, with model-specific ratios and durations." },
       { "slug": "google-genmedia", "role": "veo-generation", "why": "The most direct official route to Veo 3.1, with extension, first/last-frame and reference-to-video tools." },
       { "slug": "hume", "role": "directed-dialogue", "why": "Octave performs lines with prompt-directed emotion and delivery, which is what narrative dialogue needs." },

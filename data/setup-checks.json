@@ -1,0 +1,161 @@
+{
+  "filmcraft": {
+    "level": "workflow_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "FilmCraft 0.21.1",
+    "scope": "Demo, saved project and desktop bridge",
+    "outcome": "Rendered a preview, added and undid a marker, reopened a saved copy and verified a live edit from a second client.",
+    "warning": "Plain filmcraft-cli mcp opens an empty session. It cannot see an existing desktop timeline. Choose one of the three modes below.",
+    "source": "https://github.com/storytold/filmcraft/releases/tag/v0.21.1",
+    "steps": [
+      {
+        "title": "Get the Mac CLI",
+        "text": "Download filmcraft-cli-0.21.1-macos-universal.zip from the release. Unzip it and put the executable on PATH. For graphical clients, use the absolute executable path if needed. Check that the version matches.",
+        "command": "filmcraft-cli --version"
+      },
+      {
+        "title": "Try the demo",
+        "text": "Register only once. Use this Claude Code example or choose a different client below. Ask for sequence_inspect. Expect Main Edit, 642 frames, three video tracks, three audio tracks and four markers. Add a temporary marker and undo it. The count should return to four.",
+        "command": "claude mcp add filmcraft -- filmcraft-cli mcp --demo\nclaude mcp get filmcraft"
+      },
+      {
+        "title": "Open a saved copy",
+        "text": "In a folder containing a disposable copy named edit-copy.fcproj, register a separate connection. Inspect the expected timeline and markers before editing. This runs headless.",
+        "command": "claude mcp add filmcraft-project -- filmcraft-cli mcp --project \"$PWD/edit-copy.fcproj\""
+      },
+      {
+        "title": "Use the live Mac app",
+        "text": "Launch a fresh demo window from Terminal. The app and client must inherit the same private token. Port 9886 avoids the Blender default of 9876. Wait for Main Edit to open.",
+        "command": "export FILMCRAFT_CONTROL_TOKEN=\"$(python3 -c 'import secrets; print(secrets.token_hex(32))')\"\n\"/Applications/FilmCraft.app/Contents/MacOS/FilmCraft\" --demo --control 9886 &"
+      },
+      {
+        "title": "Connect to that window",
+        "text": "Register once and start Claude Code in that same shell. Select filmcraft-live. Add a marker to the demo, check the window and undo. On later launches, repeat the token and app step and start your client in that shell. After closing both, unset FILMCRAFT_CONTROL_TOKEN.",
+        "command": "claude mcp add filmcraft-live -- filmcraft-cli mcp --bridge 127.0.0.1:9886\nclaude"
+      }
+    ]
+  },
+  "blender": {
+    "level": "workflow_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "mcp-for-blender 2.6.4 · Blender 5.2.3 LTS",
+    "scope": "Community add-on and live scene",
+    "outcome": "Read a renamed cube, camera and light from a fresh scene using get_scene_info.",
+    "warning": "Your client can show Connected before Blender is running. Start the add-on and check the scene before editing.",
+    "source": "https://github.com/ahujasid/mcp-for-blender",
+    "steps": [
+      {
+        "title": "Install the add-on first",
+        "text": "Use the bundled add-on. In Blender preferences, enable Interface: MCP for Blender. Restart Blender if needed. Start its server and keep Blender open. Use only one bridge on port 9876.",
+        "command": "uvx mcp-for-blender install-addon"
+      },
+      {
+        "title": "Check the connection",
+        "text": "Register the client below. In a new scene, rename the cube. Ask for get_scene_info and check that the new name, camera and light appear. The test listed 13 tools. Never run unreviewed Python in a production scene."
+      }
+    ]
+  },
+  "blender-lab-mcp": {
+    "level": "workflow_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "Blender Lab 1.0.3 · Blender 5.2.3 LTS",
+    "scope": "Official add-on and live scene",
+    "outcome": "Found a renamed cube, camera and light with get_objects_summary in background Blender.",
+    "warning": "Use matching add-on and server versions. The test ran the unpacked bundle. The desktop bundle installer was outside its scope.",
+    "source": "https://projects.blender.org/lab/blender_mcp/releases/tag/v1.0.3",
+    "steps": [
+      {
+        "title": "Match both downloads",
+        "text": "Enable mcp-1.0.3.zip in Blender and install blender-1.0.3.mcpb in a compatible client. Stop any other bridge on port 9876. Use an isolated scene without sensitive data."
+      },
+      {
+        "title": "Read the scene",
+        "text": "Rename the default cube. Ask for get_objects_summary and check the returned name, camera and light. The test listed 26 tools."
+      }
+    ]
+  },
+  "davinci-resolve": {
+    "level": "workflow_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "DaVinci Resolve MCP 9.0.0",
+    "scope": "Offline .drp only",
+    "outcome": "Created a .drp archive and read its timeline in a fresh process. Live Resolve was outside the test.",
+    "warning": "The installer reported an unavailable scripting API in isolation. Opening the archive in Resolve and editing a live timeline remain unverified.",
+    "source": "https://github.com/samuelgursky/davinci-resolve-mcp",
+    "steps": [
+      {
+        "title": "Choose your path",
+        "text": "For offline work use the advanced server and a disposable project archive. For live Studio work enable local external scripting in Resolve. Free requires a compatible in-app bridge."
+      },
+      {
+        "title": "Review the installer output",
+        "text": "Manual setup provisions the runtimes and lets you review client configuration. Register the generated launcher. The main server listed 37 tools and the advanced one listed 18.",
+        "command": "npx davinci-resolve-mcp setup --clients manual"
+      },
+      {
+        "title": "Verify the target",
+        "text": "Read the timeline name from a test archive or a disposable live project. If setup reports a scripting API error, resolve it before attempting any live edit."
+      }
+    ]
+  },
+  "davinci-resolve-ai-bridge": {
+    "level": "connection_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "Resolve AI Bridge 1.14.5",
+    "scope": "Local MCP server only",
+    "outcome": "Both the generated Python launcher and the npx server listed the same 46 tools. No live Resolve calls were made.",
+    "warning": "On macOS the maintainer verified Lua on Free 21.1.2.10. Python was unavailable on that build. On Free 21.2.0.6 the published check covered startup and status only.",
+    "source": "https://github.com/flamexnreal/davinci-resolve-ai-bridge-mcp/blob/main/docs/COMPATIBILITY.md",
+    "steps": [
+      {
+        "title": "Install once",
+        "text": "This installer provisions a Python runtime, adds menu entries and can update detected client configurations. Review those changes before proceeding.",
+        "command": "npx davinci-resolve-ai-bridge-mcp"
+      },
+      {
+        "title": "Start the bridge inside Resolve",
+        "text": "In a test project on newer macOS Free builds, choose Workspace → Scripts → Resolve AI Bridge → Start AI Bridge (Lua). Repeat each session. Check the compatibility table for your build."
+      },
+      {
+        "title": "Verify the live connection",
+        "text": "Use the generated client entry or the following stdio launcher after installation. In the MCP client call resolve_status and check the expected project before editing.",
+        "command": "npx -y davinci-resolve-ai-bridge-mcp --serve"
+      }
+    ]
+  },
+  "martini": {
+    "level": "connection_tested",
+    "date": "2026-12-14",
+    "platform": "macOS 27.2.1 · Apple silicon",
+    "version": "Martini CLI 0.6.0 · Claude Code 2.1.332",
+    "scope": "Signed-in CLI · hosted sign-in discovery only",
+    "outcome": "The CLI listed models, inspected one and returned an empty project search. Offline, it identified a PNG and a two-second video. Both hosted endpoints returned OAuth challenges.",
+    "warning": "Claude Code reached the authentication step. A new browser sign-in, authenticated MCP tool calls, project edits and paid generation were outside this test.",
+    "source": "https://www.martini.film/docs/mcp",
+    "steps": [
+      {
+        "title": "Choose a client",
+        "text": "For Claude Code, register the hosted connector below, open /mcp and complete browser sign-in. List tools and request get_models. The /mcp-core profile omits direct generation."
+      },
+      {
+        "title": "Alternatively, verify the CLI",
+        "text": "Use Node 20.10 or later. Install and sign in with the CLI command below. Approve the device request in your own browser. Run this read-only check before selecting a project. Expect account details followed by matching model records. Keep account information private.",
+        "command": "martini whoami && martini get_models --capability generate-still --limit 2 --no-context"
+      },
+      {
+        "title": "Check media offline",
+        "text": "With ffprobe installed, put a test clip named test.mp4 in the current folder. Confirm the file exists first. The CLI treats a missing path as a remote asset. Check the duration, dimensions and codecs. Even a local graphics dry run in CLI 0.6.0 requires project and canvas context.",
+        "command": "test -f ./test.mp4 && martini probe ./test.mp4"
+      },
+      {
+        "title": "Check sharing and costs",
+        "text": "Use a disposable project. Check who can edit it and confirm the billing workspace. Ask for an estimate before authorizing any generation."
+      }
+    ]
+  }
+}

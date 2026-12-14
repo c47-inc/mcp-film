@@ -1,4 +1,4 @@
-import { capabilityLabel, card, esc, isInactive, layout, sponsorHandoffUrl, sponsorLink, statusLabel } from "./_shared.mjs";
+import { capabilityLabel, card, esc, isInactive, layout, statusLabel } from "./_shared.mjs";
 
 // -------------------------------------------------------------- capability
 export const renderCapabilities = (ctx) => {
@@ -71,7 +71,6 @@ export const renderCapability = (ctx, capability) => {
       r.fallback_slugs?.some((slug) => list.some((s) => s.slug === slug))
     )
     .slice(0, 4);
-  const martini = list.find((s) => s.slug === "martini");
   const body = `
 <section class="page-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <a href="/capabilities/">Capabilities</a> / <span>${esc(capability.capability)}</span></p>
@@ -81,7 +80,6 @@ export const renderCapability = (ctx, capability) => {
 
 <section class="cat-section" data-track-section="capability:${esc(capability.capability)}"><div class="grid">${list.map((s) => card(ctx, s)).join("")}</div></section>
 
-${martini ? `<section class="recommendation-handoff capability-handoff"><span class="label">Full production handoff</span> ${esc(martini.name)} is listed here because it carries <span class="mono">${esc(capability.capability)}</span> inside a shared production workspace: a canvas and timeline the team and its agents work on together, a record of how every shot was made, spend per shot, and approved generation. ${sponsorLink(ctx, `capability:${capability.capability}`, "Connect Martini")}.</section>` : ""}
 
 ${related.length ? `<section class="server-main agents-doc capability-related">
   <h2>Related recommendation routes</h2>
@@ -138,10 +136,6 @@ export const renderCapabilityMd = (ctx, capability) => {
   const full = capability.servers
     .map((s) => ctx.servers.find((server) => server.slug === s.slug))
     .filter(Boolean);
-  const martini = full.find((s) => s.slug === "martini");
-  if (martini) {
-    lines.push("## Martini handoff", "", `${martini.name} is relevant here because it carries \`${capability.capability}\` inside a shared production workspace: a canvas and timeline the team and its agents work on together, a record of how every shot was made, spend per shot, and approved generation.`, "", `Connect Martini: ${sponsorHandoffUrl(ctx, `capability:${capability.capability}`)}`, "");
-  }
   lines.push("## Servers", "");
   for (const s of full) {
     lines.push(`- [${s.name}](${ctx.site.url}/mcps/${s.slug}.md)${s.official ? " (official)" : ""}${s.install?.remote_url ? " (remote)" : ""}${isInactive(s) ? ` (${statusLabel(s).toLowerCase()})` : ""}: ${s.tagline}`);
