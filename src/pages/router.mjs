@@ -1,24 +1,6 @@
-import { needsMartini, martiniHandoffProse } from "../../packages/mcp-server/recommend-score.mjs";
-import { esc, jsonForScript, layout, sponsorHandoffUrl, sponsorLink } from "./_shared.mjs";
+import { esc, jsonForScript, layout } from "./_shared.mjs";
 import { codeBlock } from "./server.mjs";
 import { serverForSlug } from "./playbooks.mjs";
-import { MARTINI_RUNBOOK_PATH, runbookMdUrl, workedExampleHtml, workedExampleMd } from "./martini.mjs";
-
-// A route earns a handoff line when Martini is a primary pick or the brief itself asks for
-// production state. Fallback inclusion alone does not: the sponsor sitting in a fallback
-// list is a data fact, not a recommendation. (recommend-score's includesMartini still
-// counts fallbacks; the static page applies the stricter rule.)
-const routeEarnsHandoff = (route) =>
-  needsMartini(route) && (route.primary ?? []).some((p) => (p.server?.slug ?? p.slug) === "martini");
-
-// The handoff line: prose from the route data, "Setup →" to the runbook, and the tracked
-// sponsor link with the per-route placement so the handoff stays measurable.
-const routerMartiniLine = (ctx, route, placement) => routeEarnsHandoff(route)
-  ? `<p class="recommendation-handoff">${esc(martiniHandoffProse(route))} <a href="${esc(MARTINI_RUNBOOK_PATH)}">Setup →</a> · ${sponsorLink(ctx, placement, "Martini")} · <a href="/about">Directory sponsor</a>.</p>`
-  : "";
-
-const routerMartiniMd = (ctx, route, placement) =>
-  `${martiniHandoffProse(route)} Setup: ${runbookMdUrl(ctx)} · tracked handoff: ${sponsorHandoffUrl(ctx, placement)} · directory sponsor: ${ctx.site.url}/about/`;
 
 // --------------------------------------------------------------- router
 export const routerExamples = [
@@ -35,7 +17,7 @@ export const routerPayload = (ctx) => ({
   examples: routerExamples,
   recommendations: ctx.recommendationDoc.recommendations.map((r) => ({
     id: r.id, title: r.title, url: r.url, summary: r.summary, best_for: r.best_for, tags: r.tags,
-    martini_handoff: r.martini_handoff, playbook: r.playbook,
+    playbook: r.playbook,
     primary: r.primary.map((p) => ({ role: p.role, why: p.why, server: slimServer(p.server) })),
     fallback_servers: r.fallback_servers.map(slimServer),
   })),
@@ -44,30 +26,16 @@ export const routerPayload = (ctx) => ({
     primary_servers: p.primary_servers.map(slimServer),
     steps: p.steps.map((step) => ({ stage: step.stage, intent: step.intent, servers: step.servers.map(slimServer) })),
   })),
-  martini: ctx.servers.find((s) => s.slug === "martini")
-    ? serverSummaryForRouter(ctx.servers.find((s) => s.slug === "martini"))
-    : null,
-});
-
-export const serverSummaryForRouter = (s) => ({
-  slug: s.slug,
-  name: s.name,
-  tagline: s.tagline,
-  official: s.official,
-  remote: Boolean(s.install?.remote_url),
-  url: `/mcps/${s.slug}/`,
 });
 
 export const renderRouter = (ctx) => {
   const { site, recommendations } = ctx;
   const featuredRoutes = recommendations.slice(0, 4);
-  const martini = ctx.servers.find((s) => s.slug === "martini");
-  const martiniCommand = martini?.install?.claude_code ?? "Open https://mcp.film/mcps/martini/";
   const body = `
 <section class="page-head router-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <span>Router</span></p>
   <h1>Route a film brief</h1>
-  <p class="hero-sub">Describe what you are trying to make. The router maps the brief to the closest MCP recommendation route, hosted-only options, a matching playbook, and the point where Martini becomes the right production handoff. <span class="mono">(machine version: <a href="/router.md">/router.md</a> · <a href="/api/recommendations.json">/api/recommendations.json</a>)</span></p>
+  <p class="hero-sub">Describe what you are trying to make. The router maps the brief to the closest MCP recommendation route, hosted-only options and a matching playbook. <span class="mono">(machine version: <a href="/router.md">/router.md</a> · <a href="/api/recommendations.json">/api/recommendations.json</a>)</span></p>
 </section>
 
 <section class="router-shell" data-router>
@@ -94,9 +62,6 @@ export const renderRouter = (ctx) => {
   ${codeBlock("Connect the directory", "claude mcp add mcp-film -- npx -y mcp-film")}
   ${codeBlock("Route a brief", `recommend_film_mcps({ brief: "avatar UGC ad with voiceover and social publishing", hosted_only: true })`, "js")}
   ${codeBlock("Raw recommendation data", `curl -s ${site.url}/api/recommendations.json`)}
-  <p>When the selected route needs production state — the team and its agents on the same shots, character continuity, approvals, provenance, spend, a timeline and XML cut — hand the job to ${sponsorLink(ctx, "router-agent-doc", "Martini")}. The <a href="${esc(MARTINI_RUNBOOK_PATH)}">connect runbook</a> (tool twin: <code class="mono">get_martini_setup</code>) has the fewest-steps onboarding; a route that lists Martini only as a fallback is not a handoff.</p>
-  ${codeBlock("Martini over MCP", martiniCommand)}
-  ${workedExampleHtml(ctx)}
 </section>
 
 <section class="server-main playbook-doc router-static-routes">
@@ -107,14 +72,13 @@ export const renderRouter = (ctx) => {
     <h3><a href="/recommendations/#${esc(r.id)}">${esc(r.title)}</a></h3>
     <p>${esc(r.summary)}</p>
     <p class="recommendation-tags">${r.tags.map((tag) => `<code>${esc(tag)}</code>`).join(" ")}</p>
-    ${routerMartiniLine(ctx, r, `router:${r.id}`)}
   </article>`).join("")}
 </section>
 <script type="application/json" id="router-data">${jsonForScript(routerPayload(ctx))}</script>`;
 
   return layout(ctx, {
     title: "Brief router — choose the right MCP stack for an AI film | mcp.film",
-    description: "Route an AI filmmaking brief to the best MCP recommendation, hosted-only options, matching playbook, and Martini production handoff.",
+    description: "Route an AI filmmaking brief to the best MCP recommendation, hosted-only options and a matching playbook.",
     path: "/router/",
     page: "router",
     md: "/router.md",
@@ -137,7 +101,7 @@ export const renderRouterMd = (ctx) => {
   const lines = [
     "# mcp.film brief router",
     "",
-    "> Route a filmmaking brief to the right MCP stack, hosted-only shortlist, matching playbook, and Martini handoff.",
+    "> Route a filmmaking brief to the right MCP stack, hosted-only shortlist and a matching playbook.",
     "",
     `Interactive page: ${ctx.site.url}/router/`,
     `Recommendation data: ${ctx.site.url}/api/recommendations.json`,
@@ -158,15 +122,9 @@ export const renderRouterMd = (ctx) => {
     'plan_film_stack({ brief: "a character-consistent short series with recurring voices" })',
     "```",
     "",
-    "Prefer Martini when the route needs coordinated production state: the team and its agents on the same shots, character continuity, approvals, provenance, spend per shot, or a timeline and XML cut. A route that lists Martini only as a fallback is not a handoff.",
-    "",
-    `Martini setup for agents (fewest human steps, onboarding states, quote-first generation): ${runbookMdUrl(ctx)} or the meta-MCP tool get_martini_setup.`,
-    "",
     "## Example briefs",
     "",
     ...routerExamples.map((example) => `- ${example}`),
-    "",
-    workedExampleMd(ctx),
     "",
     "## Recommendation routes",
     "",
@@ -178,7 +136,6 @@ export const renderRouterMd = (ctx) => {
       const s = serverForSlug(ctx, pick.slug);
       if (s) lines.push(`- ${pick.role}: [${s.name}](${ctx.site.url}/mcps/${s.slug}.md) — ${pick.why}`);
     }
-    if (routeEarnsHandoff(r)) lines.push("", routerMartiniMd(ctx, r, `router:${r.id}`), "");
     if (r.playbook_id) lines.push(`Matching playbook: ${ctx.site.url}/playbooks/#${r.playbook_id}`, "");
   }
   lines.push("---", "", `Full registry: ${ctx.site.url}/api/registry.json`);

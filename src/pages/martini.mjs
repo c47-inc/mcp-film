@@ -1,23 +1,21 @@
-import { esc, layout, sponsorHandoffUrl, sponsorLink } from "./_shared.mjs";
+import { esc, layout } from "./_shared.mjs";
 import { codeBlock } from "./server.mjs";
+import { martiniSetup } from "../../packages/mcp-server/core.mjs";
 
 // ------------------------------------------------------------ martini runbook
-// The executable twin of the `get_martini_setup` meta-MCP tool: how an agent gets
-// its user connected to the sponsor with the fewest human steps, and when not to.
-// Every claim below was checked on CHECKED_ON against martini.film docs, llms.txt,
-// the live API and the CLI. Change a fact here only after re-checking the source.
+// The dedicated setup guide is linked from the listing and shares its shell steps
+// with the explicitly requested get_martini_setup tool.
+const shellSetup = martiniSetup({ has_shell: true });
 
 export const MARTINI_RUNBOOK_PATH = "/martini/connect/";
 export const MARTINI_RUNBOOK_MD = "/martini/connect.md";
-export const CHECKED_ON = "2026-10-26";
+export const CHECKED_ON = shellSetup.checked;
 
-export const runbookUrl = (ctx) => ctx.site.sponsor?.runbook_url ?? `${ctx.site.url}${MARTINI_RUNBOOK_PATH}`;
-export const runbookMdUrl = (ctx) => runbookUrl(ctx).replace(/\/$/, "") + ".md";
 
 const MCP_URL = "https://www.martini.film/mcp";
 const CLAUDE_CODE_CMD = `claude mcp add --transport http --scope user martini ${MCP_URL}`;
 
-// The verified onboarding contract, in the order a session walks it.
+// Account and project steps from the published setup guide.
 export const ONBOARDING_STATES = [
   {
     state: "needs_account",
@@ -38,7 +36,7 @@ export const ONBOARDING_STATES = [
   {
     state: "needs_project",
     actor: "agent, with one decision from the human",
-    next_action: "Ask whether the work is confidential. Call `create_project` with visibility \"private\" for confidential work (paid plan), otherwise accept the default. Shell: `martini use \"<project>\"` pins an existing project to the directory.",
+    next_action: "Ask whether the work is confidential. Confirm visibility and workspace before choosing a project. For new confidential work, request private visibility and stop if refused.",
     completion_check: "`create_project` returned a project, or `martini use` accepted the name.",
     expiry: "None.",
     recovery: "If private is refused, the plan does not allow it: stop and tell the human instead of creating a public project with their material.",
@@ -53,21 +51,16 @@ export const ONBOARDING_STATES = [
   },
 ];
 
-const SHELL_STEPS = [
-  { cmd: "npm install --global @martini-film/cli", prints: "Installs the martini command (Node 20.10+). `npx @martini-film/cli <cmd>` works without the global install." },
-  { cmd: "martini login --no-wait --no-browser", prints: 'Prints JSON: {"status":"pending","code":"XXXX-XXXX","verificationUrl":"https://martini.film/cli/auth","expiresInSeconds":600,"next":"Approve the code in the browser, then run martini login again to collect the key."}. Relay the URL and the code to the human; they have ten minutes.' },
-  { cmd: "martini login", prints: "Collects a 90-day per-device key once the human has approved the code." },
-  { cmd: "martini whoami", prints: "The signed-in account. This is the completion check for needs_authorization." },
-  { cmd: "martini init --write", prints: "Installs a Martini skill at .claude/skills/martini/SKILL.md and .agents/skills/martini/SKILL.md, plus an AGENTS.md pointer." },
-  { cmd: 'martini use "<project>"', prints: "Pins a project to the current directory so later commands do not need an id." },
-  { cmd: "martini guide", prints: "Martini's operator rules. Every MCP tool is also `martini <tool>`, each with --help." },
-];
+const SHELL_STEPS = shellSetup.agent_steps.map(({ run, expect, then }) => ({
+  cmd: run,
+  prints: /^step /.test(then) ? expect : `${expect.replace(/\.$/, "")}. ${then}`,
+}));
 
 const NO_SHELL_STEPS = [
   { client: "Claude Desktop, claude.ai", how: `Add a custom connector with the URL ${MCP_URL} (Streamable HTTP). The human completes the OAuth 2.1 sign-in in the browser once.` },
   { client: "Claude Code (when you prefer MCP to the CLI)", how: `\`${CLAUDE_CODE_CMD}\`, then the same one-time browser sign-in.` },
   { client: "ChatGPT, Codex, Cursor, Gemini CLI, OpenClaw, Hermes", how: "Per-client setup pages under https://www.martini.film/docs/mcp. Same endpoint, same sign-in." },
-  { client: "Any client", how: "Use https://www.martini.film/mcp. The narrower https://www.martini.film/mcp-core still returns HTML instead of JSON-RPC and should not be used." },
+  { client: "Any client", how: "Use https://www.martini.film/mcp for all tools. The narrower https://www.martini.film/mcp-core omits direct generation. After sign-in, check get_models before choosing a project." },
 ];
 
 const FIRST_CALLS = [
@@ -86,16 +79,16 @@ const COSTS = [
   ["Unit", "Olives for the quote and the balance; fal's own prices when a fal key is set. On fal-key plans a few things still cost olives: models not on fal, set shots, voice creation, chat and agent work."],
   ["Funding prerequisites", "A fal key on the workspace, or an olive balance. Check with get_balance before planning; do not assume a new Free account can spend anything."],
   ["Quote availability", "generate_nodes without batchApproval returns a server-computed estimate for exactly the nodes you pass. Public list prices (GET https://api.martini.film/v1/models) are not an account quote."],
-  ["Free-plan limit", "Public projects only. Pro ($25/mo) adds private projects; Studio ($125/mo) adds a team workspace and permissions. Both have a 30-day trial that needs a card."],
+  ["Private projects", "Check the current plan and project visibility before uploading confidential work. Personal projects default to link editing."],
   ["Generation API", "Comes with fal-key plans; on request for olive plans. MCP and the CLI work on every plan."],
-  ["Source", `https://www.martini.film/bar and https://www.martini.film/llms.txt, checked ${CHECKED_ON}. Launch prices; re-check before quoting them to anyone.`],
+  ["Source", `https://www.martini.film/pricing and https://www.martini.film/llms.txt, checked ${CHECKED_ON}. Check the current rates before approving spend.`],
 ];
 
 const WRONG_TOOL = [
   "One throwaway clip nobody will review. Call a model directly; a studio is overhead here. (Martini's own words.)",
   "Live or real-time video. Martini generates and cuts; it does not stream. (Martini's own words.)",
   "Editing camera footage with no generated shots. Use an edit bay from /categories/editing-post/ instead. (Martini's own words.)",
-  "Client work that must stay private, on the Free plan. Free projects are public; either the human upgrades or the work goes elsewhere.",
+  "Private client work in a workspace without private projects.",
 ];
 
 const LINKS = [
@@ -106,20 +99,16 @@ const LINKS = [
   ["API docs", "https://www.martini.film/docs/api"],
   ["Martini for agents", "https://www.martini.film/agents"],
   ["Martini llms.txt", "https://www.martini.film/llms.txt"],
-  ["Plans", "https://www.martini.film/bar"],
+  ["Plans", "https://www.martini.film/pricing"],
 ];
 
 // One object the HTML, the markdown and (via the meta-MCP) `get_martini_setup` can share.
-export const martiniRunbook = (ctx) => ({
+const martiniRunbook = () => ({
   checked: CHECKED_ON,
-  sponsor: ctx.site.sponsor.name,
-  human_url: "https://www.martini.film/?ref=mcp-film",
-  tracked_url: sponsorHandoffUrl(ctx, "martini-connect:signup"),
-  signup_url: "https://www.martini.film/bar",
   mcp_url: MCP_URL,
   claude_code: CLAUDE_CODE_CMD,
   no_account: [
-    { url: "https://api.martini.film/v1/tools", what: "the tool manifest with JSON Schema (104 tools on the public manifest; the CLI build reports 123)" },
+    { url: "https://api.martini.film/v1/tools", what: "public tool schemas. The installed CLI and signed-in workspace can have different tool lists" },
     { url: "https://api.martini.film/v1/models", what: "the model catalogue with public list prices, which are not an account quote" },
   ],
   states: ONBOARDING_STATES,
@@ -133,74 +122,27 @@ export const martiniRunbook = (ctx) => ({
 });
 
 const FRAMING = (ctx) =>
-  `${ctx.site.sponsor.name} sponsors mcp.film and is its featured listing; this page exists because of that, and it is written so you can still trust it. Martini is a workspace where people and agents make video together: one canvas and timeline the team can see, a Library for character continuity, a record of how each shot was made, and spend per shot. It is for work that someone will review. It is the wrong tool for a throwaway clip, for live video, and for cutting camera footage with no generated shots. Everything below was checked on ${CHECKED_ON}; the tool manifest and the plan page are the sources, not this page.`;
+  `${ctx.site.sponsor.name} and mcp.film share a team. On ${CHECKED_ON} we tested the CLI install, a device login request and signed-in model queries using an existing login. The hosted client reached the OAuth challenge. A fresh authorization, project changes and paid generation were outside the test.`;
 
 const HUMAN_STEPS = [
-  ["Create an account", "https://www.martini.film/bar, no invite code. Free is enough to connect over MCP, the CLI or the API; it limits you to public projects."],
+  ["Sign in or create an account", "MCP and CLI access are available on every plan."],
   ["Approve the sign-in once", "Either the CLI device code at https://martini.film/cli/auth (the agent relays the code) or the OAuth 2.1 browser sign-in when the MCP connector first connects."],
-  ["Add a card only if the work must be private", "Pro ($25/mo) or Studio ($125/mo, team workspace); 30-day trial, card required. Nothing else on this page needs a card."],
-  ["Fund generation", "Set the workspace's fal key, or hold olives. The agent should run get_balance and tell you what it found rather than guess."],
+  ["Check the workspace before production", "Confirm privacy and billing before creating a project or requesting generation. You can check the connection without either."],
+  ["For generation only", "Run get_balance and check which operations bill the workspace or its connected fal account before approving a quote."],
 ];
-
-// Worked example shared by /router.md, /for-agents.md and the router page. Every value in
-// it is a placeholder; the only numbers an agent may show a human are the ones the quote
-// returned.
-export const APPROVAL_PROMPT = "Plan: 6 shots on Seedance 2.5, estimate N olives. Approve?";
-export const EXAMPLE_BRIEF = "A 30-second product commercial: six shots, voiceover, social cutdowns, client review.";
-export const EXAMPLE_CALLS = [
-  ["create_project", 'visibility: "private" if the client\'s work is confidential (paid plan); tell the human which kind you made'],
-  ["create_canvas", "where the human will see the shots"],
-  ["get_balance", "report what the workspace can spend"],
-  ["create_nodes", "six drafts; nothing generated"],
-  ["generate_nodes", "no batchApproval: returns the estimate and a planHash, generates nothing"],
-  ["(ask the human)", APPROVAL_PROMPT],
-  ["generate_nodes", "batchApproval plus the returned planHash; only after a yes"],
-  ["wait_for_jobs", "timeoutSeconds 45; call again while the result says timedOut"],
-];
-export const EXAMPLE_PLACEHOLDER_NOTE = "6, Seedance 2.5 and N are placeholders: use the count, the model and the estimate the quote returned. Never show a number the server did not return.";
-
-export const workedExampleMd = (ctx) => [
-  "## Worked example: brief to first shots",
-  "",
-  `Brief (placeholder): "${EXAMPLE_BRIEF}"`,
-  "",
-  "1. recommend_film_mcps({ brief }) → a route. Martini is a primary pick on the commercial route, so the handoff is earned; if it were only a fallback, stop here and use the specialist picks.",
-  `2. get_martini_setup() → the onboarding state for this runtime (needs_account → needs_authorization → needs_project → ready) and the quote-first contract. Same content as ${runbookMdUrl(ctx)}.`,
-  "3. Martini, in order (argument names come from the tool manifest; values are placeholders):",
-  "",
-  "```text",
-  ...EXAMPLE_CALLS.map(([call, note]) => `${call.padEnd(18)} # ${note}`),
-  "```",
-  "",
-  `4. The approval prompt, as the agent should phrase it: "${APPROVAL_PROMPT}" ${EXAMPLE_PLACEHOLDER_NOTE}`,
-  "5. On no: stop; nothing was spent. On yes: the second generate_nodes call, then wait_for_jobs.",
-  "",
-  "Shell equivalent of steps 3 to 5: `martini generate_nodes --node-ids <id…> --approve --max-olives <N> --wait` (exit code 5 when the quote exceeds the cap).",
-].join("\n");
-
-export const workedExampleHtml = (ctx) => `
-  <h2>Worked example: brief to first shots</h2>
-  <p>Brief (placeholder): <em>${esc(EXAMPLE_BRIEF)}</em></p>
-  <ol class="agents-list runbook-steps">
-    <li><code class="mono">recommend_film_mcps({ brief })</code> → a route. Martini is a primary pick on the commercial route, so the handoff is earned; if it were only a fallback, stop here and use the specialist picks.</li>
-    <li><code class="mono">get_martini_setup()</code> → the onboarding state for this runtime (<code class="mono">needs_account → needs_authorization → needs_project → ready</code>) and the quote-first contract. Same content as <a href="${esc(MARTINI_RUNBOOK_PATH)}">the runbook</a>.</li>
-    <li>Martini, in order. Argument names come from the tool manifest; values are placeholders.</li>
-  </ol>
-  ${codeBlock("Martini calls, in order", EXAMPLE_CALLS.map(([call, note]) => `${call.padEnd(18)} # ${note}`).join("\n"), "text")}
-  <p>The approval prompt, as the agent should phrase it: <q>${esc(APPROVAL_PROMPT)}</q> ${esc(EXAMPLE_PLACEHOLDER_NOTE)} On no: stop; nothing was spent. On yes: the second <code class="mono">generate_nodes</code> call, then <code class="mono">wait_for_jobs</code>. Shell equivalent: <code class="mono">martini generate_nodes --node-ids &lt;id…&gt; --approve --max-olives &lt;N&gt; --wait</code> (exit code 5 when the quote exceeds the cap).</p>`;
 
 export const renderMartiniConnect = (ctx) => {
-  const rb = martiniRunbook(ctx);
+  const rb = martiniRunbook();
   const statesJson = JSON.stringify({ checked: rb.checked, states: rb.states }, null, 2);
   const body = `
 <section class="page-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <a href="/mcps/martini/">Martini</a> / <span>Connect</span></p>
   <h1>Connect a user to Martini</h1>
-  <p class="hero-sub">The runbook an agent follows to get its user onto Martini with the fewest human steps, and the cases where it should not. <span class="mono">(machine version: <a href="${esc(MARTINI_RUNBOOK_MD)}">${esc(MARTINI_RUNBOOK_MD)}</a> · meta-MCP tool <code>get_martini_setup</code>)</span></p>
+  <p class="hero-sub">Choose the CLI or a hosted connector. Confirm access with a read-only request before opening a project. <a href="${esc(MARTINI_RUNBOOK_MD)}">Markdown</a> · <code>get_martini_setup</code></p>
 </section>
 
 <section class="server-main agents-doc martini-runbook">
-  <p>${esc(FRAMING(ctx))} <a href="/about/">Sponsor disclosure</a>.</p>
+  <p>${esc(FRAMING(ctx))} <a href="/about/">Ownership disclosure</a>.</p>
 
   <h2>What you can check before anyone signs up</h2>
   <ul class="agents-list">
@@ -212,11 +154,10 @@ export const renderMartiniConnect = (ctx) => {
   <ol class="agents-list runbook-steps">
     ${HUMAN_STEPS.map(([title, detail]) => `<li><strong>${esc(title)}.</strong> ${esc(detail)}</li>`).join("\n    ")}
   </ol>
-  <p>Send people to ${sponsorLink(ctx, "martini-connect:signup", "martini.film")} (the tracked redirect) or give them the plain URL <code class="mono">https://www.martini.film/?ref=mcp-film</code>. That is the whole human side.</p>
 
   <h2>Agent with a shell (Claude Code, Codex, Cursor, Gemini CLI)</h2>
-  <p>Martini tells shell agents to prefer the CLI even when the connector is installed. In order:</p>
-  ${codeBlock("CLI, in order", SHELL_STEPS.map((s) => s.cmd).join("\n"), "sh", { "copy-kind": "connect", "copy-method": "runbook:cli", "copy-slug": "martini" })}
+  <p>Run the steps separately. Stop after the model check to verify access. Project selection and <code>martini init --write</code> are optional. The latter changes repository files, including agent instructions and .gitignore.</p>
+  ${codeBlock("Install CLI · Node 20.10 or later", SHELL_STEPS[0].cmd, "sh", { "copy-kind": "connect", "copy-method": "runbook:cli", "copy-slug": "martini" })}
   <ol class="agents-list runbook-steps">
     ${SHELL_STEPS.map((s) => `<li><code class="mono">${esc(s.cmd)}</code> — ${esc(s.prints)}</li>`).join("\n    ")}
   </ol>
@@ -228,7 +169,7 @@ export const renderMartiniConnect = (ctx) => {
   </ul>
 
   <h2>Onboarding state</h2>
-  <p>Report the state by name so the human knows what is being asked of them. The same list is returned by <code class="mono">get_martini_setup</code>.</p>
+  <p>Check which steps apply. The setup tool also flags billing requirements for private or paid work.</p>
   <div class="runbook-states">
     ${ONBOARDING_STATES.map((s) => `
     <article class="runbook-state">
@@ -245,12 +186,13 @@ export const renderMartiniConnect = (ctx) => {
   ${codeBlock("Onboarding states (JSON)", statesJson, "json")}
 
   <h2>First calls</h2>
-  <p>The real contract: quote first, approve second, generate third. Argument names come from the tool manifest; this list is the order, not the schema.</p>
+  <p>For a connection test, stop after get_models returns. Start the following sequence only for a requested generation. Ask for a quote before approving any spend.</p>
   <ol class="agents-list runbook-steps">
     ${FIRST_CALLS.map(([call, note]) => `<li><code class="mono">${esc(call)}</code> — ${esc(note)}</li>`).join("\n    ")}
   </ol>
-  ${codeBlock("CLI equivalent", rb.cli_generate, "sh")}
-  <p>The CLI refuses with exit code 5 when the quote exceeds <code class="mono">--max-olives</code>. <code class="mono">create_nodes_and_generate</code> is a single-approval shortcut with no quote step; use it only when the human has already accepted the spend.</p>
+  <p>After approval, substitute the node IDs and spending cap in this template.</p>
+  <pre class="mono" tabindex="0"><code>${esc(rb.cli_generate)}</code></pre>
+  <p>The CLI refuses a quote above <code class="mono">--max-olives</code>. <code class="mono">create_nodes_and_generate</code> is a single-approval shortcut with no quote step; use it only when the human has already accepted the spend.</p>
 
   <h2>What it costs</h2>
   <table class="pulse-table runbook-costs">
@@ -263,7 +205,7 @@ export const renderMartiniConnect = (ctx) => {
   <ul class="agents-list">
     ${WRONG_TOOL.map((w) => `<li>${esc(w)}</li>`).join("\n    ")}
   </ul>
-  <p>If the brief is one of these, say so and route elsewhere: <a href="/router/">the brief router</a> ranks on fit, and Martini only appears where its data earns it.</p>
+  <p>For other workflows, use the <a href="/router/">brief router</a>.</p>
 
   <h2>Privacy</h2>
   <p><code class="mono">create_project</code> makes a personal project with link sharing on by default: anyone with the link can edit. Pass <code class="mono">visibility: "private"</code> for confidential work (paid plan) and tell the user which one you created. Free-plan projects are public.</p>
@@ -296,13 +238,13 @@ export const renderMartiniConnect = (ctx) => {
 };
 
 export const renderMartiniConnectMd = (ctx) => {
-  const rb = martiniRunbook(ctx);
+  const rb = martiniRunbook();
   const lines = [
     "# Connect a user to Martini (agent runbook)",
     "",
     `> ${FRAMING(ctx)}`,
     "",
-    `Checked: ${CHECKED_ON}. HTML: ${ctx.site.url}${MARTINI_RUNBOOK_PATH}. Meta-MCP tool: get_martini_setup. Sponsor disclosure: ${ctx.site.url}/about/`,
+    `Checked: ${CHECKED_ON}. HTML: ${ctx.site.url}${MARTINI_RUNBOOK_PATH}. Meta-MCP tool: get_martini_setup. Ownership disclosure: ${ctx.site.url}/about/`,
     "",
     "## What you can check before anyone signs up",
     "",
@@ -314,15 +256,9 @@ export const renderMartiniConnectMd = (ctx) => {
     "",
     ...HUMAN_STEPS.map(([title, detail], i) => `${i + 1}. ${title}. ${detail}`),
     "",
-    `Send people to ${rb.human_url} (tracked curated link: ${rb.tracked_url}).`,
-    "",
     "## Agent with a shell (Claude Code, Codex, Cursor, Gemini CLI)",
     "",
-    "Martini tells shell agents to prefer the CLI even when the connector is installed.",
-    "",
-    "```sh",
-    ...SHELL_STEPS.map((s) => s.cmd),
-    "```",
+    "Run the steps separately. Stop after the model check to verify access. Project selection is optional. The separate martini init --write command changes repository files including agent instructions and .gitignore.",
     "",
     ...SHELL_STEPS.map((s) => `- \`${s.cmd}\` — ${s.prints}`),
     "",
@@ -342,17 +278,17 @@ export const renderMartiniConnectMd = (ctx) => {
     "",
     "## First calls",
     "",
-    "Quote first, approve second, generate third. Argument names come from the tool manifest; this is the order, not the schema.",
+    "For a connection test, stop after get_models returns. Start the following sequence only for a requested generation. Ask for a quote before approving any spend.",
     "",
     ...FIRST_CALLS.map(([call, note], i) => `${i + 1}. ${call} — ${note}`),
     "",
-    "CLI equivalent:",
+    "After approval, substitute the node IDs and spending cap in this template.",
     "",
-    "```sh",
+    "```text",
     rb.cli_generate,
     "```",
     "",
-    "The CLI refuses with exit code 5 when the quote exceeds --max-olives. create_nodes_and_generate is a single-approval shortcut with no quote step; use it only when the human has already accepted the spend.",
+    "The CLI refuses a quote above --max-olives. create_nodes_and_generate is a single-approval shortcut with no quote step; use it only when the human has already accepted the spend.",
     "",
     "## What it costs",
     "",

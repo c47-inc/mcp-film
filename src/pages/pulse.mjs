@@ -37,11 +37,11 @@ export const renderPulse = (ctx) => {
 
 <section class="server-main agents-doc pulse-doc">
   <h2>Demand signals</h2>
-  <p>These are the telemetry loops the pulse and curator should treat as product input. They explain what to query in PostHog, what action to take, and how to keep Martini useful without making the directory less trustworthy.</p>
+  <p>Use these events to identify searches without a useful answer and setup instructions that warrant a closer look.</p>
   <table class="pulse-table" tabindex="0">
-    <thead><tr><th>Signal</th><th>Events</th><th>Action</th><th>Martini read</th></tr></thead>
+    <thead><tr><th>Signal</th><th>Events</th><th>Action</th></tr></thead>
     <tbody>
-      ${pulse.demand_signals.map((s) => `<tr><td>${esc(s.question)}</td><td>${eventTags(s.events)}</td><td>${esc(s.action)}</td><td>${esc(s.martini_use)}</td></tr>`).join("")}
+      ${pulse.demand_signals.map((s) => `<tr><td>${esc(s.question)}</td><td>${eventTags(s.events)}</td><td>${esc(s.action)}</td></tr>`).join("")}
     </tbody>
   </table>
 
@@ -52,11 +52,6 @@ export const renderPulse = (ctx) => {
       ${pulse.curator_agenda.map((item) => `<tr><td><code class="mono">${esc(item.priority)}</code><br>${esc(item.id)}</td><td>${pulseEvidenceHtml(item) || "None right now."}</td><td>${esc(item.action)}</td></tr>`).join("")}
     </tbody>
   </table>
-
-  <h2>Martini growth checks</h2>
-  <ul class="agents-list">
-    ${pulse.martini_growth_checks.map((check) => `<li>${esc(check)}</li>`).join("")}
-  </ul>
 
   <h2>Newest additions</h2>
   <table class="pulse-table" tabindex="0">
@@ -146,7 +141,6 @@ export const renderPulseMd = (ctx) => {
       `- Question: ${s.question}`,
       `- Events: ${s.events.map((event) => `\`${event}\``).join(", ")}`,
       `- Action: ${s.action}`,
-      `- Martini read: ${s.martini_use}`,
       "",
     ]),
     "## Curator agenda",
@@ -159,10 +153,6 @@ export const renderPulseMd = (ctx) => {
       `- Action: ${item.action}`,
       "",
     ]),
-    "## Martini growth checks",
-    "",
-    ...pulse.martini_growth_checks.map((check) => `- ${check}`),
-    "",
     "## Newest additions",
     "",
     ...pulse.newest.map((s) => `- [${s.name}](${s.markdown}) — added ${s.added}; ${s.official ? "official" : "community"}; ${s.tagline}`),

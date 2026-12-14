@@ -446,12 +446,13 @@
     "install": {
       "claude_code": null,
       "remote_url": null,
-      "stdio_command": "Run `npx davinci-resolve-mcp setup` once — it is the installer, not the server: the npm bootstrapper installs a managed copy under your user app-data directory, then runs the project's Python installer, which creates the venv, detects the Resolve path and can write the config for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Codex CLI and other clients itself. Before connecting, open DaVinci Resolve Studio and set Preferences > General > External scripting using to Local (on the free edition that preference has no effect — use the in-app bridge script instead)."
+      "stdio_command": "Run `npx davinci-resolve-mcp setup` once — it is the installer, not the server: the npm bootstrapper installs a managed copy under your user app-data directory, then runs the project's Python installer, which creates the venv, detects the Resolve path and can write the config for Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Zed, Codex CLI and other clients itself. Before connecting, open DaVinci Resolve Studio and set Preferences > General > External scripting using to Local (on the free edition that preference has no effect — use the in-app bridge script instead).",
+      "generate": false
     },
     "auth": {
       "type": "local-app",
       "env_var": null,
-      "key_url": "Requires DaVinci Resolve 18.5+ running locally — Studio with External Scripting set to Local, or the free edition through the project's in-app bridge script"
+      "key_url": "For live control, run Resolve 18.5+ locally. Use local external scripting in Studio or a supported in-app bridge on Free. The separate advanced archive tools work offline."
     },
     "pricing": "free",
     "links": {
@@ -460,9 +461,9 @@
       "site": null
     },
     "added": "2026-06-11",
-    "verified": "2026-12-06",
+    "verified": "2026-12-14",
     "caveats": [
-      "Blackmagic gates external scripting to Studio; the free edition goes through the project's in-app bridge, which is a 21.0.x path until 21.1 is measured.",
+      "External scripting requires Studio. Check the in-app bridge compatibility for your exact Free build before installing.",
       "On Resolve Studio 21.1, try Blackmagic's built-in path (davinci-resolve-studio) before installing this.",
       "macOS gotcha: Resolve only finds Python in PYTHON3HOME or /usr/local/bin/python3, so Homebrew installs need a launchctl fix.",
       "The tool list tracks Resolve's scripting API and moves between releases, so read tools/list rather than trusting a cached name."
@@ -875,9 +876,9 @@
       "ui_screenshot"
     ],
     "install": {
-      "claude_code": "claude mcp add filmcraft -- filmcraft-cli mcp",
+      "claude_code": "claude mcp add filmcraft -- filmcraft-cli mcp --demo",
       "remote_url": null,
-      "stdio_command": "filmcraft-cli mcp"
+      "stdio_command": "filmcraft-cli mcp --demo"
     },
     "auth": {
       "type": "none",
@@ -887,17 +888,17 @@
     "pricing": "free",
     "links": {
       "repo": "https://github.com/storytold/filmcraft",
-      "docs": "https://github.com/storytold/filmcraft/blob/main/docs/agents.md",
+      "docs": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md",
       "site": "https://getartcraft.com/apps/filmcraft"
     },
     "added": "2026-10-27",
-    "verified": "2026-10-27",
+    "verified": "2026-12-14",
     "caveats": [
-      "Alpha by its own README and a month old; H.264 is the only software delivery export, and Windows and Linux get far less testing than macOS.",
-      "The MCP server has no folder confinement: it reads and writes anywhere your user account can.",
-      "filmcraft-cli must be on PATH: macOS needs the separate CLI zip, and the Windows MSI installs it off PATH, so register the absolute path."
+      "On macOS the CLI is a separate download. Put filmcraft-cli on PATH or use its absolute path in your client.",
+      "The examples open a demo. Plain filmcraft-cli mcp starts empty, even if you have an edit open in the app.",
+      "The CLI can read and write files your account can access. Use a disposable copy before working on client footage."
     ],
-    "notes": "Checked 27 Oct 2026 with a live run: the signed, notarized filmcraft-cli 0.13.0 macOS build (released 25 Oct 2026) answered `filmcraft-cli mcp --demo` as filmcraft 0.13.0, listed 17 tools, returned the demo project from doc_inspect and 710 engine commands from command_list. There are two modes. Headless (`filmcraft-cli mcp`, optionally `--demo` or `--project p.fcproj`; neither opens an empty project) runs an in-process engine with no window. Bridge (`filmcraft-cli mcp --bridge 127.0.0.1:9876`) drives the desktop app started with `filmcraft --control 9876`, and both processes must share a FILMCRAFT_CONTROL_TOKEN you generate. The eight ui_* tools work only in bridge mode. Install: the Linux deb and rpm put filmcraft-cli in /usr/bin; on macOS unzip the separate filmcraft-cli release asset onto PATH, because the .app holds only the desktop app; on Windows the MSI puts it under %LOCALAPPDATA%\\Programs\\ArtCraft\\FilmCraft, not on PATH, so the docs register the full path. The server rejects any option other than the mode flags and --data-dir, so there is no folder confinement and it can read and write wherever the user can. Each tool carries MCP read-only and destructive hints, unknown arguments return an error rather than being ignored, and long exports report MCP progress and honour cancellation. Dual MIT/Apache-2.0, created 30 Sep 2026, about 16.6k stars by 27 Oct and pushed daily. The README calls it alpha: H.264 is the only software delivery codec, HEVC export needs NVIDIA or VideoToolbox hardware, there is no AV1 export, and camera and phone files in the wild are less tested than conformance streams. The getartcraft.com product page still advertises v0.6.0; GitHub releases are current."
+    "notes": "For FilmCraft 0.21.1, choose either a headless session or a live desktop bridge. Headless edits happen in the CLI process. Save a copy before closing it. Desktop clients may need the full executable path even when your shell finds it. Check the documentation for your installed release, as the development branch can differ."
   },
   {
     "slug": "vibeframe",
@@ -1928,7 +1929,7 @@
     "category": "editing-post",
     "featured": false,
     "tagline": "Local MCP bridge into DaVinci Resolve that runs on the Free edition, not just Studio.",
-    "description": "A Python bridge that starts from Resolve's own Workspace → Scripts menu and hands an MCP client some forty-five tools: timeline inspection, media import and placement, clip transforms and Fusion zoom animation, grade reads and writes, silence detection with marker-then-apply cuts, review on duplicate timelines, and render queueing. It was built Free-first: it runs inside Resolve as a menu script rather than attaching through Studio-only external scripting, so no Studio key is needed. The larger davinci-resolve server now reaches the Free edition the same way, which makes this the lighter, narrower alternative — fewer tools, one Python runtime, and a review-on-a-duplicate-timeline habit baked into the edit tools.",
+    "description": "The bridge runs a script inside Resolve and exposes timeline inspection, media import, marker placement and render queue controls to an MCP client. It supports a Lua path for recent Free builds on macOS. Start the in-app bridge each time you open Resolve.",
     "capabilities": [
       "nle-control",
       "timeline-editing",
@@ -1957,12 +1958,13 @@
     "install": {
       "claude_code": null,
       "remote_url": null,
-      "stdio_command": "Run `npx davinci-resolve-ai-bridge-mcp` once — without --serve it is the installer, not an MCP stdio process: it creates ~/.resolve-ai-bridge with a private Python environment, adds the Resolve menu entries and merges MCP config into the clients it detects. Then start the server with the absolute Python command the installer writes to ~/.resolve-ai-bridge/mcp-config.json, or with `npx -y davinci-resolve-ai-bridge-mcp --serve`."
+      "stdio_command": "Run `npx davinci-resolve-ai-bridge-mcp` once — without --serve it is the installer, not an MCP stdio process: it creates ~/.resolve-ai-bridge with a private Python environment, adds the Resolve menu entries and merges MCP config into the clients it detects. Then start the server with the absolute Python command the installer writes to ~/.resolve-ai-bridge/mcp-config.json, or with `npx -y davinci-resolve-ai-bridge-mcp --serve`.",
+      "generate": false
     },
     "auth": {
       "type": "local-app",
       "env_var": null,
-      "key_url": "No key. Requires DaVinci Resolve (Free or Studio) open with a project, Python 3.10+, and the bridge started once per session from Workspace → Scripts → Resolve AI Bridge → Start AI Bridge."
+      "key_url": "No key. Open a test project and start the bridge from Workspace → Scripts → Resolve AI Bridge. Choose the Lua entry on supported newer macOS Free builds."
     },
     "pricing": "free",
     "links": {
@@ -1971,14 +1973,13 @@
       "site": null
     },
     "added": "2026-09-15",
-    "verified": "2026-10-26",
+    "verified": "2026-12-14",
     "caveats": [
-      "The bare npx line is an installer, not the server; start the server from the generated Python command or with --serve.",
-      "The live-tested matrix is macOS with Resolve Free 21.0.3.7 only; Windows and Linux are marked as still needing verification.",
-      "The new Fusion effect tools are tested only against a simulated comp, not a live Resolve, so check results with inspect_fusion.",
-      "One maintainer on a personal account, and the bridge must be started once per Resolve session from the Scripts menu."
+      "The bare npx command runs an installer and can change client settings. Use --serve or the generated Python command for stdio after installation.",
+      "On macOS Free 21.1.2.10 use the Lua menu entry. The vendor verified only startup and status on Free 21.2.0.6.",
+      "Check resolve_status in a disposable project before attempting edits. The server can list tools while Resolve is unreachable."
     ],
-    "notes": "Re-checked 2026-10-26 against the repo and npm: MIT, v1.13.0 published 17 Oct 2026 (stackable bridge-owned Fusion effects, a render_status tool and Free-edition delivery checks via project_health), ~37 stars, one maintainer on a personal account created June 2026, repo created July 2026 — still young, and the original submission came from that maintainer. The README's tool table now names 46 tools. The new Fusion effect tools (blur, spotlight, colour fx) are tested only against a simulated Fusion comp, not a live Resolve, by the README's own admission — check results with inspect_fusion. The npx line is an installer, not the server: it creates ~/.resolve-ai-bridge with a private Python environment, adds the Resolve menu entries and merges MCP config into the clients it detects; the stdio server it registers is a local Python command, with `npx -y davinci-resolve-ai-bridge-mcp --serve` as the alternative. Weigh it against davinci-resolve (3.8k stars, 36 compound tools, also Free-capable since its own in-app bridge shipped) and against Resolve Studio 21.1, whose first-party AI-assistant integration is Studio-only. Read the fine print: the README's live-tested matrix is macOS / Resolve Free 21.0.3.7 / Python 3.14.6 only, Windows and Linux are marked as still needing verification, and Studio-only effects stay Studio-only. FFmpeg is an optional extra download for source-frame capture. Tool names above come from the README's tool table, not a live tools/list."
+    "notes": "The maintainer reports live checks on macOS Free 21.0.3.7 with Python and 21.1.2.10 with Lua. On that newer Free build, Python scripting was unavailable. The local test covered the installer and both stdio launchers. Verify your release against the upstream compatibility table."
   },
   {
     "slug": "davinci-resolve-studio",

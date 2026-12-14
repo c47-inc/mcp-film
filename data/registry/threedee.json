@@ -27,14 +27,14 @@
       "site": null
     },
     "added": "2026-06-11",
-    "verified": "2026-12-06",
+    "verified": "2026-12-14",
     "caveats": [
       "execute_blender_code runs arbitrary Python, so save your work first.",
       "A minimal anonymous usage record is sent by default; content capture is opt-in, and DISABLE_TELEMETRY=true turns both off.",
       "GUI-launched clients often fail with spawn uvx ENOENT, so use uvx's absolute path or wrap it in cmd /c on Windows.",
       "Relicensed from MIT to GPL-3.0-or-later from 2.4.0; versions up to 2.3.4 stay MIT."
     ],
-    "notes": "37.5k stars, pushed 4 Dec 2026, Python 3.10+, Blender 3.0+. PyPI mcp-for-blender is at 2.5.0 (4 Dec 2026); the old blender-mcp name still runs and existing configs keep working, but new installs should run `uvx mcp-for-blender setup`, which installs and enables the addon. The license changed: from 2.4.0 the project is GPL-3.0-or-later, the same family as Blender; 2.3.4 and earlier remain MIT. The tool surface was consolidated to twelve: execute_blender_code, a single `look` tool for viewport/camera/multi-angle/wireframe views and renders, get_scene_info, generate_3d (Tripo, Hunyuan3D, Hyper3D Rodin, Meshy), generate_gaussian_world (World Labs, Blender 5.3+ only), generate_image (Nano Banana), generate_video (MiniMax H3 from the camera's animation), search_assets/import_asset (Poly Haven, Sketchfab, Poly Pizza), get_addon_status and two telemetry controls. Old tool names such as get_viewport_screenshot and search_polyhaven_assets are gone, so update any saved prompts. Generators need their own keys and quotas, or the maintainer's paid Premium plan, which generate_3d prefers automatically when present. execute_blender_code runs arbitrary Python — save your work first. Telemetry: a minimal anonymous usage record (install ID, tool name, success, versions, OS) is collected by default; prompts, code, screenshots and scene data only if you opt in; DISABLE_TELEMETRY=true disables all of it. Poly Pizza downloads sit behind Cloudflare bot protection and fail from VPN or cloud IPs. GUI-launched clients often fail with 'spawn uvx ENOENT' because they don't inherit your shell PATH — use uvx's absolute path, or wrap in `cmd /c` on Windows. The Blender Foundation ships its own server (see blender-lab-mcp): official, but Blender 5.1+ and a harder install. This one is the pragmatic choice on 3.x/4.x.",
+    "notes": "Tested mcp-for-blender 2.6.4 on Blender 5.2.3 LTS. The old blender-mcp name still runs and existing configs keep working, but new installs should run `uvx mcp-for-blender setup`, which installs and enables the addon. The license changed: from 2.4.0 the project is GPL-3.0-or-later, the same family as Blender; 2.3.4 and earlier remain MIT. The tool surface was consolidated to twelve: execute_blender_code, a single `look` tool for viewport/camera/multi-angle/wireframe views and renders, get_scene_info, generate_3d (Tripo, Hunyuan3D, Hyper3D Rodin, Meshy), generate_gaussian_world (World Labs, Blender 5.3+ only), generate_image (Nano Banana), generate_video (MiniMax H3 from the camera's animation), search_assets/import_asset (Poly Haven, Sketchfab, Poly Pizza), get_addon_status and two telemetry controls. Old tool names such as get_viewport_screenshot and search_polyhaven_assets are gone, so update any saved prompts. Generators need their own keys and quotas, or the maintainer's paid Premium plan, which generate_3d prefers automatically when present. execute_blender_code runs arbitrary Python — save your work first. Telemetry: a minimal anonymous usage record (install ID, tool name, success, versions, OS) is collected by default; prompts, code, screenshots and scene data only if you opt in; DISABLE_TELEMETRY=true disables all of it. Poly Pizza downloads sit behind Cloudflare bot protection and fail from VPN or cloud IPs. GUI-launched clients often fail with 'spawn uvx ENOENT' because they don't inherit your shell PATH — use uvx's absolute path, or wrap in `cmd /c` on Windows. The Blender Foundation ships its own server (see blender-lab-mcp): official, but Blender 5.1+ and a harder install. This one is the pragmatic choice on 3.x/4.x.",
     "pricing_note": "The server and addon are free; an optional Premium plan runs the 3D, world, image and video generators without your own API keys."
   },
   {
@@ -45,7 +45,7 @@
     "category": "3d-vfx",
     "featured": false,
     "tagline": "Blender's own MCP server — natural-language access to the Blender Python API.",
-    "description": "The Blender Foundation's first-party MCP server, built in Blender Lab and shipped as v1.0.0. An add-on inside Blender talks over a TCP socket to a standalone MCP server your client launches, exposing the Python API alongside blend-file forensics: datablock inventories, missing-file and linked-library reports, viewport screenshots and thumbnail renders, and search over the Python API reference and the user manual. Useful when you want to interrogate and repair a production file rather than generate one.",
+    "description": "The Blender Foundation's first-party MCP server, built in Blender Lab. An add-on inside Blender talks over a TCP socket to a standalone MCP server your client launches, exposing the Python API alongside blend-file forensics: datablock inventories, missing-file and linked-library reports, viewport screenshots and thumbnail renders, and search over the Python API reference and the user manual. Useful when you want to interrogate and repair a production file rather than generate one.",
     "capabilities": [
       "3d-scene-control",
       "python-scripting",
@@ -72,7 +72,8 @@
     "install": {
       "claude_code": null,
       "remote_url": null,
-      "stdio_command": "Two manual parts: drag-and-drop the mcp-1.0.0.zip add-on into Blender twice (first adds the https://lab.blender.org/ extension repository, then installs the add-on), then install the MCP server itself — either the .mcpb bundle from the releases page for clients that support it, or from source per the project's Setup wiki."
+      "stdio_command": "Install the matching add-on and server from the same Blender Lab release. For 1.0.3, enable mcp-1.0.3.zip in Blender and install blender-1.0.3.mcpb in a compatible client. For other clients follow the Setup wiki.",
+      "generate": false
     },
     "auth": {
       "type": "local-app",
@@ -86,11 +87,11 @@
       "site": "https://www.blender.org/lab/"
     },
     "added": "2026-08-11",
-    "verified": "2026-12-06",
+    "verified": "2026-12-14",
     "caveats": [
       "Blender's own docs warn it executes LLM-generated code with no guards, and recommend a VM or a machine with no sensitive data.",
       "Blender 5.1+ only, explicitly experimental and outside the current roadmap.",
-      "Three components must be downloaded and run manually; there is no one-line install.",
+      "Install both components from the same release. Do not run two Blender bridges on port 9876.",
       "The community blender server is far easier to set up, works on 3.0+, and adds asset-library integrations this one lacks."
     ],
     "notes": "Official but experimental — a Blender Lab project, explicitly outside the current Blender roadmap. Blender's own docs carry a blunt security warning: the server 'will execute LLM generated code in Blender without any guards in place to protect your data from removal or being sent to a remote location', and they recommend running it in a virtual machine or on a system with no sensitive data. Three components must be downloaded and run manually (add-on, LLM client, MCP server); there is no one-line install. Blender 5.1+ only, per the add-on's own blender_manifest.toml. v1.0.3 (11 Sep 2026) is still the latest release and the last commit is 29 Sep 2026 as of 6 Dec 2026 — quiet for two months, though issues keep arriving; 41 stars on projects.blender.org. An open issue (#78, 30 Nov) reports the Claude Desktop directory install failing on macOS because the bundled Python 3.15 cannot build rpds-py. and half the 26 tools are duplicated as `*_for_cli` variants for headless use. Re-checked 6 Dec 2026 via the Forgejo API (add-on manifest still says blender_version_min 5.1.0); both blender.org and the repo's web UI return 403 to automated fetchers, so the tool list comes from readme_tools.rst in the repo and the security quote is carried over from the last read of the docs page. The community ahujasid/blender-mcp is far easier to set up, works on 3.0+, and adds asset-library integrations this one has no equivalent for."

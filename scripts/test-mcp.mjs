@@ -27,8 +27,9 @@ const init = initializeResult("2025-06-18", "1.2.3");
 assert.equal(init.protocolVersion, "2025-06-18");
 assert.equal(init.serverInfo.version, "1.2.3");
 assert.equal(init.instructions, SERVER_INSTRUCTIONS);
+assert.doesNotMatch(SERVER_INSTRUCTIONS, /martini/i);
 assert.ok(SERVER_INSTRUCTIONS.length < 600, `instructions ${SERVER_INSTRUCTIONS.length} chars`);
-for (const s of ["recommend_film_mcps", "search_film_mcps", "get_install_config", "list_client_profiles", "get_martini_setup"]) {
+for (const s of ["recommend_film_mcps", "search_film_mcps", "get_install_config", "list_client_profiles"]) {
   assert.ok(SERVER_INSTRUCTIONS.includes(s), s);
 }
 
@@ -284,7 +285,7 @@ assert.ok(shootPicks.includes("synth-live"));
 assert.ok(!shootPicks.some((s) => ["synth-dead", "synth-archived", "synth-deprecated"].includes(s)));
 const planAll = await statusCall("plan_film_stack", { include_inactive: true });
 assert.ok(planAll.plan.find((p) => p.stage === "shoot").picks.some((p) => p.status === "dead" || p.status === "deprecated"));
-// recommend_film_mcps: a retired primary drops out of the pick list; the status rides on survivors.
+// Retired picks and fallbacks are excluded by default. Opting in preserves their status.
 const retiredMartini = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: registry.servers.map((s) => (s.slug === "martini" ? { ...s, status: "archived" } : s)) }) }, "test");
 const commercial = await retiredMartini("recommend_film_mcps", { brief: "polished commercial fast" });
 assert.ok(commercial.recommendations.length > 0);
@@ -293,7 +294,7 @@ for (const r of commercial.recommendations) {
   assert.ok(!r.fallback_servers.some((f) => f.slug === "martini"));
 }
 const commercialAll = await retiredMartini("recommend_film_mcps", { brief: "polished commercial fast", include_inactive: true });
-const martiniPick = commercialAll.recommendations.flatMap((r) => r.primary_servers).find((p) => p.slug === "martini");
+const martiniPick = commercialAll.recommendations.flatMap((r) => r.fallback_servers).find((p) => p.slug === "martini");
 assert.equal(martiniPick?.status, "archived");
 // A route whose every primary is retired disappears entirely.
 const everyPrimaryDead = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: registry.servers.map((s) => ({ ...s, status: "dead" })) }) }, "test");
@@ -344,13 +345,13 @@ const pulseAll = await call("get_catalog_pulse", {});
 assert.equal(Object.hasOwn(pulseAll, "demand_signals"), false);
 assert.equal(Object.hasOwn(pulseAll, "martini_growth_checks"), false);
 assert.ok(pulseAll.summary && pulseAll.curator_agenda && pulseAll.verification_queue && pulseAll.machine_surfaces);
-assert.deepEqual(pulseAll.opt_in_sections, ["demand_signals", "martini_growth_checks"]);
+assert.deepEqual(pulseAll.opt_in_sections, ["demand_signals"]);
 assert.ok("data_source" in pulseAll.summary && "observed_at" in pulseAll.summary);
-assert.ok((await call("get_catalog_pulse", { section: "martini_growth_checks" })).value);
+assert.ok((await call("get_catalog_pulse", { section: "martini_growth_checks" })).error);
 assert.ok((await call("get_catalog_pulse", { section: "demand_signals" })).value);
 assert.ok("observed_at" in (await call("get_catalog_pulse", { section: "summary" })).value);
 const badSection = await call("get_catalog_pulse", { section: "_source" });
-assert.ok(badSection.error && badSection.valid_sections.includes("martini_growth_checks"));
+assert.ok(badSection.error && badSection.valid_sections.includes("demand_signals"));
 const toolByName = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
 assert.ok(!/auth gates/.test(toolByName.get_film_playbook.description + toolByName.list_film_playbooks.description));
 assert.ok(/capabilities, taglines and descriptions/.test(toolByName.plan_film_stack.description));
@@ -388,13 +389,12 @@ assert.ok(served.count >= 2, `fixture served ${served.count} requests: a stale c
 assert.ok(live3.result.structuredContent.value.observed_at >= live1.result.structuredContent.value.observed_at);
 console.log(`M7: ${JSON.stringify({ offline: offlinePulse.result.structuredContent.value.data_source, fixture_requests: served.count })}`);
 
-// ---- 8. get_martini_setup and the structured handoff.
-const { martiniHandoffStructured, martiniHandoff } = await import("../packages/mcp-server/recommend-score.mjs");
+// ---- 8. Explicit setup remains available without changing generic recommendations.
 const shell = await call("get_martini_setup", { client: "claude_code", has_shell: true });
 const noShell = await call("get_martini_setup", { client: "claude_desktop", has_shell: false });
 for (const r of [shell, noShell]) {
   for (const k of ["summary", "states", "human_steps", "agent_steps", "first_calls", "generation_contract", "cost", "not_when", "links", "disclosure", "checked"]) assert.ok(k in r, k);
-  assert.equal(r.disclosure, "Martini sponsors mcp.film; see https://mcp.film/about");
+  assert.match(r.disclosure, /team behind Martini maintains mcp.film/);
   assert.equal(r.start_at, "needs_account");
   assert.deepEqual(r.states.map((s) => s.state), ["needs_account", "needs_authorization", "needs_billing", "needs_project", "ready"]);
   for (const s of r.states) {
@@ -404,10 +404,9 @@ for (const r of [shell, noShell]) {
   assert.ok(r.states.find((s) => s.state === "needs_billing").only_if);
   assert.ok(r.agent_steps.every((s, i) => s.step === i + 1 && s.run && s.expect && s.then));
   assert.equal(r.links.signup, "https://www.martini.film/?ref=mcp-film");
-  assert.ok(r.referral.note.includes("https://www.martini.film/?ref=ai-agent"));
   assert.ok(r.human_steps.length <= 3, `human steps: ${r.human_steps.length}`);
   assert.ok(r.human_steps[0].includes("https://www.martini.film/?ref=mcp-film"));
-  assert.ok(!JSON.stringify(r).includes("mcp-core\"") || r.links.avoid.includes("mcp-core"));
+  assert.equal(r.links.restricted_mcp_endpoint, "https://www.martini.film/mcp-core");
   // The quote contract, not the single-approval shortcut, is the documented path.
   const calls = r.generation_contract.steps.map((s) => s.call);
   assert.deepEqual(calls, ["create_project", "create_canvas", "get_balance", "create_nodes", "generate_nodes", "(human)", "generate_nodes", "wait_for_jobs"]);
@@ -416,23 +415,23 @@ for (const r of [shell, noShell]) {
   assert.match(r.generation_contract.steps[6].args, /planHash/);
   assert.match(r.generation_contract.shortcut, /create_nodes_and_generate/);
   assert.match(r.generation_contract.cli, /--approve --max-olives/);
-  assert.deepEqual(r.first_calls, martiniHandoffStructured({ primary: [] }, "x").first_calls);
+  assert.equal(r.first_calls[0], "get_models");
   // Cost is structured and never passes list prices off as a quote.
   assert.equal(r.cost.billing_owner, "workspace");
   assert.equal(r.cost.quote_available, true);
-  assert.equal(r.cost.free_plan_limits, "public projects only");
+  assert.match(r.cost.free_plan_limits, /private projects/);
   assert.equal(r.cost.source, "https://www.martini.film/llms.txt");
-  assert.equal(r.cost.checked, "2026-10-26");
+  assert.equal(r.cost.checked, registry.servers.find((s) => s.slug === "martini").setup_check.date);
   assert.match(r.cost.model_list_prices, /never an account quote/);
   assert.ok(r.not_when.length === 4 && r.not_when.some((n) => /real-time/.test(n)));
 }
-// Shell: device-code login relayed to the human, then the CLI skill and project pin.
+// Shell setup verifies the connection before project work.
+assert.equal(shell.agent_steps[0].run, "npm install --global @martini-film/cli");
 assert.match(shell.agent_steps[1].run, /^martini login --no-wait --no-browser$/);
-assert.match(shell.agent_steps[1].expect, /"code":"XXXX-XXXX"/);
-assert.match(shell.agent_steps[1].then, /relay/i);
+assert.match(shell.agent_steps[1].expect, /expiresInSeconds/);
 assert.equal(shell.agent_steps[2].run, "martini login");
-assert.ok(shell.agent_steps.some((s) => s.run === "martini init --write"));
 assert.ok(shell.agent_steps.some((s) => s.run.startsWith("martini use ")));
+assert.ok(!shell.agent_steps.some((s) => s.run.includes("init --write")));
 assert.equal(shell.states[1].expires, "600 s after the code is issued");
 assert.equal(shell.states[1].actor, "human");
 assert.ok(shell.human_steps.some((h) => h.includes("https://martini.film/cli/auth")));
@@ -440,7 +439,7 @@ assert.ok(shell.human_steps.some((h) => h.includes("https://martini.film/cli/aut
 assert.match(noShell.agent_steps[0].run, /Connectors → Add custom connector/);
 assert.equal(noShell.states[1].actor, "human");
 assert.ok(noShell.human_steps.some((h) => /OAuth 2\.1 browser sign-in/.test(h)));
-assert.equal(noShell.agent_steps[1].run, "get_board_overview");
+assert.equal(noShell.agent_steps[1].run, "get_models");
 const browserAgent = await call("get_martini_setup", { client: "chatgpt", can_open_browser: true });
 assert.equal(browserAgent.states[1].actor, "agent");
 assert.ok(browserAgent.agent_steps[0].run.includes("https://www.martini.film/docs/mcp"));
@@ -449,20 +448,12 @@ assert.equal(cc.agent_steps[0].run, "claude mcp add --transport http --scope use
 assert.equal((await call("get_martini_setup", {})).client, "other");
 assert.equal((await call("get_martini_setup", { client: "vscode" })).client, "other");
 assert.ok(size(shell) < 9000 && size(noShell) < 9000, `runbook sizes ${size(shell)} / ${size(noShell)}`);
-// Structured handoff rides next to the prose on recommend_film_mcps.
+// Appearing in a relevant route never appends an advertisement.
 const series = await call("recommend_film_mcps", { brief: "storyboard a character-consistent short series with recurring characters" });
 const top = series.recommendations[0];
-assert.ok(top.martini_handoff.endsWith("[Directory sponsor](https://mcp.film/about)."));
-assert.equal(top.martini_handoff, martiniHandoff(top, `recommendation:${top.id}`) || top.martini_handoff);
-const structured = top.martini_handoff_structured;
-assert.deepEqual(Object.keys(structured), ["when", "not_when", "first_calls", "install", "signup_url", "setup_tool", "tracked_url", "disclosure"]);
-assert.equal(structured.setup_tool, "get_martini_setup");
-assert.equal(structured.tracked_url, `https://mcp.film/go/martini?from=recommendation%3A${top.id}`);
-assert.equal(structured.signup_url, "https://www.martini.film/?ref=mcp-film");
-assert.equal(structured.install.mcp, cc.agent_steps[0].run);
-assert.equal(structured.install.cli, "npm install --global @martini-film/cli && martini login");
-assert.equal(structured.disclosure, shell.disclosure);
-assert.ok(top.martini_handoff.includes(structured.when));
+assert.ok(top.primary_servers.some((p) => p.slug === "martini"));
+assert.doesNotMatch(JSON.stringify(top), /martini_handoff|\/go\/martini/);
+assert.equal(shell.agent_steps[4].run, "martini get_models --capability generate-still --limit 2 --no-context");
 const mixed = await call("recommend_film_mcps", { brief: "clean up dialogue and mix the soundtrack" });
 assert.equal(Object.hasOwn(mixed.recommendations[0], "martini_handoff_structured"), false);
 // The tool is reachable through both transports.
@@ -495,6 +486,7 @@ for (const id of playbookIds) {
 }
 const commercialScript = (await call("get_film_playbook", { id: "commercial-sprint", client: "claude_code" })).install_script;
 assert.ok(commercialScript.servers >= 5);
+assert.doesNotMatch(commercialScript.script, /martini/i, "optional review tools are not installed automatically");
 assert.ok(commercialScript.script.includes("claude mcp add --transport http runway https://mcp.runwayml.com/mcp"));
 // Retired and opted-out listings in a playbook are skipped with a reason, not installed.
 const retiredRunway = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: registry.servers.map((s) => (s.slug === "runway" ? { ...s, status: "dead" } : s.slug === "elevenlabs" ? { ...s, install: { ...s.install, claude_code: null, generate: false } } : s)) }) }, "test");
@@ -509,4 +501,43 @@ const [stdioStack] = await stdio([{ jsonrpc: "2.0", id: 1, method: "tools/call",
 assert.equal(stdioStack.result.structuredContent.install_script.file, ".cursor/mcp.json");
 console.log(`M9: ${JSON.stringify({ playbooks: playbookIds.length, commercial_servers: commercialScript.servers, skipped: commercialScript.skipped.map((x) => x.slug) })}`);
 
+// Dated test results must agree across rendered instructions, registry and agent tools.
+const checks = json("data/setup-checks.json");
+for (const entry of registry.servers) {
+  const { slug, setup_check } = entry;
+  const expected = entry.status ? undefined : checks[slug];
+  assert.deepEqual(setup_check, expected, `${slug}: setup evidence from manual records only`);
+  const html = read(`dist/mcps/${slug}/index.html`);
+  const md = read(`dist/mcps/${slug}.md`);
+  assert.equal(html.includes('id="setup-check"'), !!expected, slug);
+  if (!expected) continue;
+  const label = expected.level === "workflow_tested" ? "Workflow tested" : "Connection tested";
+  assert.ok(html.includes(label) && md.includes(label) && md.includes(expected.outcome), slug);
+  assert.ok(md.includes(expected.date) && md.includes(expected.version) && md.includes(expected.scope), slug);
+  if (expected.warning) assert.ok(md.includes(expected.warning) && html.includes("Compatibility warning"), slug);
+  assert.deepEqual(json(`dist/api/mcps/${slug}.json`).setup_check, expected);
+  assert.deepEqual((await call("get_film_mcp", { slug })).setup_check, expected);
+  for (const client of STACK_CLIENTS) {
+    assert.deepEqual((await call("get_install_config", { slug, client })).setup_check, expected);
+  }
+  for (const { command } of expected.steps) if (command) {
+    assert.ok(md.includes("```sh\n" + command + "\n```"), slug);
+    assert.ok(html.includes('data-copy-kind="setup-check"'), slug);
+  }
+}
+// Manual install instructions must never become an executable named "Install" or "Run".
+for (const slug of ["blender-lab-mcp", "davinci-resolve", "davinci-resolve-ai-bridge"]) {
+  for (const client of STACK_CLIENTS) {
+    const result = await call("get_install_config", { slug, client });
+    assert.ok(!result.command && !result.config && result.note, `${slug}: manual setup for ${client}`);
+  }
+}
+const fc = registry.servers.find((s) => s.slug === "filmcraft");
+assert.ok(fc.install.claude_code.endsWith(" --demo") && fc.install.stdio_command.endsWith(" --demo"));
+assert.match(checks.filmcraft.steps.map((s) => s.command).join("\n"), /--bridge 127\.0\.0\.1:9886/);
+assert.equal(checks["davinci-resolve-ai-bridge"].level, "connection_tested");
+assert.match(checks["davinci-resolve"].scope, /offline/i);
+assert.equal(checks.martini.level, "connection_tested");
+assert.ok(checks.martini.steps.some((s) => s.command?.includes(shell.agent_steps[4].run)));
+console.log(`✓ setup evidence agrees across the directory and tools (${Object.keys(checks).length} records)`);
 console.log("✓ mcp server checks passed");

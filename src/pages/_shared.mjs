@@ -1,5 +1,3 @@
-import { needsMartini, martiniHandoffProse, martiniHandoff, MARTINI_CLI } from "../../packages/mcp-server/recommend-score.mjs";
-
 /**
  * Page templates for mcp.film. Plain template literals — no framework.
  * Every public page has a machine twin (markdown or JSON); keep them in sync
@@ -190,11 +188,10 @@ export const cursorConfig = (s) => {
 };
 
 export const clientProfilesFor = (ctx) => {
-  // One example server per client shape, chosen for being official, hosted and well known;
-  // the sponsor appears once, like any other entry.
+  // Use supported client shapes from active listings.
   const pick = (...slugs) => slugs.map((slug) => ctx.servers.find((s) => s.slug === slug)).find((s) => s && !isInactive(s)) ?? null;
-  const exampleFor = { claude_code: pick("runway", "martini"), claude_desktop: pick("elevenlabs", "runway"), cursor: pick("martini", "runway"), hosted_remote: pick("runway", "elevenlabs") };
-  const sampleSlugs = ["runway", "elevenlabs", "fal", "davinci-resolve", "martini", "canva", "airtable"];
+  const exampleFor = { claude_code: pick("runway", "fal"), claude_desktop: pick("elevenlabs", "runway"), cursor: pick("fal", "runway"), hosted_remote: pick("runway", "elevenlabs") };
+  const sampleSlugs = ["runway", "elevenlabs", "fal", "davinci-resolve", "filmcraft", "canva", "airtable"];
   const installExample = (s) => ({
     slug: s.slug,
     name: s.name,
@@ -330,12 +327,6 @@ export const sourceLinks = (ctx, s) =>
     .filter(([, u]) => u)
     .map(([label, url]) => {
       if (label === "Repo") return [label, url, url];
-      // The sponsor's own links route through the first-party redirect so the handoff is
-      // measurable without browser JavaScript. Same destination, same ranking — only the
-      // measurement differs, and the Featured tag discloses the relationship.
-      if (isSponsorUrl(ctx, url)) {
-        return [label, sponsorHandoffUrl(ctx, `server-links:${s.slug}:${label.toLowerCase()}`), url];
-      }
       return [label, taggedVendorUrl(ctx, url, s.slug, label), url];
     });
 
@@ -369,27 +360,6 @@ export const sponsorAttrs = (ctx, url, placement) => {
     "sponsor-destination": url,
   });
 };
-
-export const sponsorHandoffPath = (ctx, placement) =>
-  `/go/martini?from=${encodeURIComponent(placement)}`;
-
-export const sponsorHandoffUrl = (ctx, placement) =>
-  `${ctx.site.url}${sponsorHandoffPath(ctx, placement)}`;
-
-export const sponsorLink = (ctx, placement, label = ctx.site.sponsor.name) =>
-  `<a href="${esc(sponsorHandoffPath(ctx, placement))}"${dataAttrs({
-    "sponsor-click": "true",
-    sponsor: sponsorKey(ctx.site),
-    "sponsor-placement": placement,
-    "sponsor-destination": ctx.site.sponsor.url,
-  })}>${esc(label)}</a>`;
-
-// A route with no martini_handoff text renders no handoff, even when Martini is in the stack.
-export const hasMartiniHandoff = (route) => typeof route?.martini_handoff === "string" && route.martini_handoff.trim() !== "" && needsMartini(route);
-
-export const martiniLine = (ctx, route, placement) => hasMartiniHandoff(route)
-  ? `<p class="recommendation-handoff">${esc(martiniHandoffProse(route))} ${sponsorLink(ctx, placement, "Setup →")} · <a href="/about">Directory sponsor</a>.</p>`
-  : "";
 
 // The film pipeline, in order. Categories map to stages via categories.json.
 export const STAGES = [
@@ -509,7 +479,7 @@ ${body}
   <div class="foot-grid">
     <div>
       <p class="foot-brand">mcp.film</p>
-      <p class="foot-blurb">${esc(site.tagline)} Curated and verified by agents, supervised by the team behind ${sponsorLink(ctx, "footer")}.</p>
+      <p class="foot-blurb">${esc(site.tagline)} <a href="/about/">Who runs the directory and how we check listings</a>.</p>
     </div>
     <div class="foot-col">
       <p class="foot-h">Humans</p>
@@ -583,6 +553,10 @@ export const vendorShort = (v) => {
 export const canonicalCaps = (ctx, s) =>
   [...new Set((s.capabilities ?? []).map((c) => ctx.canonicalCapability?.(c) ?? c))];
 
+export const setupLabel = (s) => s.setup_check?.level === "workflow_tested"
+  ? "Workflow tested"
+  : s.setup_check?.level === "connection_tested" ? "Connection tested" : "Documentation checked";
+
 export const card = (ctx, s, { highlight = "" } = {}) => {
   const caps = (s.capabilities ?? []).slice(0, 2).join(" · ");
   const extra = [s.install?.remote_url ? "remote" : null, PRICING_LABEL[s.pricing] ?? s.pricing]
@@ -596,9 +570,9 @@ export const card = (ctx, s, { highlight = "" } = {}) => {
     <span class="card-id"><span class="card-name">${esc(s.name)}</span><span class="card-vendor">${esc(vendorShort(s.vendor))}</span></span>
     ${s.official ? `<span class="tag${isInactive(s) ? "" : " tag-official"}">Official</span>` : ""}
     ${statusBadge(s)}
-    ${s.featured ? `<span class="tag tag-featured" title="Featured listing — ${esc(ctx.site.sponsor?.name ?? "sponsor")} sponsors mcp.film. See /about.">Featured</span>` : ""}
   </div>
   <p class="card-tag">${esc(s.tagline)}</p>
+  ${s.setup_check ? `<span class="card-test"><strong>${setupLabel(s)}</strong> · ${esc(s.setup_check.scope)}</span>` : ""}
   <div class="card-meta"><span class="card-caps">${esc(caps)}</span><span class="card-extra">${esc(extra)}</span></div>
 </a>`;
 };

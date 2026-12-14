@@ -1,5 +1,4 @@
-import { martiniHandoff } from "../../packages/mcp-server/recommend-score.mjs";
-import { breadcrumbLd, card, esc, hasMartiniHandoff, isInactive, layout, martiniLine, organizationLd } from "./_shared.mjs";
+import { breadcrumbLd, card, esc, isInactive, layout, organizationLd } from "./_shared.mjs";
 import { stackScriptHtml, stackScriptMd } from "./stack-script.mjs";
 
 // -------------------------------------------------------------- playbooks
@@ -82,7 +81,6 @@ const playbookArticle = (ctx, p, { standalone = false } = {}) => {
       ${p.constraints.map((c) => `<li>${esc(c)}</li>`).join("")}
     </ul>
 
-    ${martiniLine(ctx, p, `playbook:${p.id}`)}
     ${activeServers(ctx, p.fallback_slugs).length ? `<p class="playbook-fallback" data-playbook-section="fallback"><span class="label">Fallbacks</span> ${serverLinks(ctx, p.fallback_slugs)}</p>` : ""}
     ${standalone ? `<p class="connect-note mono">Machine version: <a href="/playbooks/${esc(p.id)}.md">/playbooks/${esc(p.id)}.md</a> · <a href="/api/playbooks.json">/api/playbooks.json</a></p>` : ""}
   </article>`;
@@ -200,7 +198,6 @@ const playbookMdLines = (ctx, p, { heading = "##" } = {}) => {
   }
   lines.push("", `${sub} Failure modes`, "", ...p.failure_modes.map((c) => `- ${c}`), "");
   lines.push(`${sub} Watch-outs`, "", ...p.constraints.map((c) => `- ${c}`), "");
-  if (hasMartiniHandoff(p)) lines.push(martiniHandoff(p, `playbook:${p.id}`), "");
   const fallbacks = activeServers(ctx, p.fallback_slugs);
   if (fallbacks.length) {
     lines.push(`${sub} Fallbacks`, "");

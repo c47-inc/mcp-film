@@ -1,4 +1,4 @@
-import { PRICING_LABEL, authLabel, avatar, badge, breadcrumbLd, capabilityLink, capabilityMdLink, card, catById, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, dataAttrs, desktopConfig, esc, isInactive, keyUrlHtml, keyUrlMd, layout, nice, organizationLd, remoteHeaders, remoteNeedsHeaders, serverDescription, sourceLinks, sponsorAttrs, statusBlurb, statusLabel, verificationStatus } from "./_shared.mjs";
+import { setupLabel, PRICING_LABEL, authLabel, avatar, badge, breadcrumbLd, capabilityLink, capabilityMdLink, card, catById, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, dataAttrs, desktopConfig, esc, isInactive, keyUrlHtml, keyUrlMd, layout, nice, organizationLd, remoteHeaders, remoteNeedsHeaders, serverDescription, sourceLinks, sponsorAttrs, statusBlurb, statusLabel, verificationStatus } from "./_shared.mjs";
 import { playbookSlugs } from "./playbooks.mjs";
 import { comparisonsFor } from "./compare.mjs";
 import { appHubLinksHtml, appHubLinksMd } from "./apps.mjs";
@@ -51,6 +51,38 @@ export const codeBlock = (label, code, lang = "sh", copyAttrs = {}) => `
   <div class="code-head"><span>${esc(label)}</span><button class="copy-btn" data-copy data-copy-label="${esc(label)}"${dataAttrs(copyAttrs)}>Copy</button></div>
   <pre class="mono" data-lang="${lang}" tabindex="0"><code>${esc(code)}</code></pre>
 </div>`;
+
+const setupHtml = (s) => {
+  const test = s.setup_check;
+  if (!test) return "";
+  return `<section id="setup-check" class="setup-check">
+      <h2>${setupLabel(s)} · ${esc(test.scope)}</h2>
+      <p class="setup-version">${esc(test.version)} · ${esc(test.platform)} · <time datetime="${test.date}">${nice(test.date)}</time></p>
+      <p>${esc(test.outcome)}</p>
+      ${test.warning ? `<p class="setup-warning"><strong>Compatibility warning</strong> ${esc(test.warning)}</p>` : ""}
+      <p class="connect-note"><a href="#connect">Client setup ↓</a> · <a href="${esc(test.source)}" rel="noopener">Upstream instructions ↗</a> · <a href="/about/#setup-checks">What the labels mean</a>${s.slug === "martini" ? ' · <a href="/martini/connect/">Detailed setup and billing guide</a>' : ""}</p>
+      ${test.steps.map((step, i) => `<h3>${i + 1}. ${esc(step.title)}</h3>
+      <p>${esc(step.text)}</p>${step.command ? codeBlock(step.title, step.command, "sh", {
+        "copy-kind": "setup-check", "copy-method": `setup-step-${i + 1}`, "copy-slug": s.slug,
+      }) : ""}`).join("\n")}
+    </section>`;
+};
+
+const setupMd = (ctx, s) => {
+  const test = s.setup_check;
+  if (!test) return [];
+  return [
+    `## ${setupLabel(s)} · ${test.scope}`, "",
+    `${test.version} · ${test.platform} · ${test.date}`, "", test.outcome, "",
+    ...(test.warning ? [`**Compatibility warning** ${test.warning}`, ""] : []),
+    `[Upstream instructions](${test.source}) · [What the labels mean](${ctx.site.url}/about/#setup-checks)`, "",
+    ...(s.slug === "martini" ? [`[Detailed setup and billing guide](${ctx.site.url}/martini/connect.md)`, ""] : []),
+    ...test.steps.flatMap((step, i) => [
+      `### ${i + 1}. ${step.title}`, "", step.text, "",
+      ...(step.command ? ["```sh", step.command, "```", ""] : []),
+    ]),
+  ];
+};
 
 const hostedLabel = (s) => (s.install?.remote_url ? "Hosted remote" : "Local");
 const docsUrlFor = (s) => s.install?.docs_url ?? s.links?.docs ?? null;
@@ -197,7 +229,8 @@ export const renderServer = (ctx, s) => {
     <h1>${esc(s.name)}</h1>
   </div>
   <p class="server-tag">${esc(s.tagline)}</p>
-  <p class="server-meta-line server-facts">${badge(s)}<span>${hostedLabel(s)}</span><span>${esc(authLabel(s))}</span><span>${PRICING_LABEL[s.pricing] ?? esc(s.pricing)}</span><span>verified <time datetime="${s.verified}">${nice(s.verified)}</time></span>${factLinks}</p>
+  <p class="server-meta-line server-facts">${badge(s)}<span>${hostedLabel(s)}</span><span>${esc(authLabel(s))}</span><span>${PRICING_LABEL[s.pricing] ?? esc(s.pricing)}</span><span>${inactive ? "Last checked" : "Documentation checked"} <time datetime="${s.verified}">${nice(s.verified)}</time></span>${factLinks}</p>
+  ${s.setup_check ? `<a class="test-link" href="#setup-check">${setupLabel(s)} · ${esc(s.setup_check.scope)} ↓</a>` : ""}
   ${appHubLinksHtml(ctx, s)}
   ${!inactive && s.install?.remote_url ? `<div class="server-url">${codeBlock("MCP server URL", s.install.remote_url, "text", { "copy-kind": "connect", "copy-method": "remote-url", "copy-slug": s.slug })}</div>` : ""}
   ${inactive ? `<p class="status-notice status-${esc(s.status)}" role="note"><strong>${esc(statusLabel(s))}.</strong> ${esc(statusBlurb(s))} <a href="#notes">See the curator notes.</a></p>` : ""}
@@ -205,6 +238,7 @@ export const renderServer = (ctx, s) => {
 
 <section class="server-body">
   <div class="server-main">
+    ${setupHtml(s)}
     ${caveats.length ? `<h2 id="caveats">Caveats</h2>
     <ul class="caveats">${caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
 
@@ -329,10 +363,11 @@ export const renderServerMd = (ctx, s, { faq: withFaq = true } = {}) => {
     `- **Hosting:** ${s.install?.remote_url ? "hosted remote" : "local"}`,
     `- **Auth:** ${authLabel(s)}${s.auth?.env_var ? ` (env \`${s.auth.env_var}\`)` : ""}`,
     `- **Pricing:** ${s.pricing}`,
-    `- **Verified:** ${s.verified}`,
+    `- **${isInactive(s) ? "Last checked" : "Documentation checked"}:** ${s.verified}`,
     ...appHubLinksMd(ctx, s),
     "",
   );
+  lines.push(...setupMd(ctx, s));
   if (caveats.length) lines.push("## Caveats", "", ...caveats.map((c) => `- ${c}`), "");
   lines.push("## What it does", "", s.description, "");
   lines.push("## Auth", "", `${authLabel(s)}${s.auth?.env_var ? ` (env \`${s.auth.env_var}\`)` : ""}${s.auth?.key_url ? ` — ${keyUrlMd(s.auth.key_url)}` : ""}`, "");

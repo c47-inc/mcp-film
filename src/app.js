@@ -463,18 +463,6 @@
         if (first) actions.prepend(link(`Open ${first.name}`, localHref(first.url), "btn btn-primary"));
         shell.append(actions);
 
-        if (needsMartini(top, clean)) {
-          const placement = `router:${top.id}`;
-          const setup = link("Setup →", `/go/martini?from=${encodeURIComponent(placement)}`);
-          setup.dataset.sponsorClick = "true";
-          setup.dataset.sponsor = document.body.dataset.sponsor || "martini";
-          setup.dataset.sponsorPlacement = placement;
-          setup.dataset.sponsorDestination = document.body.dataset.sponsorUrl;
-          const handoff = node("p", "recommendation-handoff", `${martiniHandoffProse(top)} `);
-          handoff.append(setup, " · ", link("Directory sponsor", "/about"), ".");
-          shell.append(handoff);
-        }
-
         if (playbook) {
           const pb = node("div", "router-playbook");
           pb.append(node("h3", "", "Matching playbook"));
@@ -699,7 +687,7 @@
       }
     }, { threshold: [0.5] });
 
-    document.querySelectorAll(".card[href^='/mcps/'], .card[href^=\"/mcps/\"]").forEach((card) => cardIo.observe(card));
+    document.querySelectorAll(".card[href^='/mcps/'], .tested-link[href^='/mcps/']").forEach((card) => cardIo.observe(card));
 
     const sponsorIo = new IntersectionObserver((entries) => {
       for (const entry of entries) {

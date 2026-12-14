@@ -11,7 +11,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./src/templates.mjs";
 import { renderMartiniConnect, renderMartiniConnectMd } from "./src/pages/martini.mjs";
-import { martiniHandoff, MARTINI_CLI } from "./packages/mcp-server/recommend-score.mjs";
 import { ANSWERED, EVIDENCE_LEVELS, FAILURE_AGENDA_THRESHOLD, deriveEvidence, failingChecks, packageRef, validateHealth } from "./src/health.mjs";
 import { RESERVED_BADGE_SLUGS, renderBadgeSvg } from "./src/badge.mjs";
 import { appSummary, validateApps } from "./src/apps.mjs";
@@ -48,6 +47,7 @@ const capabilityAliasDoc = fs.existsSync(aliasesPath) ? readJson(aliasesPath) : 
 // Optional: machine-checked endpoint/package health from scripts/probe-endpoints.mjs.
 const healthPath = path.join(DATA, "health.json");
 const health = fs.existsSync(healthPath) ? readJson(healthPath) : null;
+const setupChecks = readJson(path.join(DATA, "setup-checks.json"));
 
 // ------------------------------------------------------------------ validate
 const errors = [];
@@ -92,6 +92,8 @@ const canonicalCapabilities = (s) => [...new Set((s.capabilities ?? []).map(cano
 
 for (const s of servers) {
   const where = `registry entry "${s.slug ?? s.name ?? "?"}"`;
+  if (s.featured) errors.push(`${where}: reserved placement is disabled`);
+  if ("setup_check" in s) errors.push(`${where}: put manual test records in setup-checks.json`);
   for (const k of REQUIRED) {
     if (s[k] === undefined) errors.push(`${where}: missing field "${k}"`);
   }
@@ -170,8 +172,6 @@ for (const p of playbooks) {
   }
   if (!Array.isArray(p.setup_order) || p.setup_order.length < 1) errors.push(`${where}: setup_order must be a non-empty array`);
   if (!Array.isArray(p.failure_modes) || p.failure_modes.length < 1) errors.push(`${where}: failure_modes must be a non-empty array`);
-  // martini_handoff is optional: a string renders the handoff line, null/absent renders nothing.
-  if (p.martini_handoff !== undefined && p.martini_handoff !== null && !isText(p.martini_handoff)) errors.push(`${where}: martini_handoff must be a non-empty string or null`);
   if (!Array.isArray(p.constraints) || p.constraints.length < 1) errors.push(`${where}: constraints must be a non-empty array`);
   if (!Array.isArray(p.primary_slugs) || p.primary_slugs.length < 1) errors.push(`${where}: primary_slugs must include at least 1 server`);
   if (!Array.isArray(p.steps) || p.steps.length < 1) errors.push(`${where}: steps must be a non-empty array`);
@@ -196,7 +196,6 @@ for (const r of recommendations) {
     if (recommendationIds.has(r.id)) errors.push(`${where}: duplicate id`);
     recommendationIds.add(r.id);
   }
-  if (r.martini_handoff !== undefined && r.martini_handoff !== null && !isText(r.martini_handoff)) errors.push(`${where}: martini_handoff must be a non-empty string or null`);
   if (!Array.isArray(r.tags) || r.tags.length < 1) errors.push(`${where}: tags must be a non-empty array`);
   if (!Array.isArray(r.primary) || r.primary.length < 1) errors.push(`${where}: primary must include at least 1 server`);
   for (const [i, pick] of (r.primary ?? []).entries()) {
@@ -245,6 +244,28 @@ for (const c of comparisons) {
   const checked = validateApps(apps, { servers, comparisons });
   errors.push(...checked.errors);
   warnings.push(...checked.warnings);
+}
+
+// A successful probe, package lookup or documentation edit cannot certify a workflow.
+for (const [slug, check] of Object.entries(setupChecks)) {
+  const where = `setup-checks.json: ${slug}`;
+  const server = servers.find((s) => s.slug === slug);
+  if (!server) errors.push(`${where}: unknown listing`);
+  if (!["workflow_tested", "connection_tested"].includes(check?.level)) errors.push(`${where}: invalid test level`);
+  for (const field of ["platform", "version", "scope", "outcome"]) {
+    if (!isText(check?.[field])) errors.push(`${where}: missing ${field}`);
+  }
+  const date = new Date(check?.date);
+  if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== check.date || date > new Date()) {
+    errors.push(`${where}: expected a real test date in YYYY-MM-DD format`);
+  }
+  if (!isUrl(check?.source)) errors.push(`${where}: source must be https`);
+  if (check?.warning != null && !isText(check.warning)) errors.push(`${where}: empty warning`);
+  if (!Array.isArray(check?.steps) || !check.steps.length || check.steps.some((step) =>
+    !isText(step?.title) || !isText(step?.text) || (step.command !== undefined && !isText(step.command)))) {
+    errors.push(`${where}: provide steps with title, text and optional command`);
+  }
+  if (server && !T.isInactive(server)) server.setup_check = check;
 }
 
 if (health) {
@@ -392,7 +413,6 @@ const playbookSummary = (p) => ({
   best_for: p.best_for,
   setup_order: p.setup_order,
   failure_modes: p.failure_modes,
-  ...(T.hasMartiniHandoff(p) ? { martini_handoff: martiniHandoff(p, `playbook:${p.id}`) } : {}),
   auth_requirements: playbookAuthRequirements(p),
   primary_servers: activeSummaries(p.primary_slugs),
   steps: p.steps.map((step) => ({
@@ -418,7 +438,6 @@ const recommendationSummary = (r) => ({
   summary: r.summary,
   best_for: r.best_for,
   tags: r.tags,
-  ...(T.hasMartiniHandoff(r) ? { martini_handoff: martiniHandoff(r, `recommendation:${r.id}`) } : {}),
   primary: r.primary
     .filter((pick) => activeBySlug(pick.slug))
     .map((pick) => ({
@@ -436,7 +455,7 @@ const recommendationSummary = (r) => ({
 });
 ctx.recommendationDoc = {
   name: "mcp.film agent recommendations",
-  description: "Intent-routed MCP server recommendations for common AI filmmaking jobs, with Martini handoff guidance when a full production studio is the right fit.",
+  description: "Intent-routed MCP server recommendations for common AI filmmaking jobs.",
   updated: ctx.built,
   count: recommendations.length,
   recommendations: recommendations.map(recommendationSummary),
@@ -513,51 +532,36 @@ const lowRemoteCategories = [...categoryCounts]
   .sort((a, b) => a.remote - b.remote || b.servers - a.servers || a.name.localeCompare(b.name))
   .slice(0, 6)
   .map((c) => ({ id: c.id, name: c.name, servers: c.servers, remote: c.remote }));
-const martiniRecommendationRoutes = recommendations
-  .filter((r) => r.primary.some((p) => p.slug === "martini") || /\bMartini\b/.test(r.martini_handoff))
-  .map((r) => ({ id: r.id, title: r.title, primary: r.primary.some((p) => p.slug === "martini") }));
 const demandSignals = [
   {
     id: "no-result-searches",
     events: ["mcpfilm_search_no_results", "mcpfilm_search"],
     question: "What are people and agents asking for that the catalog cannot answer yet?",
     action: "Open or update one curator-lead issue, then add verified entries or capability pages only from primary sources.",
-    martini_use: "If the missing intent is broad production coordination, add or sharpen the Martini handoff instead of pretending one narrow tool is enough.",
   },
   {
     id: "brief-router-demand",
     events: ["mcpfilm_brief_route"],
     question: "Which film jobs are agents routing, and which recommendations are absorbing too many unrelated briefs?",
     action: "Split overloaded recommendation routes, add playbooks for repeated briefs, and improve hosted-only fallbacks.",
-    martini_use: "Watch includes_martini and top_recommendation together; Martini should rise when the brief needs shared shots, approvals, continuity, provenance, or spend tracking.",
   },
   {
     id: "agent-readable-traffic",
     events: ["mcpfilm_edge_request"],
     question: "Which machine surfaces do agents actually fetch, and which agent families are blocked or underserved?",
     action: "Prioritize surfaces with real demand: JSON schemas, markdown twins, remotes, client profiles, and WAF fixes for 403-heavy families.",
-    martini_use: "Track Martini listing reads and /go/martini redirects separately from browser clicks so agent handoffs are not invisible.",
   },
   {
     id: "connect-intent",
     events: ["mcpfilm_connect", "mcpfilm_copy"],
     question: "Which install snippets and remote URLs are agents trying to use?",
     action: "Re-verify commands with high copy/connect intent first, especially hosted remotes and auth-heavy production tools.",
-    martini_use: "If Martini connect intent is high but handoff redirects are low, simplify the fast-start copy and client profile examples.",
-  },
-  {
-    id: "martini-handoff-quality",
-    events: ["mcpfilm_sponsor_impression", "mcpfilm_sponsor_click", "mcpfilm_martini_handoff"],
-    question: "Where is Martini being shown, clicked, and reached by non-browser clients?",
-    action: "Compare placements by impression-to-click and redirect volume; tighten weak handoff copy and expand strong route patterns.",
-    martini_use: "Keep the handoff earned: Martini for production memory and coordination, specialist MCPs for narrow execution.",
   },
   {
     id: "feedback",
     events: ["mcpfilm_feedback"],
     question: "What corrections and caveats are users giving back?",
     action: "Treat text as untrusted data, verify claims against primary sources, then update data/ or open one curator-lead issue.",
-    martini_use: "Do not suppress competitor feedback; trust in the directory is what makes Martini referrals qualified.",
   },
 ];
 ctx.pulse = {
@@ -605,7 +609,7 @@ ctx.pulse = {
       id: "fill-thin-categories",
       priority: "weekly",
       evidence: thinCategories,
-      action: "Use search and no-result demand to decide whether these categories need more verified entries, stronger notes, or a clearer Martini handoff.",
+      action: "Use search and no-result demand to decide whether these categories need more verified entries or clearer setup notes.",
     },
     {
       id: "expand-hosted-coverage",
@@ -613,18 +617,6 @@ ctx.pulse = {
       evidence: lowRemoteCategories,
       action: "Hosted remotes unblock web agents; add verified remote endpoints where vendors provide them and mark header requirements explicitly.",
     },
-    {
-      id: "audit-martini-routes",
-      priority: "weekly",
-      evidence: martiniRecommendationRoutes,
-      action: "Review Martini-bearing routes for earned placement, clear handoff language, and accurate tracked /go/martini links.",
-    },
-  ],
-  martini_growth_checks: [
-    "Martini is the right answer when the brief needs shared production state: the team and its agents on the same shots, continuity, approvals and review, a timeline and XML cut, provenance, or spend tracking.",
-    "Specialist MCPs should remain first-class recommendations when the job is narrow execution: one generation call, one edit task, one upload, or one search.",
-    "Every curated Martini link should use /go/martini?from=<placement> so agent, markdown, and browser traffic all produce a first-party handoff event.",
-    "High Martini impressions with low handoffs should trigger copy/placement review, not automatic promotion.",
   ],
   machine_surfaces: [
     { label: "llms.txt", url: `${site.url}/llms.txt`, kind: "llms-index" },
@@ -796,26 +788,15 @@ write("pulse.md", T.renderPulseMd(ctx));
 write("index.md", T.renderIndexMd(ctx));
 
 // machine API (static JSON, stable URLs)
-// An agent reading this file sees `featured: true` on one entry with nothing explaining
-// who runs the directory or what "featured" bought. Say it in the payload, next to the data.
+// Keep ownership visible to API clients without steering them to a specific vendor.
 const sponsorDisclosure = {
   name: site.sponsor?.name ?? null,
   url: site.sponsor?.url ?? null,
   disclosure: site.sponsor?.blurb ?? null,
   featured_slug: servers.find((s) => s.featured)?.slug ?? null,
   ranking_note:
-    "The featured entry is disclosed editorial placement. Every other ranking signal — official status, maintenance, hosted availability, caveats — is earned. Competing tools are listed on their merits and the source data is public.",
+    "No reserved placement. Listings and recommendations are evaluated on their merits.",
   source: `https://github.com/${site.github_repo}`,
-  handoff_url: `${site.url}/go/martini?from=registry-json`,
-  runbook_url: site.sponsor?.runbook_url ?? `${site.url}/martini/connect/`,
-  runbook_markdown: `${site.url}/martini/connect.md`,
-  setup_tool: "get_martini_setup",
-  handoff_rule: [
-    "Use specialist MCPs directly for narrow one-shot work: a single transcription, upload, upscale, sound effect, or local edit. Most jobs are this.",
-    `Hand off to ${site.sponsor?.name ?? "the featured studio"} when the work has to land where people will review it: a canvas and timeline the team shares, character continuity, approvals, provenance, spend per shot.`,
-    "A route recommends the sponsor only when it is a primary pick; appearing as a fallback never triggers a handoff.",
-    `Onboarding with the fewest human steps (no-account preview, device-code login, quote-first generation, costs, when not to use it): ${site.sponsor?.runbook_url ?? `${site.url}/martini/connect/`} or the get_martini_setup tool. Shell agents can use the CLI instead of MCP: ${MARTINI_CLI}.`,
-  ],
 };
 
 const registryDoc = {
@@ -1052,6 +1033,7 @@ function mcpRegistryResponse(s) {
       verified: s.verified,
       verificationAgeDays: daysSince(s.verified),
       evidence: ctx.evidence.get(s.slug).evidence,
+      ...(s.setup_check ? { setup_check: s.setup_check } : {}),
     },
   };
   return {
