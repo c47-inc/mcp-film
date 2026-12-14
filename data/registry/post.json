@@ -923,12 +923,13 @@
       "init",
       "build",
       "render",
+      "storyboard_revise",
       "generate_image",
       "generate_video",
       "edit_caption",
       "audio_duck",
-      "inspect_review",
-      "timeline_create"
+      "inspect_render",
+      "take_promote"
     ],
     "install": {
       "claude_code": "claude mcp add vibeframe --scope project -- npx -y @vibeframe/mcp-server",
@@ -947,14 +948,14 @@
       "site": "https://vibeframe.ai"
     },
     "added": "2026-06-28",
-    "verified": "2026-10-14",
+    "verified": "2026-12-14",
     "caveats": [
-      "Provider wiring is visibly in motion (0.115.x, with Oct 2026 commits reworking providers), so pin a version.",
+      "It ships several releases a day at times (0.118.0 to 0.118.2 all landed 13 Dec 2026), and tool names have changed since October, so pin a version.",
       "Requires Node 20+, FFmpeg and Chrome/Chromium; generation needs your own provider keys (FAL_API_KEY for video, OPENAI_API_KEY for images).",
       "Use the cost gate: --max-cost refuses to start a build whose estimate exceeds your ceiling.",
       "The project frames the CLI as the runtime, so shell-capable agents may prefer direct vibe commands for long builds."
     ],
-    "notes": "Correcting the last correction: the 31 Aug note said ElevenLabs wasn't involved, based on the root README alone. The MCP server's own README (packages/mcp-server) does list ELEVENLABS_API_KEY for TTS, voice-clone, dubbing and SFX, alongside OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, XAI_API_KEY, FAL_API_KEY, RUNWAY_API_SECRET, KLING_API_KEY and an IMGBB_API_KEY or S3 upload host for image-to-video. All of them are optional. The root README's main point still holds: default narration is local Kokoro, and FFmpeg edits, scene composition, detection, timeline work and rendering all run locally for $0. Docs now link to that MCP README because it holds the full tool table. Re-checked 14 Oct 2026: the silence is over. npm @vibeframe/mcp-server is at 0.115.6 (Node >=20, bin `vibeframe-mcp`), the v0.115.6 release landed Oct 4, and a run of commits on Oct 5 moved image, TTS and transcription providers onto shared contracts and reworked dubbing. MIT, 175 stars. Pin a version, because provider wiring is visibly in motion. Requires Node 20+, FFmpeg, and Chrome/Chromium. The cost gate is real and worth using: `--max-cost` refuses to start a build whose estimate exceeds your ceiling. Claude Desktop users can skip npx entirely — the repo ships a vibeframe.mcpb extension bundle on its latest release. The project still frames the CLI as the runtime and MCP as the host surface, so shell-capable agents may prefer direct `vibe` commands for long builds."
+    "notes": "Correcting the last correction: the 31 Aug note said ElevenLabs wasn't involved, based on the root README alone. The MCP server's own README (packages/mcp-server) does list ELEVENLABS_API_KEY for TTS, voice-clone, dubbing and SFX, alongside OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, XAI_API_KEY, FAL_API_KEY, RUNWAY_API_SECRET, KLING_API_KEY and an IMGBB_API_KEY or S3 upload host for image-to-video. All of them are optional. The root README's main point still holds: default narration is local Kokoro, and FFmpeg edits, scene composition, detection, timeline work and rendering all run locally for $0. Docs now link to that MCP README because it holds the full tool table. Re-checked 14 Dec 2026: npm @vibeframe/mcp-server is at 0.118.2 (13 Dec; Node >=20, bin `vibeframe-mcp`), MIT, 185 stars, repo pushed 13 Dec. It now calls itself a media execution engine, with video as the first workload, and generate_video routes to Seedance via fal.ai, Grok, Kling, Runway or Gemini Omni. The tool surface moved: the timeline_* tools and inspect_review are gone from the README's tool table. In their place are inspect_render/inspect_project, a storyboard_* set, scene_* lint/repair tools and a take_* family for listing, extending and promoting alternate takes. Pin a version, because the surface is still moving. Requires Node 20+, FFmpeg, and Chrome/Chromium. The cost gate is real and worth using: `--max-cost` refuses to start a build whose estimate exceeds your ceiling. Claude Desktop users can skip npx entirely — the repo ships a vibeframe.mcpb extension bundle on its latest release. The project still frames the CLI as the runtime and MCP as the host surface, so shell-capable agents may prefer direct `vibe` commands for long builds."
   },
   {
     "slug": "remotion",
@@ -1291,15 +1292,15 @@
       "list_actions",
       "get_action_schema",
       "compose_workflow",
+      "compose_workflow_get_status",
       "upload_asset",
       "run_workflow_submit",
       "run_workflow_get_status",
       "cancel_workflow",
-      "list_workflow_history",
       "inspect_run",
-      "get_workflow_examples",
       "publish_workflow",
-      "save_workflow"
+      "save_workflow",
+      "generate_curl"
     ],
     "install": {
       "claude_code": "claude mcp add --transport http run-workflow https://run-workflow.adobe.io/mcp --header \"Authorization: Bearer YOUR_IMS_TOKEN\" --header \"x-api-key: YOUR_API_KEY\"",
@@ -1322,14 +1323,14 @@
       "site": "https://business.adobe.com/products/firefly-business/firefly-creative-production.html"
     },
     "added": "2026-09-01",
-    "verified": "2026-10-14",
+    "verified": "2026-12-14",
     "caveats": [
       "Enterprise-gated: it needs a Firefly Services or Creative Production entitlement, with the IMS token and API key issued by your org admin.",
       "IMS bearer tokens expire, and a 401 usually means exactly that, so expect to re-add the server rather than set it once.",
-      "Everything is async, and presigned asset URLs expire in about an hour.",
+      "Everything is async, composing included: compose_workflow returns an id you poll, and presigned asset URLs expire in about an hour.",
       "Marketing production, not editorial: packshots, spin video and composites, with preset actions limited to remove background, crop and colour grade."
     ],
-    "notes": "Enterprise-gated and priced that way: the skill itself says it needs an enterprise Adobe account with a Firefly Services or Firefly Creative Production entitlement assigned in the Admin Console, and both credentials come from your org admin rather than a developer console, so an independent filmmaker cannot connect this. Bearer tokens are IMS access tokens and expire — Adobe's FAQ says a 401 usually means exactly that, so expect to re-add the server, not set it once. Everything is async: run_workflow_submit returns a batchId and you poll run_workflow_get_status until a terminal state; on failure the skill calls inspect_run and stops rather than retrying. Presigned asset URLs expire in about an hour and break if a single character is retyped. The framing is marketing production, not editorial — the shipped starter templates are standardized packshots, 360-degree spin video and composite imagery, and the broadly available preset actions are remove background, crop and colour grade. Re-verified 14 Oct 2026: the endpoint and http transport in the .mcp.json under github.com/adobe/skills (plugins/creative-cloud/run-workflow) are unchanged, and Adobe's helpx install page still gives the same command. A 21 Sep sync of the SKILL.md renamed save_workflow_to_acp to save_workflow and documents a much larger toolset (validate_workflow, download_output, create_preset, list_batches, generate_curl and more); tools_sample now uses the current names. The separate run-featured-workflow skill was dropped in that sync. helpx.adobe.com times out for automated fetchers, so Adobe's page content was read through search excerpts, and no live handshake was possible without an org token. For conversational single-asset work on a personal Adobe account, use adobe-creativity instead."
+    "notes": "Enterprise-gated and priced that way: the skill itself says it needs an enterprise Adobe account with a Firefly Services or Firefly Creative Production entitlement assigned in the Admin Console, and both credentials come from your org admin rather than a developer console, so an independent filmmaker cannot connect this. Bearer tokens are IMS access tokens and expire — Adobe's FAQ says a 401 usually means exactly that, so expect to re-add the server, not set it once. Everything is async: run_workflow_submit returns a batchId and you poll run_workflow_get_status until a terminal state; on failure the skill calls inspect_run and stops rather than retrying. Presigned asset URLs expire in about an hour and break if a single character is retyped. The framing is marketing production, not editorial — the shipped starter templates are standardized packshots, 360-degree spin video and composite imagery, and the broadly available preset actions are remove background, crop and colour grade. Re-verified 14 Dec 2026: the endpoint is unchanged in both plugin manifests under github.com/adobe/skills (plugins/creative-cloud/run-workflow; the .mcp.json says http, the newer mcp.json says streamable-http, same URL). The plugin is now versioned (v1.0.1, 9 Dec, a sync with upstream skill 1.7.31), and the enterprise-entitlement requirement is stated verbatim in the skill. What changed since October: compose_workflow is now async too — it returns a composition_id that you poll with compose_workflow_get_status, and Adobe warns composing can take minutes. Template support widened to custom INDD and PSD files and MOGRT motion-graphics templates with CSV data merges, and 3D is limited to .usdz/.glb scenes. Featured templates are only fetched (get_featured_workflow) when you ask for one explicitly; everything else is composed from scratch. Bearer-token headers are not in the manifests, so the header form of the install command comes from Adobe's helpx page as read in October; no live handshake was possible without an org token. For conversational single-asset work on a personal Adobe account, use adobe-creativity instead."
   },
   {
     "slug": "descript",

@@ -1040,5 +1040,62 @@
       "The free video is watermarked, 40 seconds and without commercial rights; the terms say no refunds and license your content to Zebracat."
     ],
     "notes": "Checked 4 Dec 2026 against zebracat.ai/mcp, the API guide at api.zebracat.ai/docs/guides/mcp.md, the pricing page, terms, imprint and the endpoint; submitted in issue #282. https://mcp.zebracat.ai/mcp answers an anonymous initialize with 401 and a Bearer challenge pointing at protected-resource metadata; the authorization server publishes a registration endpoint, S256 PKCE and four scopes (video:read, video:write, publish:write, account:read). tools/list needs an account, so tool names are from the vendor's pages, which do not agree on a count: the MCP page and the skills repo list 54 tools in seven groups, and the API guide's table has about 107 rows including media, workflow and legacy tools. The spend gate is real as documented: generate_video without confirmed: true returns the quote and awaiting_confirmation, and nothing is spent. The exceptions are create_video with auto_generate set, which goes straight through, and clone_video, which the guide lists as price-then-confirm and the skill file says has no quote step. Which balance a call spends depends on how you connected: OAuth draws plan credits, an API key draws a separate dollar balance. Free accounts can plan over OAuth, capped at 10 plans a day. Aspect is vertical, horizontal or square, despite the submission's vertical-only description; export is 1080p. Length limits disagree across the pricing page: the comparison table gives 2 minutes on the entry plan and 5 above it, and the top plan's card says up to 10 minutes. Plans: Cat Mode $39 a month or $23 billed yearly (15 videos, 350 animation credits), Super Cat $99 or $59 (40 videos, 1,400), Unlimited Cat $199 or $119 (3,600 credits), Enterprise from $599. The MCP page's own free terms contradict the pricing page, with a card saying about 60 seconds and a footer offering a 7-day trial. Character swap and motion graphics need a paid plan. Publishing covers TikTok, Instagram, YouTube and Facebook among other platforms, posts immediately unless schedule_time is set, and needs the accounts connected in the dashboard first. Models named on the MCP page are Seedance 2.5, Google Veo and Kling 3.0 for video and Nano Banana 2 for images; the voice provider is not named. An API key may run 3 videos at once. Credit expiry and rollover are not stated. Zebracat AI UG (haftungsbeschränkt) is a German company at the Merantix AI Campus in Berlin; the terms are under German law. In the official MCP Registry as ai.zebracat/zebracat since 2 Dec 2026; the repo holds MIT-licensed agent skills, and the server is closed."
+  },
+  {
+    "slug": "freebeat",
+    "name": "Freebeat MCP",
+    "vendor": "Freebeat",
+    "official": true,
+    "category": "video-generation",
+    "featured": false,
+    "tagline": "Freebeat's hosted remote: hand an agent a song and get back a directed, beat-synced music video.",
+    "description": "Freebeat's own hosted MCP starts the same director agent a user gets on freebeat.ai. It listens to the track, plans the video, generates every shot and cuts it, and there are sibling tools for dance and animated lyric videos. The agent can watch the session and talk into it, set auto mode to pause where taste matters, and must pass a credit ceiling before anything bills. For a filmmaker-agent it is the music-video and lyric-video lane, plus song, image and short-clip generation on the same credits.",
+    "capabilities": [
+      "music-video",
+      "lyrics",
+      "music-generation",
+      "image-to-video",
+      "text-to-image",
+      "cost-gates",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "upload_audio",
+      "generate_music",
+      "generate_music_video",
+      "generate_lyric_video",
+      "quote_generation",
+      "get_credit_balance",
+      "get_task_status",
+      "get_task_result",
+      "get_video_session",
+      "send_video_agent_message",
+      "upload_image"
+    ],
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://freebeat.ai/api/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "OAuth sign-in with a Freebeat account (https://freebeat.ai); no API key is needed for the hosted server"
+    },
+    "pricing": "credits",
+    "pricing_note": "Spends the same Freebeat account credits at the same rates as the web app; plan prices were not verified.",
+    "links": {
+      "repo": "https://github.com/freebeatfit/freebeat-plugin",
+      "docs": "https://freebeat.ai/mcp-doc",
+      "site": "https://freebeat.ai"
+    },
+    "added": "2026-12-14",
+    "verified": "2026-12-14",
+    "caveats": [
+      "Standard accounts get 10-15 seconds of song per music video; only VIP accounts go up to 360 seconds, and the default is the first 15 seconds.",
+      "Runs take 15-60 minutes and bill in stages, planning included, so the max_credits ceiling does not cap a whole run.",
+      "The remote server cannot read your disk: songs and photos go in as public links, chat attachments or via the separate Freebeat CLI."
+    ],
+    "notes": "Verified 14 Dec 2026 against the vendor's plugin repo (github.com/freebeatfit/freebeat-plugin, created 11 Nov 2026, last pushed 6 Dec, with Cursor marketplace packaging) and its skill files. The endpoint was probed: https://freebeat.ai/api/mcp answers an anonymous initialize with 401, and its OAuth protected-resource metadata lists scopes freebeat:generate and freebeat:read. No tools were run, so tool names come from the skills, not a live tools/list. freebeat.ai/mcp-doc rate-limited the fetch (429), so nothing here is from that page. The core is generate_music_video: give it a music_id from upload_audio or generate_music and it runs Freebeat's director agent end to end. Treat the prompt carefully, because the vendor says every word of it becomes an instruction the agent builds. auto_mode is required; false makes the agent stop for your choices, and get_video_session / send_video_agent_message let your agent read the run and steer it. Spending is gated, but not capped: every paid call needs either a user-approved max_credits at or above the quote_generation figure or an explicit accept_unknown_cost, yet agents charge in stages and the skill says neither mode caps the whole run. The song window is the real limit: 10-15 seconds on standard accounts, up to 360 seconds on VIP, defaulting to the first 15 seconds. Output is 720p or 1080p in 16:9, 9:16, 1:1, 4:3 or 3:4. A remove_watermark option exists; which plans honour it was not verified. There is an older stdio package, npm freebeat-mcp (0.1.4, last published Jul 2026, FREEBEAT_API_KEY), but its GitHub repo now 404s; use the hosted remote. Rights to generated music and video were not checked against Freebeat's terms; read them before commercial use."
   }
 ]
