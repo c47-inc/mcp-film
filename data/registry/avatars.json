@@ -9,7 +9,7 @@
     "tagline": "Hosted MCP for avatar videos, lipsync, and 175-language video translation.",
     "description": "HeyGen's official hosted MCP endpoint lets agents create and manage HeyGen videos with no local install and no API key — auth is a one-time OAuth flow tied to your HeyGen account. The published tool surface spans Video Agent one-prompt and multi-turn generation, video translation with lip-sync (175+ languages), lipsync jobs, avatar groups and looks, templates, voice design and cloning, music and SFX search, AI clipping of long footage, filler-word removal, brand kits and glossaries, and batches of up to 100 videos, translations, or lipsyncs per request.",
     "capabilities": ["avatar-video", "lip-sync", "video-translation", "digital-twin", "voice-library", "ai-clipping", "batch-processing"],
-    "tools_sample": null,
+    "tools_sample": ["create_video_agent", "create_video_from_avatar", "create_video_translation", "create_lipsync", "create_ai_clipping", "text_to_video", "create_filler_word_removal"],
     "install": {
       "claude_code": "claude mcp add --transport http heygen https://mcp.heygen.com/mcp/v1/",
       "remote_url": "https://mcp.heygen.com/mcp/v1/",
@@ -17,15 +17,16 @@
     },
     "auth": { "type": "oauth", "env_var": null, "key_url": "One-time browser OAuth tied to your HeyGen account" },
     "pricing": "credits",
-    "links": { "repo": null, "docs": "https://developers.heygen.com/mcp/overview", "site": "https://www.heygen.com/model-context-protocol" },
+    "pricing_note": "MCP is on every plan and spends the plan's own credits, with no separate charge. Free is 3 watermarked videos a month; Creator is $29 a month with 600 credits, Pro $49 with 1,000.",
+    "links": { "repo": null, "docs": "https://developers.heygen.com/docs/mcp/overview", "site": "https://www.heygen.com/model-context-protocol" },
     "added": "2026-06-11",
-    "verified": "2026-10-20",
+    "verified": "2026-12-12",
     "caveats": [
       "Hosted only: HeyGen's own local repo 404s and the community fork is gone, so the remote is the only maintained route.",
       "Generation consumes plan credits; there is no API key, only a one-time browser OAuth.",
-      "Tool names are not published, so the surface described comes from the docs."
+      "HeyGen calls MCP fine for a first test: it spends web-plan credits, and apps or automation tools such as Make and n8n cannot use its sign-in."
     ],
-    "notes": "Endpoint, OAuth flow and plan terms re-confirmed against HeyGen's own MCP docs on 2026-10-20: unchanged, available on all HeyGen plans, generation consumes plan credits, no API key. There is still no local option: HeyGen's own heygen-com/heygen-mcp still 404s, and the community fork this entry used to recommend (sbroenne/heygen-mcp) has 404'd too — its PyPI package heygen-mcp-sbroenne is still installable but frozen at 0.3.1 from 2026-01-31 with its source gone, so treat it as abandoned. The hosted remote is the only maintained route. HeyGen's official Agent Skills (heygen-com/skills) remain active — 506 stars but last pushed 2026-07-14, so attention keeps growing while commits stopped three months ago."
+    "notes": "Re-checked 2026-12-12 against HeyGen's MCP overview, which now publishes the tool reference: 102 named tools across Video Agent, avatar video, templates, translation, lipsync, AI clipping, batches, avatars, brand kits, voices and the HeyGen Video model. The anonymous probe still gets a 401 with OAuth metadata, so the names come from that page, not from tools/list. Still available on all HeyGen plans, generation consumes plan credits, no API key. HeyGen's own docs index says MCP suits small trials and sends anything at scale to the API with an API key, which bills to separate API plans. Through MCP, text_to_video, image_to_video and reference_to_video take 5 to 30 seconds, and a duration of auto picks 8 to 15, so set the length explicitly for a longer clip. create_video_from_avatar defaults to the Avatar IV engine until 2027-01-01 and to Avatar 6 from then, so pin `engine` if a series has to match across the new year. Cinematic Avatar is plan-gated and fails with plan_upgrade_required on plans without it. Paying yearly gets two months free; Business is $149 a month plus $20 a seat, with 1,500 credits. There is still no local option: HeyGen's own heygen-com/heygen-mcp still 404s, and the community fork this entry used to recommend (sbroenne/heygen-mcp) has 404'd too — its PyPI package heygen-mcp-sbroenne is still installable but frozen at 0.3.1 from 2026-01-31 with its source gone, so treat it as abandoned. The hosted remote is the only maintained route. HeyGen's official Agent Skills (heygen-com/skills) are active again: 605 stars, last pushed 2026-12-08."
   },
   {
     "slug": "synthesia",
