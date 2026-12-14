@@ -65,7 +65,7 @@
     "title": "DaVinci Resolve MCP: Blackmagic's built-in server vs the community bridges",
     "summary": "Blackmagic's server built into Resolve Studio 21.1 against two community bridges, both of which have reached the free edition.",
     "slugs": ["davinci-resolve-studio", "davinci-resolve", "davinci-resolve-ai-bridge"],
-    "verdict": "On Studio 21.1, try the built-in server in a test project first. For offline work, the advanced community server created and read back a .drp timeline in our test. On macOS Free 21.1.2.10 the AI Bridge maintainer verified the Lua path. Its Free 21.2.0.6 report covers startup and status only. Our own AI Bridge test listed 46 tools through two launchers. We did not run either bridge against a live Resolve project.",
+    "verdict": "On Studio 21.1, try the built-in server in a test project first. On macOS Free 21.1.0.17, AI Bridge edited a live marker through Lua and captured a composite frame. For offline work, the other community server wrote a .drp that Resolve opened. Check both track lengths and the picture after import. Our 36-frame video cut left 3,664 frames of audio, and we had to replace the source to get the picture back.",
     "choose_if": {
       "davinci-resolve-studio": "You already run Resolve Studio 21.1 or later and want the first-party path, accepting that its tools are documented only in the reference manual.",
       "davinci-resolve": "You want the widest documented tool coverage, on macOS, Windows or Linux, or you are on a Resolve build older than 21.1. It also ships an optional offline server that edits .drp/.drt/.drx files with no Resolve running.",

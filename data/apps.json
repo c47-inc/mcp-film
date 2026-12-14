@@ -9,7 +9,7 @@
     "versions": {
       "davinci-resolve-studio": "Resolve Studio 21.1 or later. Not in the free edition.",
       "davinci-resolve": "Resolve 18.5 or later: Studio through external scripting, the free edition through the project's in-app bridge on 21.0.x.",
-      "davinci-resolve-ai-bridge": "Free or Studio. On macOS Free 21.1.2.10 use Lua. The vendor checked startup and status only on 21.2.0.6."
+      "davinci-resolve-ai-bridge": "Free or Studio. We edited a marker with Lua on macOS Free 21.1.0.17. The maintainer tested Lua edits on 21.1.2.10 and startup and status only on 21.2.0.6."
     },
     "intro": "Studio 21.1 includes a native MCP server. On the Free edition, match the bridge and scripting language to the installed build. Listing tools alone cannot confirm that a live timeline is reachable."
   },

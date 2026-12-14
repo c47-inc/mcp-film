@@ -34,6 +34,9 @@ export const authLabel = (s) => AUTH_LABEL[s.auth?.type] ?? s.auth?.type ?? "unk
 // server markdown twin already carries a **Status:** line.
 export const STATUS_LABEL = { dead: "Dead", archived: "Archived", deprecated: "Deprecated" };
 export const isInactive = (s) => Boolean(s?.status && STATUS_LABEL[s.status]);
+export const recentSetupChecks = (servers) => servers
+  .filter((s) => !isInactive(s) && s.setup_check)
+  .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name));
 export const statusLabel = (s) => (isInactive(s) ? STATUS_LABEL[s.status] : "Active");
 export const statusBlurb = (s) => ({
   dead: "This server is dead: the endpoint, package or upstream API it wrapped no longer exists. The listing stays so old links and configs resolve to an explanation.",

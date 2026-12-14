@@ -214,11 +214,14 @@ const verifiedLabel = new Date(`${latestVerified}T00:00:00Z`).toLocaleDateString
   year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
 });
 const home = read("dist/index.html");
-const expectedTests = registry.servers.filter((s) => !s.status && s.setup_check?.level === "workflow_tested")
-  .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name))
+const allChecks = registry.servers.filter((s) => !s.status && s.setup_check)
+  .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name));
+const expectedTests = allChecks.filter((s) => s.setup_check.level === "workflow_tested")
   .slice(0, 4).map((s) => s.slug);
 const testLinks = [...home.matchAll(/href="\/mcps\/([^/]+)\/#setup-check" class="tested-link"/g)].map((m) => m[1]);
 check("latest workflow tests", JSON.stringify(testLinks) === JSON.stringify(expectedTests) ? null : "homepage test order or scope");
+const listedChecks = [...read("dist/about/index.html").matchAll(/href="\/mcps\/([^/]+)\/#setup-check"/g)].map((m) => m[1]);
+check("all active setup checks", JSON.stringify(listedChecks) === JSON.stringify(allChecks.map((s) => s.slug)) ? null : "missing or misordered setup link on About");
 for (const file of ["index.html", "about/index.html", "stack/index.html", "for-agents.md", "llms.txt", "clients.md",
   "api/recommendations.json", "api/playbooks.json", "api/pulse.json", "router.md", "mcps/martini.md"]) {
   check(`${file} has no reserved placement`, /featured studio|featured listing|martini_handoff|martini_growth_checks|\/go\/martini|home-featured/i.test(read(`dist/${file}`)) ? "vendor promotion" : null);
