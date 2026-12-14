@@ -546,8 +546,12 @@ for (const slug of ["blender-lab-mcp", "davinci-resolve", "davinci-resolve-ai-br
 const fc = registry.servers.find((s) => s.slug === "filmcraft");
 assert.ok(fc.install.claude_code.endsWith(" --demo") && fc.install.stdio_command.endsWith(" --demo"));
 assert.match(checks.filmcraft.steps.map((s) => s.command).join("\n"), /--bridge 127\.0\.0\.1:9886/);
-assert.equal(checks["davinci-resolve-ai-bridge"].level, "connection_tested");
+const liveResolve = checks["davinci-resolve-ai-bridge"];
+assert.equal(liveResolve.level, "workflow_tested");
+assert.match(liveResolve.scope, /Lua/i);
+assert.match(liveResolve.steps.map((s) => s.text).join(" "), /resolve_status.*add_marker.*delete_marker.*timeline_frame/);
 assert.match(checks["davinci-resolve"].scope, /offline/i);
+assert.match(checks["davinci-resolve"].steps.map((s) => s.text).join(" "), /trim_clip.*ReplaceClip/);
 assert.equal(checks.martini.level, "connection_tested");
 assert.ok(checks.martini.steps.some((s) => s.command?.includes(shell.agent_steps[4].run)));
 console.log(`✓ setup evidence agrees across the directory and tools (${Object.keys(checks).length} records)`);

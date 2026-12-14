@@ -1,10 +1,11 @@
-import { esc, layout } from "./_shared.mjs";
+import { esc, layout, nice, recentSetupChecks } from "./_shared.mjs";
 import { codeBlock } from "./server.mjs";
 import { changeLog } from "./changes.mjs";
 
 // ------------------------------------------------------------- about/submit
 export const renderAbout = (ctx) => {
   const { site } = ctx;
+  const checks = recentSetupChecks(ctx.servers);
   const body = `
 <section class="page-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <span>About</span></p>
@@ -28,6 +29,9 @@ export const renderAbout = (ctx) => {
   <h2 id="setup-checks">What we tested</h2>
   <p><strong>Documentation checked</strong> means a curator checked the setup instructions. <strong>Connection tested</strong> means we connected and listed tools or made a read-only request over the named interface. <strong>Workflow tested</strong> means we checked a result in a test project or scene. A <strong>compatibility warning</strong> calls out a specific limitation. Each test names its version, date and scope.</p>
   <p>Automated checks run separately. A package can exist or a login page can answer even when the app is unreachable. The homepage shows recent workflow tests by date, with ties sorted by name.</p>
+  ${checks.length ? `<ul class="agents-list">
+    ${checks.map(({ slug, name, setup_check: check }) => `<li><a href="/mcps/${esc(slug)}/#setup-check">${esc(name)}</a> · ${check.level === "workflow_tested" ? "Workflow tested" : "Connection tested"} · ${esc(check.scope)} · ${nice(check.date)}</li>`).join("\n    ")}
+  </ul>` : ""}
 
   <h2>Open source</h2>
   <p>The whole site — data, generator, meta-MCP server, automation — is MIT licensed. Fork it, build on the data, or <a href="/submit/">add what we're missing</a>.</p>

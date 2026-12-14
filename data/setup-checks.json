@@ -81,10 +81,10 @@
     "level": "workflow_tested",
     "date": "2026-12-14",
     "platform": "macOS 27.2.1 · Apple silicon",
-    "version": "DaVinci Resolve MCP 9.0.0",
-    "scope": "Offline .drp only",
-    "outcome": "Created a .drp archive and read its timeline in a fresh process. Live Resolve was outside the test.",
-    "warning": "The installer reported an unavailable scripting API in isolation. Opening the archive in Resolve and editing a live timeline remain unverified.",
+    "version": "DaVinci Resolve MCP 9.0.0 · Resolve Free 21.1.0.17",
+    "scope": "Offline .drp import and repair",
+    "outcome": "The advanced server wrote a .drp and a fresh process read it. Resolve imported it. A separate audio trim and source replacement gave us a 36-frame timeline with the expected picture at frame 12.",
+    "warning": "A 36-frame video cut left 3,664 frames on the audio track. The corrected archive still showed Media Offline until we replaced the source. We did not test this package’s live Python controls.",
     "source": "https://github.com/samuelgursky/davinci-resolve-mcp",
     "steps": [
       {
@@ -97,19 +97,27 @@
         "command": "npx davinci-resolve-mcp setup --clients manual"
       },
       {
-        "title": "Verify the target",
-        "text": "Read the timeline name from a test archive or a disposable live project. If setup reports a scripting API error, resolve it before attempting any live edit."
+        "title": "Check both tracks",
+        "text": "In the advanced server use drp with action add_media_clip, a disposable 48-frame H.264 clip at 24 fps, its measured source specs and durationFrames 36. Write a new archive. In our test the video was 36 frames but the linked audio kept the template length."
+      },
+      {
+        "title": "Trim the audio in a copy",
+        "text": "For this one-clip fixture, use drp with action trim_clip, trackType audio, track 1, clipIndex 0 and newDuration 36. Supply the first archive as drpPath and a new outputPath. Import the copy into a local test project and check both tracks end at 36 frames."
+      },
+      {
+        "title": "Inspect a frame",
+        "text": "Check the actual picture at frame 12. If it says Media Offline, verify the intended file. RelinkClips failed on our fixture. Using ReplaceClip on the test Media Pool item with the exact source path restored the picture. Confirm the source and frame again before export."
       }
     ]
   },
   "davinci-resolve-ai-bridge": {
-    "level": "connection_tested",
+    "level": "workflow_tested",
     "date": "2026-12-14",
     "platform": "macOS 27.2.1 · Apple silicon",
-    "version": "Resolve AI Bridge 1.14.5",
-    "scope": "Local MCP server only",
-    "outcome": "Both the generated Python launcher and the npx server listed the same 46 tools. No live Resolve calls were made.",
-    "warning": "On macOS the maintainer verified Lua on Free 21.1.2.10. Python was unavailable on that build. On Free 21.2.0.6 the published check covered startup and status only.",
+    "version": "Resolve AI Bridge 1.14.5 · Resolve Free 21.1.0.17",
+    "scope": "Live Lua marker edit and frame check",
+    "outcome": "Both launchers listed 46 tools. Through the Lua bridge we added a marker at frame 12 of a 48-frame timeline, read it back and removed it. On a second project we captured a composite frame before and after replacing offline media.",
+    "warning": "The server listed tools even with the bridge stopped. On an imported timeline, project_health returned zero warnings while the composite showed Media Offline. Inspect a frame before trusting the edit.",
     "source": "https://github.com/flamexnreal/davinci-resolve-ai-bridge-mcp/blob/main/docs/COMPATIBILITY.md",
     "steps": [
       {
@@ -119,12 +127,20 @@
       },
       {
         "title": "Start the bridge inside Resolve",
-        "text": "In a test project on newer macOS Free builds, choose Workspace → Scripts → Resolve AI Bridge → Start AI Bridge (Lua). Repeat each session. Check the compatibility table for your build."
+        "text": "Start in a disposable local project with a two-second clip at 24 fps. On supported macOS Free builds choose Workspace → Scripts → Resolve AI Bridge → Start AI Bridge (Lua). We used the maintainer’s Workspace → Console fallback to run ResolveLua.lua from an isolated install. Start the bridge each session."
       },
       {
         "title": "Verify the live connection",
-        "text": "Use the generated client entry or the following stdio launcher after installation. In the MCP client call resolve_status and check the expected project before editing.",
+        "text": "Use the generated client entry or this stdio launcher after installation. Call resolve_status. Confirm it reports an online connection through Lua and names the expected project and timeline. Stop if either name differs.",
         "command": "npx -y davinci-resolve-ai-bridge-mcp --serve"
+      },
+      {
+        "title": "Verify a reversible edit",
+        "text": "Call timeline_overview on the test clip. Confirm the timeline is 48 frames and offset 12 is free. Use add_marker with frame 12 and a unique name. Check that exact marker, remove only it with delete_marker and confirm the count returns to baseline."
+      },
+      {
+        "title": "Check the picture",
+        "text": "For timeline_frame use mode composite and the absolute frame number, start_frame plus 12. Check the returned image against the source. A successful call can return the editor’s Media Offline screen."
       }
     ]
   },

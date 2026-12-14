@@ -1,11 +1,10 @@
-import { avatar, browseSort, card, esc, isInactive, layout, nice } from "./_shared.mjs";
+import { avatar, browseSort, card, esc, layout, nice, recentSetupChecks } from "./_shared.mjs";
 
 // --------------------------------------------------------------------- home
 export const renderHome = (ctx) => {
   const { site, categories, servers } = ctx;
-  const tested = servers
-    .filter((s) => !isInactive(s) && s.setup_check?.level === "workflow_tested")
-    .sort((a, b) => b.setup_check.date.localeCompare(a.setup_check.date) || a.name.localeCompare(b.name))
+  const tested = recentSetupChecks(servers)
+    .filter((s) => s.setup_check.level === "workflow_tested")
     .slice(0, 4);
   const newest = [...servers]
     .sort((a, b) =>
@@ -125,7 +124,7 @@ export const renderHome = (ctx) => {
   ${tested.length ? `<div class="tested-list">
     <h2 class="feature-eyebrow">Recently tested workflows</h2>
     ${testedHtml}
-    <a class="tested-policy" href="/about/#setup-checks">How we test</a>
+    <a class="tested-policy" href="/about/#setup-checks">All setup checks and how we test</a>
   </div>` : ""}
   <div class="agent-callout">
     <div class="feature-eyebrow">For agents</div>
