@@ -242,7 +242,7 @@
     "tagline": "Drive ComfyUI as a live image, video, audio, and workflow workbench from your agent.",
     "description": "TypeScript MCP server plus Claude Code plugin for ComfyUI: generate assets, execute and author workflows, manage models and custom nodes, inspect outputs, and edit the live graph. A sidebar Agent Panel turns ComfyUI itself into an agent surface while the MCP server supplies model-family skills, installer packs, and paid-credit guardrails. Runs against local, LAN, VPS, or Comfy Cloud instances.",
     "capabilities": ["workflow-execution", "image-generation", "video-generation", "audio-generation", "live-graph-editing", "model-management", "lora-training", "agent-panel"],
-    "tools_sample": ["generate_image", "enqueue_workflow", "build_workflow", "visualize_workflow", "view_image", "search_models", "install_nodes", "train_lora", "deploy_pod", "list_packs"],
+    "tools_sample": ["generate_image", "enqueue_workflow", "create_workflow", "visualize_workflow", "queue", "download_model", "search_custom_nodes", "list_packs", "comfy_cli", "kitchen"],
     "install": {
       "claude_code": "Inside Claude Code: /plugin marketplace add artokun/comfyui-mcp then /plugin install comfy",
       "remote_url": null,
@@ -252,14 +252,14 @@
     "pricing": "free",
     "links": { "repo": "https://github.com/artokun/comfyui-mcp", "docs": "https://comfyui-mcp.artokun.io/docs", "site": "https://registry.comfy.org/nodes/comfyui-agent-panel" },
     "added": "2026-06-11",
-    "verified": "2026-10-15",
+    "verified": "2026-12-14",
     "caveats": [
-      "Maintenance is limited per the README, so pin an exact version and do not count on new model-family support landing quickly.",
-      "The nine generation modes collapsed into one action-parameterised tool at 0.50.0, so configs that call generate_video will break.",
+      "Needs Node 22.14+ (22.x) or 24+ since a native SQLite dependency arrived; Node 20 and 23 fail. Pin an exact version.",
+      "Most of the tool surface is now action-parameterised (queue, download_model, comfy_cli), so configs written against older tool names will break.",
       "--tunnel exposes it publicly over cloudflared, which is a decision, not a convenience.",
       "Requires ComfyUI running, and COMFYUI_API_KEY switches the target to Comfy Cloud."
     ],
-    "notes": "Re-checked 15 Oct 2026: npm comfyui-mcp 0.52.206, repo pushed 14 Oct, MIT, 825 stars (715 in Sep). The release cadence has slowed — the README now says 'limited maintenance has resumed', with releases focused on verified critical fixes and no broad feature roadmap — so pin an exact version and don't count on new model-family support landing quickly. The README contradicts itself on counts (38 tools in the body, 178 in the intro). The tool surface was consolidated, not grown: the README now claims 38 tools, 42 AI skills and 56 installer packs, against 178 tools in August, because the nine generation modes (image, audio, video, 3d, controlnet, ip_adapter, regenerate, upscale, remove_background) collapsed into one action-parameterised tool at 0.50.0. Prompts and configs that called generate_audio or generate_video will break. The vendor's own docs disagree on its name — the tool page says generate_image, the llms.txt index says generate — so probe the live tool list before scripting against it. Backends beyond Claude: ChatGPT and Gemini on subscription, Ollama fully offline, DeepSeek/GLM/Kimi via OpenRouter. COMFYUI_API_KEY switches the target to Comfy Cloud instead of a local instance. --http binds a token-authed HTTP server (COMFYUI_MCP_HTTP_TOKEN); --tunnel exposes it publicly over cloudflared, which is a decision, not a convenience. Heavier than shawnrushefsky/comfyui-mcp but far more filmmaker-useful for local video/audio workflows."
+    "notes": "Re-checked 14 Dec 2026: npm comfyui-mcp 0.52.208 (12 Dec), repo pushed 12 Dec, MIT, 1,010 stars (825 in Oct). The 'limited maintenance' line has gone from the README and releases are steady again. The requirement that bites is Node: since a native SQLite dependency arrived, it needs Node 22.14+ on the 22 line or 24+ (Node-API 10), so Node 20 and 23 fail. The README claims 38 tools, 42 skills and 13 one-command installer packs (WAN, LTX-2.3, Qwen, Z-Image, Ideogram 4 and others). Most tools are now action-parameterised — queue, download_model (HuggingFace and Civitai search and fetch), comfy_cli wrapping the official CLI, kitchen for GPU speed paths — and the August-era names (build_workflow, search_models, install_nodes, train_lora, deploy_pod) are gone, so configs written against them will break. LoRA training survives as skills, not a tool, and RunPod is a one-click pod template plus a `connect` tunnel rather than a deploy tool. The README itself sends GPU-less users to Comfy-Org's own Comfy Cloud MCP. Backends beyond Claude: ChatGPT and Gemini on subscription, Ollama fully offline, DeepSeek/GLM/Kimi via OpenRouter. COMFYUI_API_KEY switches the target to Comfy Cloud instead of a local instance. --http binds a token-authed HTTP server (COMFYUI_MCP_HTTP_TOKEN); --tunnel exposes it publicly over cloudflared, which is a decision, not a convenience. Heavier than shawnrushefsky/comfyui-mcp but far more filmmaker-useful for local video/audio workflows."
   },
   {
     "slug": "tripo",
