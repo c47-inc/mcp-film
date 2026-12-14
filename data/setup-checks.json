@@ -132,15 +132,19 @@
     "level": "connection_tested",
     "date": "2026-12-14",
     "platform": "macOS 27.2.1 · Apple silicon",
-    "version": "Martini CLI 0.6.0 · Claude Code 2.1.332",
-    "scope": "Signed-in CLI · hosted sign-in discovery only",
-    "outcome": "The CLI listed models, inspected one and returned an empty project search. Offline, it identified a PNG and a two-second video. Both hosted endpoints returned OAuth challenges.",
-    "warning": "Claude Code reached the authentication step. A new browser sign-in, authenticated MCP tool calls, project edits and paid generation were outside this test.",
+    "version": "Martini CLI 0.6.0 · MCP TypeScript SDK 1.32.2 · Claude Code 2.1.332",
+    "scope": "New account · hosted MCP and CLI",
+    "outcome": "After email signup on the homepage, /mcp listed 108 tools and /mcp-core listed 93. Both connectors and the CLI returned two models on request. We opened no project and spent no credits.",
+    "warning": "In a fresh browser, signup inside the connector failed twice before an email arrived. Sign up on the Martini homepage first. We tested hosted calls with the SDK. Claude Code was checked through the sign-in prompt only.",
     "source": "https://www.martini.film/docs/mcp",
     "steps": [
       {
-        "title": "Choose a client",
-        "text": "For Claude Code, register the hosted connector below, open /mcp and complete browser sign-in. List tools and request get_models. The /mcp-core profile omits direct generation."
+        "title": "Create the account first",
+        "text": "At https://www.martini.film/ choose Sign up, verify your email and set a password. If you land on Add olives to start, return to your client. You can check the connection without paying or creating a project."
+      },
+      {
+        "title": "Verify hosted MCP",
+        "text": "Register the connector below. In Claude Code open /mcp. Authorize the client in the same browser where you signed up. List tools, then ask get_models for up to two generate-still models. Stop when you see model records. The narrower /mcp-core profile omits direct generation."
       },
       {
         "title": "Alternatively, verify the CLI",

@@ -406,6 +406,8 @@ for (const r of [shell, noShell]) {
   assert.equal(r.links.signup, "https://www.martini.film/?ref=mcp-film");
   assert.ok(r.human_steps.length <= 3, `human steps: ${r.human_steps.length}`);
   assert.ok(r.human_steps[0].includes("https://www.martini.film/?ref=mcp-film"));
+  assert.equal(r.states[0].next_action, r.human_steps[0]);
+  assert.match(r.states[0].recovery, /homepage.*same browser/i);
   assert.equal(r.links.restricted_mcp_endpoint, "https://www.martini.film/mcp-core");
   // The quote contract, not the single-approval shortcut, is the documented path.
   const calls = r.generation_contract.steps.map((s) => s.call);
@@ -440,12 +442,21 @@ assert.match(noShell.agent_steps[0].run, /Connectors → Add custom connector/);
 assert.equal(noShell.states[1].actor, "human");
 assert.ok(noShell.human_steps.some((h) => /OAuth 2\.1 browser sign-in/.test(h)));
 assert.equal(noShell.agent_steps[1].run, "get_models");
+assert.match(noShell.agent_steps[1].then, /stop here/i);
+for (const path of ["dist/martini/connect/index.html", "dist/martini/connect.md"]) {
+  const guide = read(path);
+  assert.ok(guide.includes(noShell.human_steps[0]));
+  assert.ok(guide.includes(noShell.states[0].recovery));
+}
 const browserAgent = await call("get_martini_setup", { client: "chatgpt", can_open_browser: true });
 assert.equal(browserAgent.states[1].actor, "agent");
 assert.ok(browserAgent.agent_steps[0].run.includes("https://www.martini.film/docs/mcp"));
 const cc = await call("get_martini_setup", { client: "claude_code" });
 assert.equal(cc.agent_steps[0].run, "claude mcp add --transport http --scope user martini https://www.martini.film/mcp");
-assert.equal((await call("get_martini_setup", {})).client, "other");
+const genericSetup = await call("get_martini_setup", {});
+assert.equal(genericSetup.client, "other");
+assert.match(genericSetup.states[1].next_action, /\/mcp-core.*get_models/);
+assert.doesNotMatch(JSON.stringify(genericSetup), /answers HTML/);
 assert.equal((await call("get_martini_setup", { client: "vscode" })).client, "other");
 assert.ok(size(shell) < 9000 && size(noShell) < 9000, `runbook sizes ${size(shell)} / ${size(noShell)}`);
 // Appearing in a relevant route never appends an advertisement.

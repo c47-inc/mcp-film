@@ -936,7 +936,7 @@ const MARTINI_CONNECT = {
   cursor: { how: "ui", run: `Follow the Cursor page under ${MARTINI_DOCS.mcp} (Streamable HTTP, URL ${MARTINI_MCP_URL})`, note: "OAuth sign-in happens in the browser." },
   codex: { how: "ui", run: `Follow the Codex page under ${MARTINI_DOCS.mcp} (Streamable HTTP, URL ${MARTINI_MCP_URL})`, note: "OAuth sign-in happens in the browser." },
   gemini_cli: { how: "ui", run: `Follow the Gemini CLI page under ${MARTINI_DOCS.mcp} (Streamable HTTP, URL ${MARTINI_MCP_URL})`, note: "OAuth sign-in happens in the browser." },
-  other: { how: "ui", run: `Add ${MARTINI_MCP_URL} as a Streamable HTTP MCP server (setup pages for OpenClaw, Hermes and generic clients under ${MARTINI_DOCS.mcp})`, note: "OAuth 2.1 browser sign-in. Do not use /mcp-core: it still answers HTML, not JSON-RPC." },
+  other: { how: "ui", run: `Add ${MARTINI_MCP_URL} as a Streamable HTTP MCP server (setup pages for OpenClaw, Hermes and generic clients under ${MARTINI_DOCS.mcp})`, note: "Use browser OAuth. The narrower /mcp-core endpoint also supports get_models and omits direct generation." },
 };
 
 const MARTINI_GENERATION_CONTRACT = {
@@ -978,16 +978,16 @@ export function martiniSetup(args = {}) {
   const connect = MARTINI_CONNECT[client];
 
   const human = [
-    `Sign in or create an account at ${MARTINI_DOCS.signup}. MCP and CLI are available on every plan.`,
+    `Sign in at ${MARTINI_DOCS.signup} first. New users should choose Sign up on the homepage, verify their email and set a password. At “Add olives to start”, return to the client. No purchase or project is required for a model check.`,
   ];
   const agent = [];
   const states = [
     {
       state: "needs_account",
       actor: "human",
-      next_action: `Sign up at ${MARTINI_DOCS.signup} (Bar: ${MARTINI_DOCS.bar}). No invite code.`,
+      next_action: human[0],
       completion_check: hasShell ? "`martini whoami` prints the account" : "The MCP connector's OAuth sign-in completes and `get_models` answers",
-      recovery: "Re-open the signup link; an existing account just signs in.",
+      recovery: "If signup inside the connector fails, finish signup on the Martini homepage and restart authorization in the same browser.",
     },
   ];
 
@@ -1013,8 +1013,8 @@ export function martiniSetup(args = {}) {
   } else {
     agent.push(
       { step: 1, run: connect.run, expect: canOpenBrowser ? "Connector added; complete the OAuth 2.1 sign-in in the browser yourself" : "Connector added; the human completes the OAuth 2.1 sign-in in the browser", then: "step 2" },
-      { step: 2, run: "get_models", expect: "A model list without opening a project", then: "step 3" },
-      { step: 3, run: "get_projects", expect: "Accessible projects, possibly empty", then: "Follow generation_contract: create_project (visibility private for confidential work) → create_canvas → get_balance → create_nodes → generate_nodes quote → human approval → generate_nodes with planHash → wait_for_jobs." },
+      { step: 2, run: "get_models", expect: "A model list without opening a project", then: "Stop here for a connection check. Continue only for requested project work." },
+      { step: 3, run: "get_projects", expect: "Accessible projects, possibly empty", then: "Confirm the intended project, sharing settings and workspace. Follow generation_contract only if generation was requested." },
     );
     if (connect.how === "ui") human.push(`Add the connector in ${client === "other" ? "your client" : client.replace("_", " ")}: ${connect.run}.`);
     human.push(canOpenBrowser
@@ -1056,7 +1056,7 @@ export function martiniSetup(args = {}) {
 
   const summary = hasShell
     ? "Install the CLI, have the account holder approve device login and verify access with a read-only model query. Project selection and generation are separate steps."
-    : `Have the human create an account and add ${MARTINI_MCP_URL} as an MCP connector in ${client === "other" ? "their client" : client.replace("_", " ")}; after the OAuth sign-in, check the connection with get_models, then generate quote-first.`;
+    : `Sign in on the Martini homepage first. Add ${MARTINI_MCP_URL} as a connector in ${client === "other" ? "your client" : client.replace("_", " ")}. Approve OAuth in the same browser and check the connection with get_models.`;
 
   return {
     summary,
