@@ -20,10 +20,10 @@ export const ONBOARDING_STATES = [
   {
     state: "needs_account",
     actor: "human",
-    next_action: "Create a Martini account at https://www.martini.film/bar (no invite code). The Free plan is enough to connect.",
+    next_action: shellSetup.states[0].next_action,
     completion_check: "The human confirms they can sign in at https://www.martini.film.",
     expiry: "None.",
-    recovery: "Not applicable; the account either exists or it does not.",
+    recovery: shellSetup.states[0].recovery,
   },
   {
     state: "needs_authorization",
@@ -122,10 +122,10 @@ const martiniRunbook = () => ({
 });
 
 const FRAMING = (ctx) =>
-  `${ctx.site.sponsor.name} and mcp.film share a team. On ${CHECKED_ON} we tested the CLI install, a device login request and signed-in model queries using an existing login. The hosted client reached the OAuth challenge. A fresh authorization, project changes and paid generation were outside the test.`;
+  `${ctx.site.sponsor.name} and mcp.film share a team. On ${CHECKED_ON} a new account returned model lists through /mcp, /mcp-core and the CLI. Signup inside the connector failed twice. Starting on the homepage worked. We tested access without creating a project or generating media.`;
 
 const HUMAN_STEPS = [
-  ["Sign in or create an account", "MCP and CLI access are available on every plan."],
+  ["Sign in or create an account", shellSetup.human_steps[0]],
   ["Approve the sign-in once", "Either the CLI device code at https://martini.film/cli/auth (the agent relays the code) or the OAuth 2.1 browser sign-in when the MCP connector first connects."],
   ["Check the workspace before production", "Confirm privacy and billing before creating a project or requesting generation. You can check the connection without either."],
   ["For generation only", "Run get_balance and check which operations bill the workspace or its connected fal account before approving a quote."],
