@@ -1040,12 +1040,12 @@
       "site": "https://json2video.com"
     },
     "added": "2026-06-11",
-    "verified": "2026-10-13",
+    "verified": "2026-12-15",
     "caveats": [
       "Use json2video-cli instead: the vendor ships its own MCP with thirteen tools against this one's four.",
       "Abandoned rather than broken: repo and npm untouched since May 2025, and the repo carries no LICENSE file despite npm claiming MIT."
     ],
-    "notes": "Use `json2video-cli` instead. Re-checked 13 Oct 2026 and nothing here has moved: still 26 stars, repo last pushed May 10 2025, npm @omerrgocmen/json2video-mcp still 1.3.1 from May 7 2025 — seventeen months untouched, and the GitHub repo carries no LICENSE file even though the npm manifest claims MIT. It still installs and json2video.com is still up, so it is not broken, merely abandoned. What changed is the alternative: JSON2Video published its own MCP inside the @json2video/cli package (Apr 2026), covering render, status, validation, templates, examples, account and full media-library management. Between an official server and a wrapper nobody has touched since the year before last, take the official one. Shotstack's official MCP, also in this directory, remains the other vendor-maintained route to cloud JSON video assembly."
+    "notes": "Use `json2video-cli` instead. Re-checked 15 Dec 2026 and nothing here has moved: 27 stars, repo last pushed May 10 2025, npm @omerrgocmen/json2video-mcp still 1.3.1 from May 7 2025 — nineteen months untouched, and the GitHub repo carries no LICENSE file even though the npm manifest claims MIT. It still installs and json2video.com is still up, so it is not broken, merely abandoned. What changed is the alternative: JSON2Video published its own MCP inside the @json2video/cli package (Apr 2026; @json2video/cli 1.1.6 is current as of Dec 2026), covering render, status, validation, templates, examples, account and full media-library management. Between an official server and a wrapper nobody has touched since the year before last, take the official one. Shotstack's official MCP, also in this directory, remains the other vendor-maintained route to cloud JSON video assembly."
   },
   {
     "slug": "json2video-cli",

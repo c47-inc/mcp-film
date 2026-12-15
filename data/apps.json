@@ -117,7 +117,7 @@
       "unreal-mcp-epic": "Unreal Engine 5.8 only, as an Experimental plugin.",
       "unreal-engine": "Unreal Engine 5.5 to 5.7."
     },
-    "intro": "Engine version decides it: Epic's Experimental in-editor server ships with UE 5.8, and the Flopperam / Aura server covers UE 5.5 to 5.7 and adds a hosted, key-gated endpoint."
+    "intro": "Engine version decides it: Epic's Experimental in-editor server ships with UE 5.8 and 5.9, and the Flopperam / Aura server covers UE 5.5 to 5.7 and adds a hosted, key-gated endpoint."
   },
   {
     "id": "comfyui",
