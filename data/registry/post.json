@@ -1880,7 +1880,7 @@
     "category": "editing-post",
     "featured": false,
     "tagline": "Lets an agent actually watch footage locally — scene-cut keyframes plus transcript, no upload.",
-    "description": "crv turns a local file or a URL into something an LLM can read: it detects scene changes with ffmpeg rather than sampling on a fixed interval, deduplicates near-identical frames by pixel difference, transcribes the audio with Whisper, and hands back frames plus a manifest. The MCP mode adds a memory layer — every watched video is indexed, so an agent can ask questions across the whole library instead of one clip at a time. For a filmmaker-agent this is the dailies-review bench that TwelveLabs and Valossa do in the cloud, done on your own machine with nothing leaving it.",
+    "description": "crv turns a local file or a URL into something an LLM can read: it detects scene changes with ffmpeg rather than sampling on a fixed interval, deduplicates near-identical frames by pixel difference, transcribes the audio with Whisper, and hands back frames plus a manifest. The MCP mode adds a memory layer — every watched video is indexed, so an agent can ask questions across the whole library instead of one clip at a time — and since 2.x it can go back to any moment, pulling fresh frames or the audio for a stretch of up to 30 seconds. For a filmmaker-agent this is the dailies-review bench that TwelveLabs and Valossa do in the cloud, with the processing on your own machine.",
     "capabilities": [
       "video-understanding",
       "scene-detection",
@@ -1892,6 +1892,8 @@
     "tools_sample": [
       "watch_video",
       "get_frames",
+      "read_video",
+      "listen_audio",
       "get_transcript",
       "search_memory",
       "list_watched"
@@ -1907,20 +1909,21 @@
       "key_url": null
     },
     "pricing": "freemium",
+    "pricing_note": "The CLI and MCP server are free and MIT. crv Pro is a one-time $29 (shot, sound and emotion analysis); a Codex build is a one-time $9.90.",
     "links": {
       "repo": "https://github.com/HUANGCHIHHUNGLeo/claude-real-video",
       "docs": "https://pypi.org/project/claude-real-video/",
       "site": null
     },
     "added": "2026-09-08",
-    "verified": "2026-10-22",
+    "verified": "2026-12-15",
     "caveats": [
       "MCP is an extra, not the default: install claude-real-video[mcp], or the claude mcp add line fails.",
       "FFmpeg must be on PATH, and transcription needs the [whisper] or [fast] extra, which is a large download.",
-      "Frames come back as images, so a long video is expensive in tokens; use get_transcript when you only need the words.",
+      "Frames and audio go to your model provider and are expensive in tokens; use get_transcript when you only need the words.",
       "The ~/.cache/crv-mcp directory grows without bound, and downloading from a URL is your legal problem, not the tool's."
     ],
-    "notes": "MIT, 2,250 stars and 202 forks off a repo created 2026-06-30, last pushed 2026-10-08; PyPI is at v0.10.7 (2026-09-26), and the server was registered as io.github.HUANGCHIHHUNGLeo/claude-real-video. The main trap: MCP is an extra, not the default. Plain `pip install claude-real-video` gives you the `crv` CLI with no server, and the `claude mcp add` line above only works after installing the `[mcp]` extra. The old branch confusion is fixed — `master` is now the default branch and its README documents the MCP mode, the five tools and `crv-mcp` directly; a stale `main` branch still exists, so ignore it if a link lands you there. The README says MCP mode is verified end-to-end on Claude Code only; Claude Desktop and Cursor speak the same stdio protocol but are untested. FFmpeg must be on PATH and is not pip-installable; Python >=3.10; transcription needs the `[whisper]` or `[fast]` extra, which is a large download (`[mlx]` and `[speakers]` extras also exist). Analyses cache under ~/.cache/crv-mcp, so repeat questions are cheap but the directory grows without bound. Frames come back as images, so a long video is expensive in tokens — reach for get_transcript when you only need the words. Free and local, but the upsell has grown: 'crv Pro' is now a one-time $29 (was $19) adding camera, sound and emotion analysis, sold via Capafy and Lemon Squeezy, plus a separate $9.90 'Real Video for Codex' add-on. Downloading from a URL is your legal problem, not the tool's."
+    "notes": "Re-checked 2026-12-15 against GitHub, PyPI, the MCP Registry and the 2.1.0 wheel: MIT, 2,438 stars and 214 forks off a repo created 2026-06-30, pushed daily; PyPI is at 2.1.0 (2026-12-13), which is also the latest version of io.github.HUANGCHIHHUNGLeo/claude-real-video in the MCP Registry. The version jumped from 0.10.x to 2.x, and the server now has seven tools: `read_video` returns fresh frames from the original for a range of up to 30 seconds (1–24 frames, optional crop and audio) and `listen_audio` returns that range as a mono 24 kHz WAV; the client and model must support audio to listen inline. The main trap: MCP is an extra, not the default. Plain `pip install claude-real-video` gives you the `crv` CLI with no server, and the `claude mcp add` line above only works after installing the `[mcp]` extra. The old branch confusion is fixed — `master` is now the default branch and its README documents the MCP mode, the tools and `crv-mcp` directly; a stale `main` branch still exists, so ignore it if a link lands you there. The README says MCP mode is verified end-to-end on Claude Code only; Claude Desktop and Cursor speak the same stdio protocol but are untested. FFmpeg must be on PATH and is not pip-installable; Python >=3.10; transcription needs the `[whisper]` or `[fast]` extra, which is a large download (`[mlx]` and `[speakers]` extras also exist). Analyses cache under ~/.cache/crv-mcp, so repeat questions are cheap but the directory grows without bound. Processing is local, but the README says plainly that an MCP client may send the returned images, audio and text to its model provider, and a long video is expensive in tokens — reach for get_transcript when you only need the words. Free and local, but the upsell has grown: 'crv Pro' is a one-time $29 on Capafy (NT$890, about US$28, by card) adding camera, pacing, sound and emotion analysis and its own `crv-pro-mcp` server, sold as 999 numbered keys; a separate 'Real Video for Codex' build is a one-time $9.90 via Capafy or Lemon Squeezy. Downloading from a URL is your legal problem, not the tool's."
   },
   {
     "slug": "davinci-resolve-ai-bridge",
