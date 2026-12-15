@@ -585,8 +585,8 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Magic Hour's hosted MCP: its whole public API — video, image and voice generation — as tools on one connection.",
-    "description": "Magic Hour's first-party remote server is generated from its OpenAPI spec with FastMCP, so every public endpoint arrives as a tool: text-, image- and video-to-video, lip sync, talking photos, face and character replacement, auto subtitles, image generation, editing, upscaling and background removal, plus voice generation and cloning. Creation tools return a project id and the credits charged immediately, and matching wait_for_*_project tools poll to completion and hand back exact signed download URLs. For a filmmaker-agent it is a broad single-vendor toolbox with the async plumbing already worked out.",
+    "tagline": "Generate a shot from a prompt or still, edit a clip and retrieve the finished render over one hosted connection.",
+    "description": "Magic Hour can animate a storyboard frame, restyle a clip, sync dialogue to lips and add subtitles. To animate a still, call estimate_video with tool set to image-to-video, then use the same settings in create_video_from_image. Keep the returned project ID and pass it to wait_for_video_project for the signed download URL.",
     "capabilities": [
       "text-to-video",
       "image-to-video",
@@ -604,17 +604,17 @@
       "job-polling"
     ],
     "tools_sample": [
-      "text_to_video_create_video",
-      "image_to_video_create_video",
-      "video_to_video_create_video",
-      "lip_sync_create_video",
-      "ai_talking_photo_create_talking_photo",
-      "character_replace_create_video",
-      "auto_subtitle_generator_create_video",
-      "ai_image_generator_create_image",
-      "ai_image_upscaler_create_image",
+      "create_video_from_text",
+      "create_video_from_image",
+      "restyle_video",
+      "create_lip_sync_video",
+      "create_talking_photo",
+      "replace_character_in_video",
+      "add_subtitles_to_video",
+      "generate_image",
+      "upscale_image",
       "ai_voice_generator_create_audio",
-      "video_assets_generate_presigned_url",
+      "get_upload_urls",
       "wait_for_video_project"
     ],
     "install": {
@@ -628,7 +628,7 @@
     "auth": {
       "type": "api_key",
       "env_var": null,
-      "key_url": "https://magichour.ai/developer?tab=api-keys — Claude Code and Codex send it as a bearer header; hosted Claude and ChatGPT connectors run an OAuth sign-in to the Magic Hour web app, which creates a key when you select Allow."
+      "key_url": "https://magichour.ai/developer?tab=api-keys"
     },
     "pricing": "credits",
     "links": {
@@ -637,13 +637,13 @@
       "site": "https://magichour.ai"
     },
     "added": "2026-09-15",
-    "verified": "2026-10-27",
+    "verified": "2026-12-15",
     "caveats": [
-      "The OAuth sign-in mints an API key on Allow, so treat the connector as holding an account-wide credential either way.",
-      "API access is listed as a paid-plan feature, so do not assume a free account can mint a working key.",
-      "A thin generated layer over the REST API with long operationId-style tool names; the tool set tracks the OpenAPI spec, so read tools/list."
+      "Claude Code and Codex CLI use a bearer key. In Claude and ChatGPT, selecting Allow creates an API key for the connector.",
+      "Discovery is public. Use get_account_info to check access before spending credits on a render.",
+      "If a wait times out, resume with the same project ID. Starting the render again can cost credits twice."
     ],
-    "notes": "Re-checked 2026-10-27: magichour.ai/mcp and the repo README still give https://mcp.magichour.ai/ with an Authorization: Bearer API key for Claude Code and Codex; the connect line above follows that documented endpoint and header (the page no longer prints a ready-made command). Drift since first listing: the repo now carries an Apache-2.0 licence, the README adds ChatGPT to Claude, Claude Code and Codex CLI as supported clients (Cursor still unverified per the vendor page), and the hosted OAuth flow now has you sign in to the web app and select Allow, which creates a key, rather than paste one. The repo is active — commits through 27 Oct 2026 including an OpenAPI spec sync — at 9 stars. Tools are generated from the OpenAPI spec at startup; on 2026-09-15 an unauthenticated tools/list returned 44, and the count will move as the spec does, so read tools/list. Discovery is public, calls need the key. First verification found the OAuth to be a shim — mcp.magichour.ai names itself as both protected resource and authorization server and uses an API key as the access token — and the new sign-in that mints a key on Allow reads the same way, so the agent holds a full-account credential either way. Money: the same credits as the web app, $1 buys 400 in packs or 144k to 840k a year on the $12 to $66 monthly plans, and the pricing page lists API access as a paid-plan feature — we did not confirm that a free account can mint a working key. Quality is whatever Magic Hour's underlying models deliver."
+    "notes": "Re-checked 2026-12-15 against the hosted tools/list and the client setup guide. Refresh the tool list or reconnect if the client still shows the old tool names. The OAuth connector holds an account credential that you can revoke in the Developer Hub. Generation uses Magic Hour credits. A credit pack does not unlock subscription-only models or resolutions. No paid render was run for this check."
   },
   {
     "slug": "byteplus-ark",
