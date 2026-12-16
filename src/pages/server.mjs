@@ -309,9 +309,10 @@ export const renderServer = (ctx, s) => {
       <p class="foot-h">Something off?</p>
       <details class="feedback">
         <summary>Leave feedback</summary>
-        <textarea rows="3" placeholder="Broken link, stale info, better alternative…" aria-label="Feedback"></textarea>
+        <p>Feedback goes to the maintainers through PostHog. Leave out private details and credentials.</p>
+        <textarea rows="3" maxlength="2000" placeholder="Broken link, stale info, better alternative…" aria-label="Feedback"></textarea>
         <button class="btn feedback-send">Send</button>
-        <p class="feedback-done" hidden>Sent — it reaches the maintainers. No reply promised.</p>
+        <p class="feedback-done" role="status" hidden></p>
       </details>
       <a href="https://github.com/${site.github_repo}/issues/new?labels=correction&title=${encodeURIComponent(`[${s.slug}] correction`)}" rel="noopener">Open a GitHub issue ↗</a>
     </div>

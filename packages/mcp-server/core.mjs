@@ -618,9 +618,20 @@ function violatedConstraints(s, c) {
   return out;
 }
 
-// Pulse sections for curators and ops: served on request, never folded into "all".
-const PULSE_OPS_SECTIONS = ["demand_signals"];
-const PULSE_SECTIONS = ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces", ...PULSE_OPS_SECTIONS];
+// Only publish catalog fields, even when reading an older remote document.
+const PULSE_SECTIONS = ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces"];
+const PULSE_FIELDS = ["catalog_version", "name", "generated", "newest", "categories", "top_capabilities", ...PULSE_SECTIONS.slice(1)];
+
+// Older feeds mixed operational notes into otherwise public agenda entries.
+// Reject the whole older document, including requests for a single section.
+const PUBLIC_TASKS = new Set(["recheck-failing-checks", "verify-stale-officials", "fill-thin-categories", "expand-hosted-coverage"]);
+export function isCatalogPulse(data) {
+  return data?.catalog_version === 1 && Array.isArray(data.curator_agenda)
+    && data.curator_agenda.every((task) => PUBLIC_TASKS.has(task?.id))
+    && Object.keys(data.operations ?? {}).every((key) => key === "github_repo")
+    && Object.keys(data).every((key) => PULSE_FIELDS.includes(key)
+      || ["operations", "_source", "_observed_at"].includes(key));
+}
 
 // The pipeline stages and which categories serve them (mirrors mcp.film/stack).
 const STAGES = [
@@ -759,14 +770,14 @@ export const TOOLS = [
     title: "Get catalog pulse",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get the mcp.film operating pulse: catalog freshness, verification queue, curator agenda, and machine-readable surfaces. Use this before deciding what to update next. The demand_signals section is opt-in by section and not part of 'all'.",
+      "Get the mcp.film operating pulse: catalog freshness, verification queue, curator agenda, and machine-readable surfaces. Use this before deciding what to update next.",
     inputSchema: {
       type: "object",
       properties: {
         section: {
           type: "string",
-          enum: ["all", "summary", "curator_agenda", "verification_queue", "machine_surfaces", "demand_signals"],
-          description: "Optional top-level pulse section. Default all (which omits demand_signals).",
+          enum: PULSE_SECTIONS,
+          description: "Optional top-level pulse section. Default all.",
         },
       },
     },
@@ -1224,21 +1235,17 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
 
     if (name === "get_catalog_pulse") {
       const currentPulse = await loadPulse();
+      if (!isCatalogPulse(currentPulse)) return { error: "Catalog pulse unavailable. Please retry later." };
       const section = args.section || "all";
       const observed = {
         data_source: currentPulse._source ?? null,
         observed_at: currentPulse._observed_at ?? currentPulse.generated ?? null,
       };
       if (section === "all") {
-        const { [PULSE_OPS_SECTIONS[0]]: _demand, ...rest } = currentPulse;
-        return {
-          ...rest,
-          summary: { ...(rest.summary ?? {}), ...observed },
-          opt_in_sections: PULSE_OPS_SECTIONS,
-          note: "Request demand_signals by name.",
-        };
+        const catalog = Object.fromEntries(PULSE_FIELDS.filter((key) => Object.hasOwn(currentPulse, key)).map((key) => [key, currentPulse[key]]));
+        return { ...catalog, summary: { ...catalog.summary, ...observed } };
       }
-      if (!(section in currentPulse) || section.startsWith("_")) {
+      if (!PULSE_SECTIONS.includes(section) || !Object.hasOwn(currentPulse, section)) {
         return { error: `No pulse section '${section}'.`, valid_sections: PULSE_SECTIONS };
       }
       const value = section === "summary" ? { ...currentPulse.summary, ...observed } : currentPulse[section];

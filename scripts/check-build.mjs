@@ -224,7 +224,7 @@ const listedChecks = [...read("dist/about/index.html").matchAll(/href="\/mcps\/(
 check("all active setup checks", JSON.stringify(listedChecks) === JSON.stringify(allChecks.map((s) => s.slug)) ? null : "missing or misordered setup link on About");
 for (const file of ["index.html", "about/index.html", "stack/index.html", "for-agents.md", "llms.txt", "clients.md",
   "api/recommendations.json", "api/playbooks.json", "api/pulse.json", "router.md", "mcps/martini.md"]) {
-  check(`${file} has no reserved placement`, /featured studio|featured listing|martini_handoff|martini_growth_checks|\/go\/martini|home-featured/i.test(read(`dist/${file}`)) ? "vendor promotion" : null);
+  check(`${file} has no reserved placement`, /featured studio|featured listing|martini_handoff|\w+_growth_checks|\/go\/martini|home-featured/i.test(read(`dist/${file}`)) ? "vendor promotion" : null);
 }
 const homeVerified = home.match(/<b>([^<]+)<\/b> last verified/)?.[1];
 check("homepage verification date", homeVerified === verifiedLabel ? null : `expected ${verifiedLabel}, got ${homeVerified}`);

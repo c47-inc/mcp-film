@@ -193,14 +193,12 @@ export function sponsorDestinationFor(request, env) {
   const requestUrl = new URL(request.url);
   const placement = cleanPlacement(requestUrl.searchParams.get("from"));
 
-  // Someone arriving from a capability, playbook or server page has already chosen a tool.
-  // Sending them to a marketing homepage loses them; send them to the connect instructions.
+  // Preserve setup links from previous versions of the directory.
   const connectUrl = env.SPONSOR_CONNECT_URL || DEFAULT_SPONSOR_CONNECT_URL;
   const useConnect =
     placement && CONNECT_INTENT_PLACEMENT.test(placement) && connectUrl && !connectUrl.startsWith("__MCPFILM_");
 
-  // Attribution rides on the destination's own query string (merged with whatever the
-  // configured URL already carries): ref= is what Martini reads, utm_* what analytics reads.
+  // Preserve existing destination parameters when adding referral tags.
   const destination = new URL(useConnect ? connectUrl : sponsorUrl);
   destination.searchParams.set("ref", "mcp-film");
   destination.searchParams.set("utm_source", "mcp.film");
@@ -208,8 +206,7 @@ export function sponsorDestinationFor(request, env) {
   destination.searchParams.set("utm_campaign", "mcp_film_handoff");
   if (placement) destination.searchParams.set("utm_content", placement.slice(0, 64));
 
-  // The destination cannot tell an agent from a person, and on this site most requests are
-  // agents. Hand over the classification so downstream analytics can separate them.
+  // Pass the request classification through the redirect.
   const classification = classifyTraffic(requestUrl.pathname, request.headers.get("user-agent") || "", request.headers);
   destination.searchParams.set("src_kind", classification.kind);
   return destination;
@@ -315,8 +312,8 @@ export function mcpRequestExtras(message) {
   return {
     rpc_method: (Array.isArray(message) ? message.map(describe).join(",") : describe(message)).slice(0, 120),
     rpc_tool: tool === null ? null : String(tool ?? "").slice(0, 60) || null,
-    rpc_query: ["recommend_film_mcps", "search_film_mcps", "list_film_capabilities", "list_film_playbooks", "list_film_recommendations", "plan_film_stack"].includes(tool)
-      && typeof query === "string" ? query.trim().slice(0, 200) : null,
+    rpc_query_len: ["recommend_film_mcps", "search_film_mcps", "list_film_capabilities", "list_film_playbooks", "list_film_recommendations", "plan_film_stack"].includes(tool)
+      && typeof query === "string" ? query.trim().length : null,
   };
 }
 
@@ -485,7 +482,6 @@ async function captureRequest(request, response, env, extras = null) {
 
     const properties = {
       path: url.pathname,
-      query_keys: [...url.searchParams.keys()].sort().join(",") || null,
       method: request.method,
       status: response.status,
       surface: route.surface,
@@ -499,11 +495,6 @@ async function captureRequest(request, response, env, extras = null) {
       referrer_domain: referrerDomain(request.headers.get("referer")),
       accept: compactHeader(request.headers.get("accept")),
       content_type: compactHeader(response.headers.get("content-type")),
-      // Most sessions arrive with no referrer, and a user-agent cannot tell a person who
-      // clicked a link in ChatGPT from a headless fetcher — both look like a browser.
-      // Sec-Fetch can: `none` is a typed, pasted or bookmarked navigation (a person),
-      // while `cross-site` with no Referer is the signature of a referrer-stripped click
-      // out of a chat client. classifyTraffic already reads sec-fetch-dest and discards it.
       sec_fetch_site: request.headers.get("sec-fetch-site") || null,
       sec_fetch_mode: request.headers.get("sec-fetch-mode") || null,
       sec_fetch_dest: request.headers.get("sec-fetch-dest") || null,
@@ -545,10 +536,6 @@ async function captureMartiniHandoff(request, response, env) {
     const distinctId = await distinctIdFor(request, env);
     const destination = response.headers.get("location") || "";
 
-    // A raw handoff count is ~30x the number of people. Most of these are automated clients
-    // following a link, plus browser prefetch. Mark the ones that represent a person who
-    // actually clicked through from this site, so no report ever quotes the raw number as
-    // "humans we sent you".
     const purpose = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""}`;
     const prefetch = /prefetch|prerender/i.test(purpose);
     const referrer = referrerDomain(request.headers.get("referer"));
@@ -564,7 +551,6 @@ async function captureMartiniHandoff(request, response, env) {
       path: url.pathname,
       method: request.method,
       status: response.status,
-      to: destination,
       destination_host: destination ? new URL(destination).hostname : null,
       traffic_kind: classification.kind,
       agent_family: classification.family,
@@ -725,7 +711,9 @@ export function classifyTraffic(pathname, userAgent, headers) {
 async function distinctIdFor(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "";
   const userAgent = request.headers.get("user-agent") || "";
-  const salt = env.ANALYTICS_SALT || "mcp.film";
+  // Without a secret, do not derive a reusable identifier from network addresses.
+  const salt = env.ANALYTICS_SALT;
+  if (!salt) return "edge:anonymous";
   const hash = await sha256(`${salt}|${ip}|${userAgent}`);
   return `edge:${hash.slice(0, 32)}`;
 }

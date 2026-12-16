@@ -33,6 +33,9 @@ export const renderAbout = (ctx) => {
     ${checks.map(({ slug, name, setup_check: check }) => `<li><a href="/mcps/${esc(slug)}/#setup-check">${esc(name)}</a> · ${check.level === "workflow_tested" ? "Workflow tested" : "Connection tested"} · ${esc(check.scope)} · ${nice(check.date)}</li>`).join("\n    ")}
   </ul>` : ""}
 
+  <h2 id="privacy">What we record</h2>
+  <p>We use PostHog to measure page views, setup actions and requests to the directory. Search and brief events carry lengths and results. Feedback includes the message you submit. Keep personal details and credentials out of it. A hosted request is processed on the server, and a tool you connect separately has its own data practices.</p>
+
   <h2>Open source</h2>
   <p>The whole site — data, generator, meta-MCP server, automation — is MIT licensed. Fork it, build on the data, or <a href="/submit/">add what we're missing</a>.</p>
 </section>`;

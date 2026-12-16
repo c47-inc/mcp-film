@@ -2,8 +2,6 @@ import { esc, layout } from "./_shared.mjs";
 
 // ------------------------------------------------------------ catalog pulse
 export const pulseLink = (ctx, s) => `<a href="/mcps/${s.slug}/">${esc(s.name)}</a>`;
-export const eventTags = (events) =>
-  (events ?? []).map((event) => `<code class="mono">${esc(event)}</code>`).join(" ");
 export const pulseEvidenceHtml = (item) =>
   (item.evidence ?? []).slice(0, 6).map((e) => {
     if (e.slug) return `<a href="/mcps/${e.slug}/">${esc(e.name)}</a>${e.age_days !== undefined ? ` (${e.age_days}d)` : ""}${e.consecutive_failures !== undefined ? ` (${e.consecutive_failures} failed checks)` : ""}`;
@@ -36,15 +34,6 @@ export const renderPulse = (ctx) => {
 </section>
 
 <section class="server-main agents-doc pulse-doc">
-  <h2>Demand signals</h2>
-  <p>Use these events to identify searches without a useful answer and setup instructions that warrant a closer look.</p>
-  <table class="pulse-table" tabindex="0">
-    <thead><tr><th>Signal</th><th>Events</th><th>Action</th></tr></thead>
-    <tbody>
-      ${pulse.demand_signals.map((s) => `<tr><td>${esc(s.question)}</td><td>${eventTags(s.events)}</td><td>${esc(s.action)}</td></tr>`).join("")}
-    </tbody>
-  </table>
-
   <h2>Curator agenda</h2>
   <table class="pulse-table" tabindex="0">
     <thead><tr><th>Priority</th><th>Evidence</th><th>Action</th></tr></thead>
@@ -86,8 +75,6 @@ export const renderPulse = (ctx) => {
   <h2>Operations</h2>
   <ul class="agents-list">
     <li>Source: <a href="${pulse.operations.github_repo}" rel="noopener">${esc(pulse.operations.github_repo)}</a></li>
-    <li>Analytics: <a href="${pulse.operations.posthog_dashboard}" rel="noopener">PostHog mcp.film Agent Traffic dashboard</a></li>
-    <li>Cloudflare Pages project: <code class="mono">${esc(pulse.operations.cloudflare_pages)}</code></li>
   </ul>
 </section>`;
 
@@ -133,16 +120,6 @@ export const renderPulseMd = (ctx) => {
     `- Newest added date: ${pulse.summary.newest_added}`,
     `- Oldest verified date: ${pulse.summary.oldest_verified}`,
     "",
-    "## Demand signals",
-    "",
-    ...pulse.demand_signals.flatMap((s) => [
-      `### ${s.id}`,
-      "",
-      `- Question: ${s.question}`,
-      `- Events: ${s.events.map((event) => `\`${event}\``).join(", ")}`,
-      `- Action: ${s.action}`,
-      "",
-    ]),
     "## Curator agenda",
     "",
     ...pulse.curator_agenda.flatMap((item) => [
@@ -176,8 +153,6 @@ export const renderPulseMd = (ctx) => {
     "## Operations",
     "",
     `- Source: ${pulse.operations.github_repo}`,
-    `- Analytics dashboard: ${pulse.operations.posthog_dashboard}`,
-    `- Cloudflare Pages project: ${pulse.operations.cloudflare_pages}`,
     "",
     `Structured pulse: ${ctx.site.url}/api/pulse.json`,
   ];

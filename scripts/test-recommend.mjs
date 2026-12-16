@@ -17,16 +17,16 @@ const call = makeCallTool({
   loadPlaybooks: async () => JSON.parse(read("dist/api/playbooks.json")),
 }, "test");
 
-// Every tool exposing a free-text input logs trimmed text, bounded to 200 characters.
+// Every tool exposing a free-text input reports only the trimmed length.
 for (const tool of TOOLS) {
   const argument = ["brief", "query"].find((key) => tool.inputSchema.properties?.[key]);
   if (!argument) continue;
   const message = { method: "tools/call", params: { name: tool.name, arguments: { [argument]: `  ${"x".repeat(300)}  ` } } };
-  assert.deepEqual(mcpRequestExtras(message), { rpc_method: "tools/call", rpc_tool: tool.name, rpc_query: "x".repeat(200) });
+  assert.deepEqual(mcpRequestExtras(message), { rpc_method: "tools/call", rpc_tool: tool.name, rpc_query_len: 300 });
   message.params.arguments[argument] = "  dialogue  ";
-  assert.equal(mcpRequestExtras(message).rpc_query, "dialogue");
+  assert.equal(mcpRequestExtras(message).rpc_query_len, 8);
   message.params.arguments[argument] = 42;
-  assert.equal(mcpRequestExtras(message).rpc_query, null);
+  assert.equal(mcpRequestExtras(message).rpc_query_len, null);
 }
 for (const message of [
   { method: "tools/list" },
@@ -35,7 +35,7 @@ for (const message of [
   { method: "tools/call", params: { name: "recommend_film_mcps" } },
   [{ method: "tools/call", params: { name: "recommend_film_mcps", arguments: { brief: "dialogue" } } }],
   null,
-]) assert.equal(mcpRequestExtras(message).rpc_query, null);
+]) assert.equal(mcpRequestExtras(message).rpc_query_len, null);
 
 // Exercise the scorer shipped to browsers with the actual embedded router payload.
 const app = read("dist/assets/app.js");
