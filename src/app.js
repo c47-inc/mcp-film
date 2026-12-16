@@ -2,6 +2,62 @@
    Progressive enhancement only — the site is fully usable without this file. */
 (() => {
   // __MCPFILM_RECOMMEND_SCORE__
+  const normalizeSearch = (text) => foldSearchText(text).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  // Keep known phrases together so "speech to text" doesn't match "text to speech".
+  // Other words can occur in any order, including across the app and capability fields.
+  const searchMatcher = (query, aliases) => {
+    const translated = searchQuery(query);
+    if (!translated && query.trim()) return () => false;
+    const words = translated.split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w && !/^(mcp|servers?)$/.test(w));
+    const terms = [];
+    for (let i = 0; i < words.length;) {
+      const match = aliases.find(([phrase]) => phrase.every((w, j) => words[i + j] === w));
+      if (match) {
+        const [phrase, canonical] = match;
+        terms.push([phrase.join(" "), canonical]);
+        i += phrase.length;
+      } else {
+        terms.push([words[i++]]);
+      }
+    }
+    return (hay) => terms.every((choices) => choices.some((term) => hay.includes(" " + term)));
+  };
+  const searchAliases = (pairs) => {
+    const phrases = new Map();
+    for (const [alias, canonical] of pairs) {
+      const tag = normalizeSearch(canonical);
+      phrases.set(normalizeSearch(alias), tag);
+      phrases.set(tag, tag);
+    }
+    return [...phrases].map(([phrase, tag]) => [phrase.split(" "), tag])
+      .sort(([a], [b]) => b.length - a.length);
+  };
+  const playbookPicks = (step, hostedOnly) =>
+    (step.servers || []).filter((s) => !hostedOnly || s.remote).slice(0, 4);
+
+  // A how-to question can have a useful answer even when no server has that name.
+  // Suggest one guide separately so it never changes the directory's sort or filters.
+  const guideFor = (query, guides) => {
+    const q = normalizeSearch(query);
+    if (!q || !guides.length) return;
+    const exact = guides.find((g) => normalizeSearch(g.textContent) === q);
+    if (exact) return exact;
+    const id =
+      /\b(storyboard(s|ing)?|shot consistency|character consistency)\b/.test(q) ? "storyboard" :
+      /\b(launch video|product (demo|launch|video)|video de lanzamiento|lanzamiento de producto)\b/.test(q) ? "product-launch-video" :
+      /\b(animat(e|ion|ed|ing)|animated short)\b/.test(q) ? "animate-a-short" :
+      /\bblender\b/.test(q) ? "blender-mcp" :
+      /\b(video|film|movie|edit|editing|cut)\b/.test(q) && /\bclaude\b/.test(q) ? "video-with-claude" :
+      /\b(video|film|movie|edit|editing|cut)\b/.test(q) && /\bchat ?gpt\b/.test(q) ? "video-with-chatgpt" :
+      /\b(what (is|s) (an? )?mcp|mcp (basics|for filmmaking)|que (es|e) (o )?mcp)\b|什么是 ?mcp|mcp 是什么/.test(q) ? "what-is-mcp" :
+      /\b(short film|make (a )?(film|movie)|ai filmmaking|video with (ai )?agents?)\b/.test(q) ? "make-a-film" : null;
+    if (!id) return;
+    const lang = /\p{Script=Han}/u.test(q) ? "zh-Hans" : /\b(que es|lanzamiento|como hacer)\b/.test(q) ? "es"
+      : /\b(que e|como (fazer|faco|criar)|um video)\b/.test(q) ? "pt-BR" : "en";
+    const find = (language) => guides.find((g) => g.dataset.guide === id && g.lang === language);
+    return find(lang) || find("en");
+  };
+
   const ph = (event, props) => {
     if (window.posthog?.capture) window.posthog.capture(event, props);
   };
@@ -34,7 +90,7 @@
       slug: currentServer.slug,
       category: currentServer.category,
       official: Boolean(currentServer.official),
-      remote: Boolean(currentServer.install?.remote_url),
+      remote: currentServer.remote,
       featured: Boolean(currentServer.featured),
       pricing: currentServer.pricing,
       is_martini: currentServer.slug === "martini",
@@ -52,7 +108,13 @@
     });
   });
   const search = document.getElementById("search");
-  const cards = [...document.querySelectorAll(".card[data-search], .remote-row[data-search]")];
+  const cards = [...document.querySelectorAll("[data-cat-section] .card[data-search], .remote-row[data-search]")];
+  const index = new Map(cards.map((card) => [card, " " + normalizeSearch(card.dataset.search)]));
+  const aliases = searchAliases(JSON.parse(document.getElementById("search-aliases")?.textContent || "[]"));
+  const resultStatus = document.getElementById("search-results");
+  const guideResults = document.getElementById("guide-results");
+  const guides = [...document.querySelectorAll("#guide-results [data-guide]")];
+  const recent = document.querySelector(".recent-section");
   const sections = [...document.querySelectorAll("[data-cat-section]")];
   const noResults = document.getElementById("no-results");
   const filters = [...document.querySelectorAll(".chip-filter")];
@@ -70,13 +132,25 @@
   const jumpToDirectory = () =>
     document.getElementById("directory")?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
 
+  const selectCategory = (id) => {
+    activeCat = id;
+    if (catSelect) catSelect.value = id;
+    for (const b of filters) {
+      const selected = b.dataset.filter === id;
+      b.classList.toggle("is-on", selected);
+      b.classList.remove("is-spy");
+      b.setAttribute("aria-pressed", String(selected));
+    }
+  };
   const applyFilter = () => {
     const q = (search?.value ?? "").trim().toLowerCase();
     const filtering = Boolean(q || activeCat || activeQuick.size);
+    const matches = searchMatcher(q, aliases);
+    if (recent) recent.hidden = filtering;
     let shown = 0;
     for (const card of cards) {
       const hit =
-        (!q || card.dataset.search.includes(q)) &&
+        matches(index.get(card)) &&
         (!activeCat || card.dataset.cat === activeCat) &&
         (!activeQuick.has("official") || card.dataset.official === "true") &&
         (!activeQuick.has("remote") || card.dataset.remote === "true");
@@ -84,11 +158,22 @@
       if (hit) shown++;
     }
     for (const sec of sections) {
-      sec.hidden = ![...sec.querySelectorAll(".card")].some((c) => !c.hidden);
+      const entries = [...sec.querySelectorAll(".card")];
+      const count = entries.filter((c) => !c.hidden).length;
+      sec.hidden = count === 0;
+      const label = sec.querySelector(".cat-count");
+      if (label) label.textContent = String(count);
       if ("collapsible" in sec.dataset) sec.classList.toggle("is-collapsed", !filtering && !expanded.has(sec));
     }
+    const guide = !activeCat && !activeQuick.size && guideFor(q, guides);
+    if (guideResults) {
+      for (const link of guides) link.hidden = link !== guide;
+      guideResults.hidden = !guide;
+    }
+    if (resultStatus) resultStatus.textContent = filtering
+      ? `${shown} of ${cards.length} servers match${guide ? " · 1 suggested guide" : ""}` : "";
     if (noResults) {
-      noResults.hidden = shown > 0;
+      noResults.hidden = shown > 0 || Boolean(guide);
       const active = [
         activeQuick.has("official") && "Official",
         activeQuick.has("remote") && "Hosted remote",
@@ -96,22 +181,23 @@
       ].filter(Boolean);
       noResultsMsg.textContent = active.length
         ? `Nothing matches${q ? ` "${q}"` : ""} with the ${active.join(" + ")} filter${active.length > 1 ? "s" : ""} on.`
-        : "Nothing in the catalog matches that.";
+        : defaultNoResults;
       clearFilters.hidden = !active.length;
       noResultsSubmit.hidden = active.length > 0;
     }
-    if (q.length >= 2) phSearchDebounced(q, shown, activeCat || null, [...activeQuick].sort());
+    clearTimeout(searchTimer);
+    if (q.length >= 2) phSearchDebounced(q, shown, activeCat || null, [...activeQuick].sort(), Boolean(guide));
   };
   const noResultsMsg = document.getElementById("no-results-msg");
+  const defaultNoResults = noResultsMsg?.textContent;
   const clearFilters = document.getElementById("clear-filters");
   const noResultsSubmit = document.getElementById("no-results-submit");
   clearFilters?.addEventListener("click", () => {
-    activeCat = "";
+    selectCategory("");
     activeQuick.clear();
-    filters.forEach((b) => b.classList.toggle("is-on", b.dataset.filter === ""));
     quickFilters.forEach((b) => { b.classList.remove("is-on"); b.setAttribute("aria-pressed", "false"); });
-    if (catSelect) catSelect.value = "";
     applyFilter();
+    search.focus({ preventScroll: true });
   });
 
   // "Show all N" reveals the rest of a category in place; without JS it is a category link.
@@ -152,19 +238,19 @@
 
   let searchTimer;
   let lastNoResultSearch = "";
-  const phSearchDebounced = (q, results, category, quick) => {
-    clearTimeout(searchTimer);
+  const phSearchDebounced = (q, results, category, quick, guideMatch) => {
     searchTimer = setTimeout(() => {
       const props = {
         query_len: q.length,
         results,
+        guide_match: guideMatch,
         category,
         quick,
         page: document.body.dataset.page,
         path: location.pathname,
       };
       ph("mcpfilm_search", props);
-      if (results === 0) {
+      if (results === 0 && !guideMatch) {
         const gapKey = JSON.stringify([q, category, quick]);
         if (gapKey !== lastNoResultSearch) {
           lastNoResultSearch = gapKey;
@@ -180,19 +266,17 @@
     const q = new URLSearchParams(location.search).get("q");
     if (q) { search.value = q; if (heroQ) heroQ.value = q; applyFilter(); }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== search && !e.metaKey && !e.ctrlKey) {
-        e.preventDefault();
-        search.focus();
-        search.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
+      if (e.key !== "/" || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.isContentEditable || e.target.closest?.("input, textarea, select, dialog")) return;
+      e.preventDefault();
+      search.focus({ preventScroll: true });
+      search.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
     });
   }
 
   for (const btn of filters) {
     btn.addEventListener("click", () => {
-      activeCat = btn.dataset.filter;
-      filters.forEach((b) => b.classList.toggle("is-on", b === btn));
-      if (catSelect) catSelect.value = activeCat;
+      selectCategory(btn.dataset.filter);
       applyFilter();
       ph("mcpfilm_filter", { category: activeCat || null, quick: [...activeQuick], results: cards.filter((c) => !c.hidden).length });
     });
@@ -218,26 +302,171 @@
   copyLive.className = "sr-only";
   copyLive.setAttribute("aria-live", "polite");
   document.body.append(copyLive);
-  const writeClipboard = async (text) => {
+  const writeClipboard = async (value) => {
+    // Safari needs the write to start during the click, even when the Markdown
+    // is still in flight. Supply the pending text as a ClipboardItem.
+    if (typeof value !== "string" && navigator.clipboard?.write && window.ClipboardItem) {
+      try {
+        const blob = value.then((s) => new Blob([s], { type: "text/plain" }));
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+        return true;
+      } catch { /* try the plain-text path */ }
+    }
+    const text = typeof value === "string" ? value : await value;
     try {
       await navigator.clipboard.writeText(text);
       return true;
     } catch { /* fall through */ }
+    const ta = document.createElement("textarea");
+    const focused = document.activeElement;
     try {
-      const ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
-      document.body.append(ta);
+      (document.querySelector("dialog[open]") || document.body).append(ta);
       ta.select();
-      const ok = document.execCommand("copy");
-      ta.remove();
-      return ok;
+      return document.execCommand("copy");
     } catch {
       return false;
+    } finally {
+      ta.remove();
+      focused?.focus({ preventScroll: true });
     }
   };
+
+  const manualCopy = (text) => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "copy-dialog";
+    dialog.setAttribute("aria-label", "Copy manually");
+    dialog.innerHTML = '<form method="dialog"><label>Automatic copy failed. Copy the selected text manually.<textarea readonly></textarea></label><button class="btn">Close</button></form>';
+    const field = dialog.querySelector("textarea");
+    field.value = text;
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.showModal();
+    field.select();
+  };
+
+  // Use the published Markdown, including code blocks and collapsed notes.
+  // For pages without a twin, or if it can't be fetched, keep the article
+  // text and link targets but leave out controls and anything the reader typed.
+  const pageText = async (md) => {
+    const source = document.querySelector('link[rel="canonical"]')?.href;
+    const withSource = (text) => source && !text.includes(`Canonical: ${source}`)
+      ? `${text.trimEnd()}\n\nSource: ${source}\n` : text;
+    if (md) {
+      try {
+        const response = await fetch(md, { mode: "same-origin", headers: { "X-MCPFilm-Copy": "page" } });
+        if (response.ok) {
+          const text = await response.text();
+          // A static host can return an HTML error page with status 200.
+          if (text.startsWith("# ")) return withSource(text);
+        }
+      } catch { /* offline */ }
+    }
+    const main = document.querySelector("main").cloneNode(true);
+    main.querySelectorAll("script, style, form, input, textarea, button, dialog, .server-actions, .page-tools, .feedback, #no-results, #router-results, [hidden]").forEach((el) => el.remove());
+    for (const link of main.querySelectorAll("a[href]")) {
+      const href = new URL(link.getAttribute("href"), source || location.origin);
+      link.replaceWith(`[${link.textContent.trim()}](${href})`);
+    }
+    for (const el of main.querySelectorAll("h1, h2, h3, p, li, pre")) {
+      const prefix = el.tagName.startsWith("H") ? "#".repeat(Number(el.tagName[1])) + " " : "";
+      el.prepend("\n", prefix);
+      el.append("\n");
+    }
+    return withSource(main.textContent.trim().replace(/\n\s*\n/g, "\n\n"));
+  };
+
+  const pageButton = document.querySelector("[data-copy-page]");
+  if (pageButton) {
+    const row = pageButton.closest(".page-tools");
+    const actions = document.querySelector(".server-actions");
+    const trail = document.querySelector("main .crumbs, main .hero-eyebrow");
+    if (actions) {
+      actions.append(row);
+    } else if (trail) {
+      trail.before(row);
+      row.prepend(trail);
+    }
+    row.hidden = false;
+    const label = pageButton.querySelector("span");
+    const idle = label.textContent;
+    let reset;
+    pageButton.addEventListener("click", async () => {
+      if (pageButton.getAttribute("aria-busy") === "true") return;
+      clearTimeout(reset);
+      pageButton.setAttribute("aria-busy", "true");
+      pageButton.classList.remove("is-done");
+      label.textContent = "Copying…";
+      const text = pageText(pageButton.dataset.copyPage);
+      const copied = await writeClipboard(text);
+      pageButton.removeAttribute("aria-busy");
+      if (copied) {
+        label.textContent = document.body.dataset.copied || "Page copied";
+        pageButton.classList.add("is-done");
+        copyLive.textContent = document.body.dataset.copied || "Page copied. Paste it into your assistant.";
+        reset = setTimeout(() => {
+          label.textContent = idle;
+          pageButton.classList.remove("is-done");
+        }, 1800);
+        ph("mcpfilm_copy_page", { page: document.body.dataset.page, path: location.pathname, slug: currentServer?.slug || null });
+      } else {
+        label.textContent = idle;
+        manualCopy(await text);
+      }
+    });
+  }
+
+  // With no dialog support, Connect remains an ordinary jump to the guide.
+  const openConnect = document.querySelector("[data-connect-open]");
+  const connect = document.getElementById("connect-dialog");
+  if (openConnect && connect?.showModal) {
+    const next = connect.querySelector(".connect-next");
+    const showNext = (choice, text) => {
+      // Keep the confirmation beside the chosen action on short screens.
+      (choice.closest(".connect-options") || choice).after(next);
+      next.textContent = text;
+      next.scrollIntoView({ block: "nearest" });
+    };
+    const props = { slug: currentServer?.slug, page: document.body.dataset.page, path: location.pathname };
+    openConnect.setAttribute("aria-haspopup", "dialog");
+    openConnect.addEventListener("click", (e) => {
+      e.preventDefault();
+      next.textContent = "";
+      connect.showModal();
+      ph("mcpfilm_connect_open", props);
+    });
+    connect.querySelector(".connect-more").addEventListener("click", () => connect.close());
+    connect.addEventListener("click", async (e) => {
+      const choice = e.target.closest("[data-client]");
+      if (!choice) return;
+      const { client, value } = choice.dataset;
+      if (!value) {
+        if (client === "cursor" || client === "vscode") {
+          showNext(choice, `Review the setup in ${choice.firstChild.textContent}. If the app didn’t open, use the full instructions below.`);
+        }
+        ph("mcpfilm_connect_action", { ...props, client, action: "open" });
+        return;
+      }
+      if (!await writeClipboard(value)) {
+        manualCopy(value);
+        return;
+      }
+      showNext(choice, `Copied. ${choice.dataset.next}`);
+      ph("mcpfilm_connect_action", { ...props, client, action: "copy" });
+      // Preserve the existing setup-copy metric. A prompt isn't a configuration.
+      if (client !== "assistant") {
+        const copy = { ...props, kind: "connect", method: client, label: choice.firstChild.textContent, source: "connect_dialog" };
+        ph("mcpfilm_copy", copy);
+        ph("mcpfilm_connect", copy);
+      }
+    });
+  }
+
   for (const btn of document.querySelectorAll("[data-copy]")) {
+    const idle = btn.textContent;
+    let reset;
     btn.addEventListener("click", async () => {
       const codeEl = btn.closest(".code-block")?.querySelector("code");
       const code = codeEl?.textContent ?? "";
@@ -253,16 +482,17 @@
         page: document.body.dataset.page,
         path: location.pathname,
       };
-      if (await writeClipboard(code)) {
-        btn.textContent = "Copied";
-        btn.classList.add("is-done");
-        copyLive.textContent = `Copied ${copyLabel || "snippet"} to the clipboard.`;
-        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("is-done"); }, 1600);
+      const copied = await writeClipboard(code);
+      clearTimeout(reset);
+      btn.classList.toggle("is-done", copied);
+      if (copied) {
+        btn.textContent = document.body.dataset.copied || "Copied";
+        copyLive.textContent = document.body.dataset.copied || `Copied ${copyLabel || "snippet"} to the clipboard.`;
         ph("mcpfilm_copy", props);
         if (copyKind === "connect") ph("mcpfilm_connect", props);
       } else {
-        btn.textContent = "Select and copy";
-        copyLive.textContent = "Copy failed. The snippet is selected; copy it manually.";
+        btn.textContent = document.body.dataset.select || "Select and copy";
+        copyLive.textContent = document.body.dataset.select || "Copy failed. The snippet is selected; copy it manually.";
         if (codeEl) {
           const range = document.createRange();
           range.selectNodeContents(codeEl);
@@ -270,8 +500,8 @@
           sel.removeAllRanges();
           sel.addRange(range);
         }
-        setTimeout(() => { btn.textContent = "Copy"; }, 2400);
       }
+      reset = setTimeout(() => { btn.textContent = idle; btn.classList.remove("is-done"); }, copied ? 1600 : 2400);
     });
   }
 
@@ -459,11 +689,12 @@
         }
 
         const actions = node("p", "router-actions");
-        if (top?.url) actions.append(link("Open route", localHref(top.url), "btn"));
-        if (top?.playbook?.url) actions.append(link("Open playbook", localHref(top.playbook.url), "btn"));
+        if (top?.url) actions.append(link(hostedOnly ? "Open full route" : "Open route", localHref(top.url), "btn"));
+        if (top?.playbook?.url) actions.append(link(hostedOnly ? "Open full playbook" : "Open playbook", localHref(top.playbook.url), "btn"));
         const first = picks[0]?.server;
         if (first) actions.prepend(link(`Open ${first.name}`, localHref(first.url), "btn btn-primary"));
         shell.append(actions);
+        if (hostedOnly) shell.append(node("p", "connect-note", "Full routes and playbooks may also include local tools."));
 
         if (playbook) {
           const pb = node("div", "router-playbook");
@@ -477,7 +708,9 @@
             li.append(node("span", "stage-num", step.stage));
             const detail = node("p", "", step.intent);
             const links = node("p", "playbook-links");
-            (step.servers || []).slice(0, 4).forEach((server, i) => {
+            const servers = playbookPicks(step, hostedOnly);
+            if (hostedOnly && !servers.length) links.textContent = "No hosted option in this step.";
+            servers.forEach((server, i) => {
               if (i) links.append(" · ");
               links.append(link(server.name, localHref(server.url)));
             });
@@ -575,7 +808,7 @@
       if (menu.open && !menu.contains(e.target)) close();
     }, { passive: true });
     menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
-    matchMedia("(min-width: 960px)").addEventListener?.("change", (e) => { if (e.matches) close(); });
+    matchMedia("(min-width: 1180px)").addEventListener?.("change", (e) => { if (e.matches) close(); });
   }
 
   // hero: pointer-reactive dot grid (fine pointers only, monochrome, faint)

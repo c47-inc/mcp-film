@@ -32,6 +32,7 @@ gets the latest). `initialize` returns short `instructions`: start with
 | `list_client_profiles` | Supported MCP client setup profiles and install-shape hints |
 | `get_martini_setup` | On request, return the Martini CLI and OAuth setup steps, read-only check and generation approval rules |
 | `get_catalog_pulse` | Freshness, verification queue, curator agenda and machine surfaces. |
+| `get_film_guide` | Discover guides by language or read a complete workflow with a sample prompt, checks and sources |
 | `list_film_playbooks` | Curated production stack recipes for common AI filmmaking jobs; paged |
 | `get_film_playbook` | Full playbook with primary servers, setup order, auth requirements, steps, constraints, fallbacks. Pass `client` (`claude_code`, `claude_desktop`, `cursor`) for only a copy-paste install of the whole stack |
 | `list_film_recommendations` | Intent-routed MCP shortlists for common filmmaking jobs; paged |
@@ -43,6 +44,13 @@ gets the latest). `initialize` returns short `instructions`: start with
 
 Every result is compact JSON in `content[0].text` and the same object in
 `structuredContent`.
+
+Call `get_film_guide` with `{}` to list English guides. Each result includes
+its `id`, available `languages`, page URL and Markdown URL. Pass
+`{"lang":"pt-BR"}` to browse Brazilian Portuguese guides. To read a specific
+workflow, pass its ID and language, for example
+`{"id":"product-launch-video","lang":"es"}`. If a translation is missing, choose from
+`valid_languages` or use a different guide from `valid_ids`.
 
 **Lists** (`search_film_mcps`, `get_film_capability`,
 `list_film_capabilities`, `list_film_playbooks`, `list_film_recommendations`)
@@ -107,9 +115,12 @@ from search, recommendations and stack plans unless `include_inactive: true`.
 capabilities, categories, servers) and a `hint`; an unknown `category` or
 `capability` is an error carrying `valid_categories` / `did_you_mean`.
 
-## Upgrading from 1.x
+## Upgrading
 
-Refresh the tool schemas with `tools/list`. The tool names are unchanged.
+Version 2.1 adds `get_film_guide` and includes the guides for offline use.
+Refresh the tool schemas with `tools/list`. All earlier tool names still work.
+
+If you are upgrading from 1.x, note the changes to the catalog pulse.
 For `get_catalog_pulse` use `all`, `summary`, `curator_agenda`,
 `verification_queue` or `machine_surfaces`. Read freshness from the summary.
 The public feed has `catalog_version: 1`. The CLI uses its bundled copy if
@@ -126,8 +137,10 @@ Zero dependencies. Fetches the live registry from
 `https://mcp.film/api/registry.min.json` and production playbooks from
 `https://mcp.film/api/playbooks.json`, plus recommendation routes from
 `https://mcp.film/api/recommendations.json` and the catalog pulse from
-`https://mcp.film/api/pulse.json` (5s timeout each), then falls back to bundled
-snapshots offline. Live data is cached for an hour and refreshed in the
+`https://mcp.film/api/pulse.json`. Only guide requests load
+`https://mcp.film/api/guides.json`. If a request fails or takes longer than
+five seconds, the server uses the bundled snapshot.
+Live data is cached for an hour and refreshed in the
 background (`MCP_FILM_CACHE_TTL_MS`); `MCP_FILM_OFFLINE=1` serves the snapshots
 only and `MCP_FILM_API_BASE` points the fetch at another host.
 `get_catalog_pulse` reports `data_source` and `observed_at`. Data is curated and

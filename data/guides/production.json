@@ -1,0 +1,98 @@
+[
+  {
+    "id": "product-launch-video",
+    "lang": "en",
+    "title": "How do I make a product launch video with AI agents?",
+    "description": "Cut a 15-second launch spot from real product footage. Give an editing agent a timed shot list, check the demonstration and finish the end card.",
+    "answer": "Pick one action that proves why the product belongs in the shot. For a folding desk lamp, show it opening and lighting a drawing in one continuous take. Have an agent find that take, build a 15-second rough cut and flag any claim the footage cannot support.",
+    "need": "Approved footage of the lamp, a clean product still, the exact launch copy, logo artwork and a copy of the editing project.",
+    "flow": [
+      { "label": "0–2 s", "detail": "A pencil stalls in the dark." },
+      { "label": "2–6 s", "detail": "A hand unfolds the lamp." },
+      { "label": "6–11 s", "detail": "Click. The pencil finishes the line." },
+      { "label": "11–15 s", "detail": "Hold the product and launch copy." }
+    ],
+    "steps": [
+      {
+        "title": "Write the claim as a shot",
+        "text": "A lamp that folds flat needs a side view of the hinge. Ask the agent to pair each line of copy with a source filename and time range. If the brief promises battery life, that shot proves nothing about it. Leave the claim out until the client supplies evidence."
+      },
+      {
+        "title": "Find nine unbroken seconds",
+        "text": "Look for a take that starts folded, shows the hand opening the lamp and holds through the first stroke in the light. Lock exposure if you shoot a pickup. The audience should see the light change on the paper while the wall stays put."
+      },
+      {
+        "title": "Give the agent a timeline it can inspect",
+        "text": "Choose a 24 fps sequence and put markers at 2, 6 and 11 seconds. In Premiere, ask the agent to list its MCP tools. If available, use get_sequence_settings to confirm the frame rate and add_to_timeline to place the selects. Otherwise ask for a cut list with source and sequence times."
+      },
+      {
+        "title": "Make the click do the talking",
+        "text": "Start with the pencil hovering above an unfinished drawing. Cut wider at two seconds. Keep the lamp opening and switching on in that shot. Line up the recorded switch click with the finger press, then let the pencil scratch take over."
+      },
+      {
+        "title": "Keep the last four seconds editable",
+        "text": "Place the approved still and logo on separate tracks. Set the product name and one action as editable text. Watch the whole spot muted at phone size, then play it with sound. Ask for a review file and a list of the sources used."
+      }
+    ],
+    "prompt": "Plan a 15-second, 24 fps launch spot for a folding desk lamp. Use only the approved local footage, still, logo and copy I provide. Find a nine-second take showing the hinge opening, switch press and drawing lit in sequence. Return source names, in and out times, unsupported claims and missing shots. Stop for approval. Then work in a duplicate sequence only. Show the unfinished drawing at 0 seconds, start the continuous demo at 2, light the page at 6 and hold an editable end card from 11 to 15. If timeline tools are unavailable, return the cut list. Ask before uploading, spending money or publishing.",
+    "check": "The 24 fps review file should contain 360 frames, with the last 96 reserved for the card. Scrub the switch press in the original and the cut. If the light comes on before contact or the hinge jumps, replace the whole demonstration with a clean take or request a pickup.",
+    "links": [
+      { "path": "/playbooks/commercial-sprint/", "label": "Plan a commercial shoot and edit" },
+      { "path": "/apps/premiere-pro/", "label": "Compare Premiere Pro connections" },
+      { "path": "/mcps/premiere-pro/", "label": "Set up the community Premiere Pro server" }
+    ],
+    "sources": [
+      { "url": "https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP", "label": "Premiere Pro MCP tool reference" },
+      { "url": "https://helpx.adobe.com/premiere/desktop/organize-media/apply-labeling/overview-of-markers.html", "label": "Adobe guide to clip and sequence markers" },
+      { "url": "https://helpx.adobe.com/premiere/desktop/add-text-images/stylize-text/create-titles.html", "label": "Adobe guide to editable titles" }
+    ]
+  },
+  {
+    "id": "animate-a-short",
+    "lang": "en",
+    "title": "How do I make an animated short with AI agents?",
+    "description": "Block a 12-second animated short with an AI agent. Time the poses, stage a reversal and render a sequence you can repair a few frames at a time.",
+    "answer": "Give the agent one character, one prop and a reversal that reads in silhouette. Cut the key poses into a silent animatic, a timed sequence of stills, before asking for finished motion. In this 12-second short, a paper bird tries to lift a leaf until the leaf lifts the bird.",
+    "need": "A red paper bird with a hinged wing, a broad yellow leaf, a ground line and a fresh animation project set to 24 fps.",
+    "flow": [
+      { "label": "0–2 s", "detail": "The bird grips the stem." },
+      { "label": "2–6 s", "detail": "Two tugs. The leaf stays put." },
+      { "label": "6–8 s", "detail": "A gust catches the leaf." },
+      { "label": "8–12 s", "detail": "The bird sails away, feet running." }
+    ],
+    "steps": [
+      {
+        "title": "Make the joke fit one frame",
+        "text": "Draw a side view with the bird on the left and the leaf on the right. Leave sky above both. Ask the agent for a sheet of poses from grip to flight using the same bird and leaf. Shrink the sheet until you can barely see the eye. The beak and stem should still meet."
+      },
+      {
+        "title": "Play the poses as stills",
+        "text": "Use frames 1 through 288. Ask the agent for a pose list with frame numbers, then hold each pose until the next one. In Blender, Constant interpolation gives that stepped playback. If using Blender Lab MCP, isolate the session from sensitive files because the server can execute Python."
+      },
+      {
+        "title": "Give the second tug a different rhythm",
+        "text": "On frame 49 the bird gives a sharp pull. Let it recover, plant both feet and lean back for a slower second attempt. Freeze the effort for the last 12 frames before the gust. That half-second lets the audience decide the bird has lost."
+      },
+      {
+        "title": "Let the leaf move first",
+        "text": "At frame 145, curl the far edge of the leaf upward. Let the stem pull the head and stretch the neck before the toes leave the ground. On frame 193 the bird is airborne. Keep the wing folded and cycle the feet for a few strides in empty air."
+      },
+      {
+        "title": "Finish only what survives the silent cut",
+        "text": "Once the reversal reads, smooth the flight into a rising arc and let the tail lag behind the body. Add two dry paper creaks and a gust. Render numbered PNGs to a new folder and assemble them at 24 fps with the sound."
+      }
+    ],
+    "prompt": "Plan a 12-second, 24 fps short in one locked side view. An original red paper bird grips a yellow leaf stem, tugs twice, then a gust lifts the leaf and carries the bird away. Give me a pose sheet and a frame list for frames 1–288. Start the pulls at 49, the gust at 145 and the airborne beat at 193. Keep the beak attached to the stem. Stop for timing approval. In an isolated project, use only approved tools to make a silent stepped preview. If you cannot animate, give me the numbered poses to place by hand. Ask before running code, rendering finals, uploading assets or spending credits.",
+    "check": "Play the preview muted. A viewer should see the leaf lift the bird. If the bird appears to fly under its own power, hold its wing shut and delay the feet leaving the ground. Check the beak against the stem on frames 144, 145 and 193. Replace only the affected frames and confirm the sequence has 288 images with no gaps.",
+    "links": [
+      { "path": "/playbooks/character-series/", "label": "Keep character designs consistent" },
+      { "path": "/apps/blender/", "label": "Compare Blender connections" },
+      { "path": "/mcps/blender-lab-mcp/", "label": "Read the Blender Lab setup and cautions" }
+    ],
+    "sources": [
+      { "url": "https://www.blender.org/lab/mcp-server/", "label": "Blender Lab MCP setup and safety notes" },
+      { "url": "https://docs.blender.org/manual/en/5.0/editors/graph_editor/fcurves/properties.html", "label": "Blender manual on keyframe interpolation" },
+      { "url": "https://docs.blender.org/manual/en/latest/render/output/animation.html", "label": "Blender manual on rendering frame sequences" }
+    ]
+  }
+]

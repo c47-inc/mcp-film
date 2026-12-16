@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isConnectIntent } from "../src/edge-analytics-worker.js";
+import { canonicalPageFor, isConnectIntent, markdownTwinPath } from "../src/edge-analytics-worker.js";
 import { hostedDescriptionLead } from "../src/pages/server-faq.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +75,7 @@ const decode = (text) => text.replaceAll("&quot;", '"').replaceAll("&lt;", "<").
 let martiniPairings = 0;
 for (const server of registry.servers) {
   const html = read(`dist/mcps/${server.slug}/index.html`);
+  check(`${server.slug} link targets`, /<a\b[^>]*\bhref="https?:\/\/[^"]*\s[^"]*"/.test(html) ? "URL includes instructions or whitespace" : null);
   const title = decode(html.match(/<title>(.*?)<\/title>/)?.[1] ?? "");
   check(`${server.slug} title`, title && title.length <= 80 ? null : `title has ${title.length} characters`);
   // The description is the tagline followed by " · " facts (Official/Community, hosted/local,
@@ -100,7 +101,22 @@ for (const server of registry.servers) {
   check(`${server.slug} pairings block`, pairs ? null : "missing Pairs well with block");
   if (pairs?.includes('href="/mcps/martini/"')) martiniPairings++;
   // Connect is per client: a reader lands on "Connect X to Cursor", not a wall of snippets.
-  check(`${server.slug} connect headings`, /<h3 id="connect-claude-code">/.test(html) ? null : "missing per-client connect heading");
+  if (!server.status) check(`${server.slug} connect headings`, /<h3 id="connect-claude-code">/.test(html) ? null : "missing per-client connect heading");
+  const opener = html.match(/href="#([^"]+)" data-connect-open/);
+  const dialog = html.includes('id="connect-dialog"');
+  if (server.status) {
+    const md = read(`dist/mcps/${server.slug}.md`);
+    check(`${server.slug} inactive`, !opener && !dialog && !html.includes('data-copy-kind="connect"')
+      && !html.includes('id="connect"') && !md.includes("## Connect") && !html.includes('"offers":')
+      ? null : "inactive listing offers setup or pricing");
+  } else {
+    check(`${server.slug} Connect`, opener && opener.index < html.indexOf('class="server-meta-line')
+      && html.includes(`id="${opener[1]}"`) && dialog && html.includes('data-client="assistant"')
+      ? null : "expected a primary action, working fallback and setup prompt");
+  }
+  if (server.status || server.install.generate === false || server.install.remote_headers?.length || server.auth.type === "api_key") {
+    check(`${server.slug} manual connection`, /href="(?:cursor:|vscode:)/.test(html) ? "unexpected install link" : null);
+  }
   // A dead listing never claims to be freshly checked and never pairs with anything live.
   if (server.status) {
     check(`${server.slug} status notice`, html.includes('class="status-notice') ? null : "missing status notice");
@@ -118,6 +134,9 @@ const recommendationsDoc = JSON.parse(read("dist/api/recommendations.json"));
 const remotesDoc = JSON.parse(read("dist/api/remotes.json"));
 const clientProfiles = JSON.parse(read("dist/api/client-profiles.json"));
 const mcpRegistry = JSON.parse(read("dist/api/mcp-registry.json"));
+const stackHtml = read("dist/stack/index.html");
+const stackMd = read("dist/stack.md");
+const directoryLines = read("dist/index.md").split("\n");
 for (const s of inactive) {
   const listed = [
     ...playbooksDoc.playbooks.flatMap((p) => [...p.primary_servers, ...p.fallback_servers, ...p.steps.flatMap((st) => st.servers)]),
@@ -130,6 +149,8 @@ for (const s of inactive) {
   check(`${s.slug} subregistry status`, sub && sub._meta["film.mcp/subregistry"].status !== "active" && sub._meta["film.mcp/subregistry"].directoryStatus === s.status
     ? null : "subregistry output still says active");
   check(`${s.slug} markdown twin marks status`, read(`dist/mcps/${s.slug}.md`).includes(`**Status:** ${s.status}`) ? null : "status missing from .md");
+  check(`${s.slug} directory marks status`, directoryLines.some((line) => line.includes(`/mcps/${s.slug}.md)`) && line.includes(`${s.status})`)) ? null : "status missing from index.md");
+  check(`${s.slug} left out of stack`, stackHtml.includes(`href="/mcps/${s.slug}/"`) || stackMd.includes(`/mcps/${s.slug}.md)`) ? "inactive entry in stack" : null);
 }
 const summaryStatuses = playbooksDoc.playbooks.flatMap((p) => p.primary_servers).every((x) => typeof x.status === "string");
 check("server summaries carry status", summaryStatuses ? null : "playbook server summaries lack status");
@@ -152,6 +173,41 @@ if (fs.existsSync(path.join(ROOT, "data/health.json"))) {
 const sitemap = read("dist/sitemap.xml");
 check("sitemap is HTML only", /<loc>[^<]*\.(md|json|txt)<\/loc>/.test(sitemap) ? "sitemap lists a machine twin" : null);
 check("sitemap lists playbook pages", sitemap.includes("/playbooks/commercial-sprint/</loc>") ? null : "missing /playbooks/{id}/");
+// Direct Markdown links, negotiated responses and canonical HTML must agree on the same path.
+for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const { pathname, origin } = new URL(loc);
+  const twin = markdownTwinPath(pathname);
+  const file = `dist${pathname}index.html`;
+  const html = fs.existsSync(path.join(ROOT, file)) ? read(file) : "";
+  check(`${pathname} canonical`, html.includes(`rel="canonical" href="${loc}"`) ? null : "page or self-canonical missing");
+  check(`${pathname} Markdown twin`, twin && canonicalPageFor(twin) === pathname
+    && html.includes(`rel="alternate" type="text/markdown" href="${origin}${twin}"`)
+    && fs.existsSync(path.join(ROOT, "dist", twin)) ? null : "missing or inconsistent Markdown alternate");
+}
+const guides = JSON.parse(read("dist/api/guides.json")).guides;
+const guideIndex = read("dist/guides/index.html");
+for (const g of guides) {
+  const { pathname } = new URL(g.url);
+  const html = read(`dist${pathname}index.html`);
+  const md = read(`dist${new URL(g.markdown).pathname}`);
+  const versions = guides.filter((other) => other.id === g.id);
+  check(`${pathname} guide discovery`, sitemap.includes(`<loc>${g.url}</loc>`)
+    && (g.lang !== "en" || guideIndex.includes(`href="${pathname}"`))
+    && html.includes(`<html lang="${g.lang}">`) ? null : "missing sitemap, index or language");
+  const articles = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  check(`${pathname} guide content`, articles.some((a) => a["@type"] === "Article" && a.inLanguage === g.lang
+    && a.headline === g.title && a.url === g.url) && [g.answer, g.prompt, g.check, ...g.steps.map((s) => s.text)]
+    .every((line) => md.includes(line) && decode(html).includes(line)) ? null : "article, visible text and Markdown differ");
+  const alternate = (lang, url) => html.includes(`<link rel="alternate" hreflang="${lang}" href="${url}">`);
+  if (versions.length > 1) {
+    check(`${pathname} translated versions`, versions.every((v) => alternate(v.lang, v.url) && html.includes(`href="${new URL(v.url).pathname}"`))
+      && alternate("x-default", versions.find((v) => v.lang === "en").url) ? null : "language links are incomplete");
+  }
+  for (const { path: target } of g.links) {
+    check(`${pathname} related page ${target}`, fs.existsSync(path.join(ROOT, "dist", target, "index.html"))
+      && html.includes(`href="${target}"`) ? null : "broken guide link");
+  }
+}
 const notFound = read("dist/404.html");
 check("404 is noindex", /<meta name="robots" content="noindex,follow/.test(notFound) ? null : "404 lacks noindex");
 check("404 has no canonical", notFound.includes('rel="canonical"') ? "404 claims a canonical" : null);
@@ -280,24 +336,34 @@ const feedEntries = changesFeed.match(/<entry>/g)?.length ?? 0;
 const feedIds = new Set([...changesFeed.matchAll(/<id>(tag:[^<]+)<\/id>/g)].map((m) => m[1]));
 check("changes feed", changesFeed.startsWith('<?xml') && feedEntries > 0 && feedIds.size === feedEntries ? null : `missing, empty, or duplicate entry ids (${feedIds.size}/${feedEntries})`);
 
-// Header search is rendered once on every page and hidden on home, which has #search.
-function checkHeaderSearch(dir) {
+// Shared page actions belong on every HTML page, including the 404.
+function checkPageActions(dir) {
   for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
     // The registry API stores JSON as index.html for static-host routing.
     if (file === "dist/v0.1") continue;
-    if (entry.isDirectory()) checkHeaderSearch(file);
+    if (entry.isDirectory()) checkPageActions(file);
     else if (entry.name.endsWith(".html")) {
-      const forms = read(file).match(/<form\b[^>]*class="head-search"[^>]*>/g) ?? [];
+      const html = read(file);
+      const forms = html.match(/<form\b[^>]*class="head-search"[^>]*>/g) ?? [];
       check(`${file} header search`, forms.length === 1 ? null : `expected one form, got ${forms.length}`);
       check(`${file} search destination`, forms[0]?.includes('action="/#directory"') && forms[0]?.includes('method="get"')
         ? null : "search must GET /?q=…#directory");
+      const buttons = [...html.matchAll(/<button\b[^>]* data-copy-page="([^"]*)"/g)];
+      check(`${file} copy page action`, buttons.length === 1 && (html.includes("Copy page for LLM") || /<html lang="(?:pt-BR|zh-Hans|es)">/.test(html))
+        && buttons[0].index < html.indexOf("<h1") ? null : "expected one page copy button above the title");
+      const twin = html.match(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/)?.[1];
+      const md = buttons[0]?.[1];
+      check(`${file} clipboard source`, md === (twin ? new URL(twin).pathname : "") ? null : "wrong Markdown path");
+      if (md) check(`${file} clipboard text`, exists(`dist${md}`) && read(`dist${md}`).startsWith("# ") ? null : "missing Markdown");
     }
   }
 }
-checkHeaderSearch("dist");
+checkPageActions("dist");
 const app = read("dist/assets/app.js");
-for (const marker of ["mcpfilm_search_submit", "no_match: true"]) {
+check("client telemetry", /\b(?:query|brief_terms|brief|snippet):\s*(?:q\b|terms\.|clean\.|code\.|heroQ\.|\(headSearch)/.test(app)
+  ? "client events can include raw search, clipboard or brief text" : null);
+for (const marker of ["mcpfilm_search_submit", "no_match: true", "mcpfilm_copy_page", "mcpfilm_connect_open", "mcpfilm_connect_action"]) {
   check(`client analytics ${marker}`, app.includes(marker) ? null : "missing from dist/assets/app.js");
 }
 

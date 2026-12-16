@@ -4,6 +4,9 @@
  * when editing.
  */
 
+import { cmdLike, usesSse } from "../../packages/mcp-server/core.mjs";
+export { cmdLike, installerSubcommand, INSTALLER_SUBCOMMANDS } from "../../packages/mcp-server/core.mjs";
+
 // ------------------------------------------------------------------ helpers
 export const esc = (s) =>
   String(s ?? "")
@@ -29,9 +32,6 @@ export const AUTH_LABEL = { api_key: "API key", oauth: "OAuth", none: "no auth",
 export const authLabel = (s) => AUTH_LABEL[s.auth?.type] ?? s.auth?.type ?? "unknown auth";
 
 // Lifecycle status. Absent means active; anything else is a listing kept for the explanation.
-// TODO(llms owner): src/pages/llms.mjs should mark inactive entries in llms.txt's server list
-// and llms-full.txt, e.g. `- [Name](url) (${statusLabel(s).toLowerCase()}): tagline`. The
-// server markdown twin already carries a **Status:** line.
 export const STATUS_LABEL = { dead: "Dead", archived: "Archived", deprecated: "Deprecated" };
 export const isInactive = (s) => Boolean(s?.status && STATUS_LABEL[s.status]);
 export const recentSetupChecks = (servers) => servers
@@ -110,39 +110,7 @@ export const capabilityMdLink = (ctx, id) => {
     : `\`${id}\``;
 };
 
-// Installer wizards masquerading as servers: `npx davinci-resolve-mcp setup` installs, it
-// does not speak MCP on stdio. The first bare argument after the package decides.
-export const INSTALLER_SUBCOMMANDS = new Set(["setup", "install", "init", "configure", "login"]);
-const RUNNERS = new Set(["npx", "uvx", "bunx", "pipx"]);
-const VALUE_FLAGS = new Set(["-p", "--package", "--from", "-e", "--env", "--header", "-h", "--scope", "-s", "--transport", "--with", "--python"]);
-
-export const installerSubcommand = (cmd) => {
-  // A `claude mcp add x -- <server command>` line is judged by the part after `--`.
-  const tail = String(cmd ?? "").split(/\s--\s/).at(-1);
-  const tokens = tail.trim().split(/\s+/).filter(Boolean);
-  const bare = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i];
-    if (t.startsWith("-")) {
-      if (VALUE_FLAGS.has(t)) i++; // skip the flag's value
-      continue;
-    }
-    if (!bare.length && RUNNERS.has(t)) continue; // the runner is not the package
-    bare.push(t);
-  }
-  // `pipx run pkg`, `uv run pkg`, `bithuman mcp`: bare[0] is the package or binary, bare[1] its first argument.
-  const arg = bare[0] === "run" ? bare[2] : bare[1];
-  return arg && INSTALLER_SUBCOMMANDS.has(arg.toLowerCase()) ? arg : null;
-};
-
-// A command is copy-pastable only if it has no prose in it and is not an installer step.
-// `install.generate === false` opts a listing out of every derived command.
-export const cmdLike = (cmd, install) =>
-  install?.generate !== false
-  && typeof cmd === "string"
-  && !cmd.includes("(")
-  && !/\bafter\b|\bclone\b|\bthen\b/i.test(cmd)
-  && !installerSubcommand(cmd);
+export const remoteTransport = (s) => usesSse(s) ? "SSE" : "Streamable HTTP";
 
 export const remoteHeaders = (s) =>
   Array.isArray(s.install?.remote_headers) ? s.install.remote_headers.filter(Boolean) : [];
@@ -154,7 +122,7 @@ export const canGenerate = (s) => s.install?.generate !== false;
 export const claudeCodeCmd = (s) => {
   if (s.install?.claude_code && cmdLike(s.install.claude_code)) return s.install.claude_code;
   if (!canGenerate(s)) return null;
-  if (s.install?.remote_url && !remoteNeedsHeaders(s)) return `claude mcp add --transport http ${s.slug} ${s.install.remote_url}`;
+  if (s.install?.remote_url && !remoteNeedsHeaders(s)) return `claude mcp add --transport ${usesSse(s) ? "sse" : "http"} ${s.slug} ${s.install.remote_url}`;
   if (cmdLike(s.install?.stdio_command, s.install)) return `claude mcp add ${s.slug} -- ${s.install.stdio_command}`;
   return null;
 };
@@ -181,12 +149,14 @@ export const desktopConfig = (s) => {
   return conf ? JSON.stringify({ mcpServers: { [s.slug]: conf } }, null, 2) : null;
 };
 
-export const cursorConfig = (s) => {
+export const cursorServer = (s) => {
   if (!canGenerate(s)) return null;
-  if (s.install?.remote_url && !remoteNeedsHeaders(s)) {
-    return JSON.stringify({ mcpServers: { [s.slug]: { url: s.install.remote_url } } }, null, 2);
-  }
-  const conf = stdioConfig(s);
+  if (s.install?.remote_url && !remoteNeedsHeaders(s)) return { url: s.install.remote_url };
+  return stdioConfig(s);
+};
+
+export const cursorConfig = (s) => {
+  const conf = cursorServer(s);
   return conf ? JSON.stringify({ mcpServers: { [s.slug]: conf } }, null, 2) : null;
 };
 
@@ -224,7 +194,7 @@ export const clientProfilesFor = (ctx) => {
         supports_stdio: true,
         config_surface: "CLI command",
         best_for: "Local coding agents that can run commands and connect hosted Streamable HTTP MCP servers.",
-        install_strategy: "Prefer install.claude_code when present; otherwise use install.remote_url with --transport http or install.stdio_command after required env vars are set.",
+        install_strategy: "Use the listing’s Claude Code command when available. For hosted servers check the transport (Streamable HTTP or legacy SSE) and required headers. For stdio, set the required environment variables first.",
         example: exampleFor.claude_code ? claudeCodeCmd(exampleFor.claude_code) : null,
       },
       {
@@ -430,13 +400,18 @@ export const breadcrumbLd = (ctx, trail) => ({
 // robots: "index,follow" (default) or "noindex,follow". canonical: false drops the canonical
 // link (the 404 page is served at any path, so it has no canonical URL to claim).
 // feeds: extra Atom feeds for autodiscovery on this page ([{ title, href }]).
-export const layout = (ctx, { title, description, path: pagePath, body, jsonLd = [], page = "", md = null, robots = "index,follow", canonical = true, feeds = [] }) => {
+export const layout = (ctx, { title, description, path: pagePath, body, jsonLd = [], page = "", md = null, robots = "index,follow", canonical = true, feeds = [], lang = "en", ui = {}, alternates = [] }) => {
   const { site } = ctx;
   const url = site.url + pagePath;
-  const ld = jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
+  const ld = jsonLd.map((o) => `<script type="application/ld+json">${jsonForScript(o)}</script>`).join("\n");
   // One list, rendered twice: the desktop row and the phone/tablet sheet. The stylesheet shows
   // exactly one of them, so only one set of links is ever in the accessibility tree.
-  const navLinks = `
+  const translated = lang !== "en";
+  const navLinks = translated ? `
+    <a href="/#directory">${ui.directory}</a>
+    <a href="/guides/">${ui.guides}</a>
+    <a href="/about/">${ui.about}</a>
+    <a class="nav-cta" href="/submit/">${ui.submit}</a>` : `
     <a href="/#directory">Directory</a>
     <a href="/playbooks/">Playbooks</a>
     <a href="/router/">Router</a>
@@ -445,10 +420,10 @@ export const layout = (ctx, { title, description, path: pagePath, body, jsonLd =
     <a href="/remotes/">Remotes</a>
     <a href="/for-agents/">For Agents</a>
     <a href="/about/">About</a>
-    <a class="nav-gh" href="https://github.com/${site.github_repo}" rel="noopener">GitHub</a>
+    <a href="/guides/">Guides</a>
     <a class="nav-cta" href="/submit/">Submit</a>`;
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -457,7 +432,9 @@ export const layout = (ctx, { title, description, path: pagePath, body, jsonLd =
 <meta name="robots" content="${esc(robots)},max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 ${canonical ? `<link rel="canonical" href="${url}">` : ""}
 ${md ? `<link rel="alternate" type="text/markdown" href="${site.url}${md}" title="Markdown version of this page">` : ""}
-<meta property="og:type" content="website">
+${alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${site.url}${a.path}">`).join("\n")}
+${alternates.length ? `<link rel="alternate" hreflang="x-default" href="${site.url}${alternates.find((a) => a.lang === "en").path}">` : ""}
+<meta property="og:type" content="${page === "guide" ? "article" : "website"}">
 <meta property="og:site_name" content="mcp.film">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -477,25 +454,33 @@ ${feeds.map((f) => `<link rel="alternate" type="application/atom+xml" title="${e
 ${ld}
 ${posthogSnippet(site)}
 </head>
-<body data-page="${page}" data-sponsor="${esc(sponsorKey(site))}" data-sponsor-url="${esc(site.sponsor?.url ?? "")}">
+<body data-page="${page}"${translated ? ` data-copied="${ui.copied}" data-select="${ui.select}"` : ""} data-sponsor="${esc(sponsorKey(site))}" data-sponsor-url="${esc(site.sponsor?.url ?? "")}">
 <header class="site-head">
   <a class="brand" href="/"><svg class="brand-mark" width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><rect x="11" y="15.5" width="9" height="9" rx="2.5" fill="var(--paper)" opacity=".58"/><rect x="11" y="39.5" width="9" height="9" rx="2.5" fill="var(--paper)" opacity=".58"/><rect x="26.5" y="15.5" width="27" height="33" rx="5" fill="var(--paper)"/></svg><span>mcp<span class="brand-dot">.</span>film</span></a>
   <nav class="site-nav" aria-label="Site">${navLinks}
   </nav>
-  <a class="nav-cta nav-cta-sm" href="/submit/">Submit</a>
+  <a class="nav-cta nav-cta-sm" href="/submit/">${ui.submit ?? "Submit"}</a>
   <details class="nav-menu">
-    <summary class="nav-toggle" aria-label="Menu"><span class="nav-burger" aria-hidden="true"></span>Menu</summary>
+    <summary class="nav-toggle" aria-label="${ui.menu ?? "Menu"}"><span class="nav-burger" aria-hidden="true"></span>${ui.menu ?? "Menu"}</summary>
     <nav class="nav-sheet" aria-label="Site">${navLinks}
     </nav>
   </details>
   <form class="head-search" role="search" action="/#directory" method="get">
-    <input type="search" name="q" placeholder="Search servers" aria-label="Search servers" autocomplete="off">
+    <input type="search" name="q" placeholder="${ui.search ?? "Search servers"}" aria-label="${ui.search ?? "Search servers"}" autocomplete="off">
   </form>
 </header>
 <main>
+<div class="page-tools" hidden>
+  <button type="button" class="copy-btn page-copy" data-copy-page="${esc(md)}">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.75"/><path d="M10.5 3.5v-.25c0-1-.75-1.75-1.75-1.75h-5.5c-1 0-1.75.75-1.75 1.75v5.5c0 1 .75 1.75 1.75 1.75h.25"/></svg>
+    <span>${ui.page ?? "Copy page for LLM"}</span>
+  </button>
+</div>
 ${body}
 </main>
 <footer class="site-foot">
+  ${translated ? `<p class="foot-brand">mcp.film</p>
+  <p><a href="/guides/">${ui.guides}</a> · <a href="/#directory">${ui.directory}</a> · <a href="/about/">${ui.about}</a> · <a href="/guides.md">Markdown</a></p>` : `
   <div class="foot-grid">
     <div>
       <p class="foot-brand">mcp.film</p>
@@ -503,6 +488,7 @@ ${body}
     </div>
     <div class="foot-col">
       <p class="foot-h">Humans</p>
+      <a href="/guides/">AI filmmaking guides</a>
       <a href="/router/">Brief router</a>
       <a href="/stack/">The AI Film Stack</a>
       <a href="/clients/">Client setup</a>
@@ -533,7 +519,7 @@ ${body}
       <a href="/feed.xml">Atom feed</a>
     </div>
   </div>
-  <p class="foot-meta">Last build ${nice(ctx.built.slice(0, 10))} · ${ctx.servers.length} servers · <span class="mono">curl -s ${site.url}/llms.txt</span></p>
+  <p class="foot-meta">Last build ${nice(ctx.built.slice(0, 10))} · ${ctx.servers.length} servers · <span class="mono">curl -s ${site.url}/llms.txt</span></p>`}
 </footer>
 <script src="/assets/app.js" defer></script>
 </body>
@@ -573,6 +559,19 @@ export const vendorShort = (v) => {
 export const canonicalCaps = (ctx, s) =>
   [...new Set((s.capabilities ?? []).map((c) => ctx.canonicalCapability?.(c) ?? c))];
 
+// Cards and remote rows share one vocabulary. Send the alias table once per
+// searchable page so a query like "text to speech" also finds listings tagged tts.
+export const searchStatus = (ctx) => `
+  <p class="search-results" id="search-results" role="status"></p>
+  <script type="application/json" id="search-aliases">${jsonForScript([...(ctx.capabilityAliases ?? [])])}</script>`;
+
+export const searchText = (ctx, s) => {
+  const apps = (ctx.apps ?? []).filter((a) => a.slugs.includes(s.slug)).flatMap((a) => [a.name, ...(a.aliases ?? [])]);
+  const tags = new Set([...(s.capabilities ?? []), ...canonicalCaps(ctx, s)]);
+  return [s.slug, s.name, s.vendor, s.tagline, s.category, catById(ctx, s.category)?.name,
+    s.pricing, s.auth?.type, ...tags, ...apps].join(" ").toLowerCase();
+};
+
 export const setupLabel = (s) => s.setup_check?.level === "workflow_tested"
   ? "Workflow tested"
   : s.setup_check?.level === "connection_tested" ? "Connection tested" : "Documentation checked";
@@ -581,10 +580,7 @@ export const card = (ctx, s, { highlight = "" } = {}) => {
   const caps = (s.capabilities ?? []).slice(0, 2).join(" · ");
   const extra = [s.install?.remote_url ? "remote" : null, PRICING_LABEL[s.pricing] ?? s.pricing]
     .filter(Boolean).join(" · ");
-  const tags = [...new Set([...(s.capabilities ?? []), ...canonicalCaps(ctx, s)])];
-  // Creative apps this listing drives (data/apps.json), so "c4d" or "resolve" finds it.
-  const appTerms = (ctx.apps ?? []).filter((a) => a.slugs.includes(s.slug)).flatMap((a) => [a.name, ...(a.aliases ?? [])]);
-  return `<a class="card${highlight ? ` ${highlight}` : ""}" href="/mcps/${s.slug}/" data-search="${esc([s.slug, s.name, s.vendor, s.tagline, s.category, ...tags, ...tags.map((c) => c.replace(/-/g, " ")), ...appTerms].join(" ").toLowerCase())}" data-cat="${s.category}" data-official="${s.official ? "true" : "false"}" data-remote="${s.install?.remote_url ? "true" : "false"}"${isInactive(s) ? ` data-status="${esc(s.status)}"` : ""}>
+  return `<a class="card${highlight ? ` ${highlight}` : ""}" href="/mcps/${s.slug}/" data-search="${esc(searchText(ctx, s))}" data-cat="${s.category}" data-official="${s.official ? "true" : "false"}" data-remote="${s.install?.remote_url ? "true" : "false"}"${isInactive(s) ? ` data-status="${esc(s.status)}"` : ""}>
   <div class="card-head">
     ${avatar(ctx, s)}
     <span class="card-id"><span class="card-name">${esc(s.name)}</span><span class="card-vendor">${esc(vendorShort(s.vendor))}</span></span>

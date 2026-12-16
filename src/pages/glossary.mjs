@@ -10,7 +10,7 @@ export const GLOSSARY = [
     id: "mcp-server",
     term: "MCP server",
     definition: "A program that exposes tools — and optionally resources and prompts — to an AI application over the Model Context Protocol, an open standard. Each listing in this directory is one: a video model, a voice platform or an editor, packaged so an agent can call it.",
-    links: [["page", "/#directory", "The directory"]],
+    links: [["page", "/guides/what-is-mcp/", "MCP for filmmaking"], ["page", "/#directory", "The directory"]],
   },
   {
     id: "mcp-client",

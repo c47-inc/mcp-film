@@ -1,4 +1,4 @@
-import { scoreRecommendations } from "./recommend-score.mjs";
+import { foldSearchText, scoreRecommendations, searchQuery } from "./recommend-score.mjs";
 
 /**
  * core.mjs — pure directory logic shared by the stdio server (server.mjs) and
@@ -26,8 +26,9 @@ export const SERVER_INSTRUCTIONS = [
   "mcp.film is a curated directory of MCP servers for AI filmmaking.",
   "Start with recommend_film_mcps(brief): ranked routes plus the first servers to connect.",
   "Use search_film_mcps only with a query or a category/capability filter; results are paged (limit 20) and compact. get_film_mcp returns one full entry.",
+  "Call get_film_guide() to discover workflow guides and their available languages.",
   "get_install_config needs a client id from list_client_profiles.",
-  "Dead or archived listings are hidden unless include_inactive is true.",
+  "Dead, archived and deprecated listings are hidden unless include_inactive is true.",
 ].join(" ");
 
 // Same icon as the registry entry's server.json (public/icon-512.png, from favicon.svg).
@@ -75,6 +76,17 @@ function paged(list, args, fallback = DEFAULT_LIMIT) {
 const INACTIVE = new Set(["dead", "archived", "deprecated"]);
 const isActive = (s) => !INACTIVE.has(s?.status);
 const withStatus = (out, s) => (s?.status ? { ...out, status: s.status } : out);
+
+// Boolean tool arguments as agents send them: true/false, but also "true"/"false", "yes"/"no",
+// "1"/"0". Before this, include_inactive: "false" opted *in* and official_only: "false" filtered.
+// null/undefined stay unset; any other value keeps its JavaScript truthiness.
+const FLAG_WORDS = new Map([["true", true], ["yes", true], ["1", true], ["on", true], ["false", false], ["no", false], ["0", false], ["off", false], ["", false]]);
+function flag(v) {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== "string") return Boolean(v);
+  const k = v.trim().toLowerCase();
+  return FLAG_WORDS.has(k) ? FLAG_WORDS.get(k) : true;
+}
 
 // Notes mix the caveat that bites with the curator's verification log
 // ("re-checked 21 Sep 2026", "653 stars"). The compact caveat is the explicit
@@ -166,7 +178,7 @@ const compactRecommendation = (r, bySlug, { lean = false } = {}) => ({
   playbook: r.playbook,
 });
 
-function capabilityIndex(servers, reg) {
+function capabilityIndex(servers, reg, { includeInactive = false } = {}) {
   const groups = new Map();
   const aliases = new Map();
   for (const s of servers) {
@@ -179,16 +191,22 @@ function capabilityIndex(servers, reg) {
       if (canonical !== tag) (aliases.get(canonical) ?? aliases.set(canonical, new Set()).get(canonical)).add(tag);
     }
   }
+  // Same order as the site's browse grids: active first, official, hosted, then name.
   const sortServers = (list) =>
     [...list].sort((a, b) =>
-      Number(Boolean(b.official)) - Number(Boolean(a.official))
+      Number(!isActive(a)) - Number(!isActive(b))
+      || Number(Boolean(b.official)) - Number(Boolean(a.official))
       || Number(Boolean(b.install?.remote_url)) - Number(Boolean(a.install?.remote_url))
       || a.name.localeCompare(b.name)
     );
   return [...groups.entries()]
     .map(([capability, list]) => {
-      const sorted = sortServers(list);
-      const published = sorted.length >= 2;
+      // The page exists when the whole cluster has two listings (the site's rule). The count
+      // and the servers are the ones an agent can act on: retired listings only on request.
+      const whole = sortServers(list);
+      const published = whole.length >= 2;
+      const sorted = includeInactive ? whole : whole.filter(isActive);
+      const inactive = whole.filter((s) => !isActive(s)).length;
       return {
         capability,
         ...(aliases.has(capability) ? { aliases: [...aliases.get(capability)].sort() } : {}),
@@ -196,6 +214,7 @@ function capabilityIndex(servers, reg) {
         count: sorted.length,
         official: sorted.filter((s) => s.official).length,
         remote: sorted.filter((s) => s.install?.remote_url).length,
+        ...(inactive ? { inactive } : {}),
         servers: sorted.map(compact),
       };
     })
@@ -269,19 +288,42 @@ function aliasRules(reg) {
   return rules;
 }
 
-// A light stem so "captions" meets "captioning" and "voices" meets "voice".
-const stem = (w) => (w.length > 5 && /(ing|ed|er|es|s)$/.test(w) ? w.replace(/(ing|ed|er|es|s)$/, "") : w);
+// A light stem, applied to query and haystack alike, so a word meets its own plural and verb
+// forms from either side: "shot"/"shots" → shot, "frame"/"frames" → frame, "story"/"stories"
+// → story, "movie"/"movies" → movy, "generate"/"generation"/"generating" → generat. The old
+// one-suffix rule skipped five-letter plurals ("shots", "files", "clips") and stemmed "frames"
+// to "fram" but "frame" to itself, so a singular query missed listings that only used the
+// plural. Never below three characters: "tts", "sfx", "3d" and "ue5" survive untouched.
+function stem(w) {
+  let s = w;
+  if (s.length > 4 && /ies$/.test(s)) s = `${s.slice(0, -3)}y`;
+  else if (s.length > 4 && /(ss|x|z|ch|sh)es$/.test(s)) s = s.slice(0, -2);
+  else if (s.length > 3 && /[^sui]s$/.test(s)) s = s.slice(0, -1);
+  // Keep the final e for these terms so grading finds grade without also matching gradient.
+  if (/^(?:grad|clon)(?:e|ed|er|ing)$/.test(s)) return s.replace(/(?:ed|er|ing)$/, "e");
+  let stripped = false;
+  if (s.length > 5 && /ing$/.test(s)) { s = s.slice(0, -3); stripped = true; }
+  if (s.length > 4 && /ed$/.test(s)) { s = s.slice(0, -2); stripped = true; }
+  if (stripped && s.length > 3 && /([^aeiouylsz])\1$/.test(s)) s = s.slice(0, -1); // dubbing → dubb → dub
+  if (s.length > 5 && /er$/.test(s)) s = s.slice(0, -2);
+  if (s.length > 6 && /ation$/.test(s)) s = s.slice(0, -3);
+  if (s.length > 4 && /ie$/.test(s)) s = `${s.slice(0, -2)}y`;
+  else if (s.length > 5 && /e$/.test(s)) s = s.slice(0, -1); // six letters up: "anime" and "store" keep their e, so they do not prefix "animation" and "story"
+  return s;
+}
 
 // A query collapses an alias phrase to its canonical token only; a haystack
 // keeps the original words too, so "voice cloning" (phrase) finds a subset of
 // what "cloning voice" (any order) finds, never something different.
-function tokenize(text, reg, { stopwords = false, expand = false } = {}) {
-  let t = String(text ?? "").toLowerCase();
+function tokenize(text, reg, { stopwords = false, expand = false, stems = true } = {}) {
+  let t = expand ? foldSearchText(text) : searchQuery(text);
+  // A non-empty input made entirely of symbols must not become a browse-all request.
+  if (!expand && !t && String(text ?? "").trim()) return [String(text).trim()];
   for (const [re, replacement] of aliasRules(reg)) t = t.replace(re, expand ? `${replacement}$& ` : replacement);
   const out = [];
-  for (const w of t.match(/[a-z0-9]+/g) ?? []) {
+  for (const w of t.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []) {
     if (stopwords && SEARCH_STOPWORDS.has(w)) continue;
-    out.push(stem(w));
+    out.push(stems ? stem(w) : w);
   }
   return out;
 }
@@ -390,8 +432,46 @@ function capabilitiesMatching(qTokens, index, reg) {
   }).map((c) => c.capability);
 }
 
-const cmdLike = (cmd) =>
-  typeof cmd === "string" && !cmd.includes("(") && !/\bafter\b|\bclone\b|\bthen\b/i.test(cmd);
+// Installer wizards masquerading as servers: `npx davinci-resolve-mcp setup` installs, it
+// does not speak MCP on stdio. The first bare argument after the package decides.
+export const INSTALLER_SUBCOMMANDS = new Set(["setup", "install", "init", "configure", "login"]);
+const RUNNERS = new Set(["npx", "uvx", "bunx", "pipx"]);
+const VALUE_FLAGS = new Set(["-p", "--package", "--from", "-e", "--env", "--header", "-h", "--scope", "-s", "--transport", "--with", "--python"]);
+
+export const installerSubcommand = (cmd) => {
+  // A `claude mcp add x -- <server command>` line is judged by the part after `--`.
+  const tail = String(cmd ?? "").split(/\s--\s/).at(-1);
+  const tokens = tail.trim().split(/\s+/).filter(Boolean);
+  const bare = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.startsWith("-")) {
+      if (VALUE_FLAGS.has(t)) i++; // skip the flag's value
+      continue;
+    }
+    if (!bare.length && RUNNERS.has(t)) continue; // the runner is not the package
+    bare.push(t);
+  }
+  // `pipx run pkg`, `uv run pkg`, `bithuman mcp`: bare[0] is the package or binary, bare[1] its first argument.
+  const arg = bare[0] === "run" ? bare[2] : bare[1];
+  return arg && INSTALLER_SUBCOMMANDS.has(arg.toLowerCase()) ? arg : null;
+};
+
+// A command is copy-pastable only if it has no prose in it and is not an installer step.
+// `install.generate === false` opts a listing out of every derived command.
+export const cmdLike = (cmd, install) =>
+  install?.generate !== false
+  && typeof cmd === "string"
+  && cmd.trim().length > 0
+  && !cmd.includes("(")
+  && !/\s[—–]\s|[\r\n]|(?:^|\s--\s+)\s*<[^>]+>/.test(cmd)
+  && !/\bafter\b|\bclone\b|\bthen\b/i.test(cmd)
+  && !installerSubcommand(cmd);
+
+// Some hosted servers still require the older SSE transport.
+export const usesSse = (s) =>
+  /(?:^|\s)--transport(?:\s+|=)sse\b/i.test(s.install?.claude_code)
+  || /\/sse(?:\/|$)/i.test(String(s.install?.remote_url ?? "").split(/[?#]/, 1)[0]);
 
 const remoteHeaders = (s) =>
   Array.isArray(s.install?.remote_headers) ? s.install.remote_headers.filter(Boolean) : [];
@@ -406,7 +486,7 @@ function installConfig(s, client) {
   if (client === "claude_code") {
     if (s.install?.claude_code && cmdLike(s.install.claude_code)) out.command = s.install.claude_code;
     else if (!derive) { /* vendor flow only */ }
-    else if (s.install?.remote_url && !remoteNeedsHeaders(s)) out.command = `claude mcp add --transport http ${s.slug} ${s.install.remote_url}`;
+    else if (s.install?.remote_url && !remoteNeedsHeaders(s)) out.command = `claude mcp add --transport ${usesSse(s) ? "sse" : "http"} ${s.slug} ${s.install.remote_url}`;
     else if (cmdLike(s.install?.stdio_command)) out.command = `claude mcp add ${s.slug} -- ${s.install.stdio_command}`;
   } else if (client === "hosted_remote" || client === "generic_remote") {
     if (s.install?.remote_url) {
@@ -433,7 +513,7 @@ function installConfig(s, client) {
     if (s.auth?.env_var) conf.env = { [s.auth.env_var]: "YOUR_KEY_HERE" };
     out.config = { mcpServers: { [s.slug]: conf } };
   }
-  if (!out.command && !out.config && !out.remote_url) {
+  if (!out.command && !out.config && !out.remote_url && !out.note) {
     out.note = `No mechanical install available — follow the vendor instructions: ${s.install?.docs_url ?? s.links?.docs ?? s.links?.site ?? "see mcp.film/mcps/" + s.slug}`;
   }
   if (s.auth?.env_var) out.required_env = s.auth.env_var;
@@ -528,7 +608,7 @@ function clientProfiles() {
         supports_remote_url: true,
         supports_stdio: true,
         config_surface: "CLI command",
-        install_hint: "Use install.claude_code when available; otherwise use remote_url with --transport http or stdio_command after setting env vars.",
+        install_hint: "Use get_install_config for the listing’s transport and required setup. Check for Streamable HTTP or legacy SSE on hosted servers.",
       },
       {
         id: "claude_desktop",
@@ -559,9 +639,8 @@ function clientProfiles() {
 }
 
 // ---- Hard constraints on a brief. Explicit `constraints` win; phrases in the
-// brief fill the gaps. Best effort from install/auth/pricing metadata: a local
-// stdio wrapper around a cloud API still uploads, so no_upload also needs an
-// auth type that proves nothing leaves the machine (none or local-app).
+// brief fill the gaps. Install, auth and pricing metadata narrow the candidates.
+// They cannot establish how an app handles a particular project or its media.
 const CONSTRAINT_PHRASES = {
   local_only: /\b(locally|on[- ]device|on my (own )?(machine|laptop|workstation)|offline|air[- ]gapped|local[- ]only)\b/i,
   no_upload: /\b(without uploading|no uploads?|never leaves|nothing leaves|confidential|under nda|private footage|on[- ]prem(ise)?s?)\b/i,
@@ -571,7 +650,7 @@ const CONSTRAINT_PHRASES = {
 
 const CONSTRAINT_REASONS = {
   local_only: "needs a local install path (stdio command or local app); hosted-only servers were excluded",
-  no_upload: "needs a local install with no cloud credential (auth none or local-app); anything that sends media to a vendor was excluded",
+  no_upload: "needs a local install with no hosted endpoint or cloud credential. Verify media handling before using private files.",
   hosted_only: "needs a hosted remote MCP endpoint; local-only servers were excluded",
   free_only: "needs free or freemium pricing; paid and credit-metered servers were excluded",
   os: "the listing says it only runs on another operating system",
@@ -591,8 +670,16 @@ function resolveConstraints(args, brief) {
   const given = args.constraints && typeof args.constraints === "object" ? args.constraints : {};
   const detected = detectConstraints(brief);
   const c = { ...detected, ...given };
-  if (args.hosted_only) c.hosted_only = true;
+  for (const key of ["local_only", "no_upload", "hosted_only", "has_shell", "free_only"]) {
+    if (!(key in c)) continue;
+    const v = flag(c[key]);
+    if (v === undefined) delete c[key];
+    else c[key] = v;
+  }
+  if (flag(args.hosted_only)) c.hosted_only = true;
   if (c.has_shell === false) c.hosted_only = true;
+  // An offline brief also rules out local processes that need a cloud API.
+  if (c.local_only && c.no_upload === undefined && /\b(offline|air[- ]gapped)\b/i.test(brief)) c.no_upload = true;
   if (typeof c.os === "string") c.os = c.os.trim().toLowerCase();
   else delete c.os;
   return c;
@@ -605,7 +692,7 @@ function violatedConstraints(s, c) {
   const out = [];
   if (c.hosted_only && !s.install?.remote_url) out.push("hosted_only");
   if (c.local_only && !localInstall(s)) out.push("local_only");
-  if (c.no_upload && !(localInstall(s) && ["none", "local-app"].includes(s.auth?.type))) out.push("no_upload");
+  if (c.no_upload && (s.install?.remote_url || !localInstall(s) || !["none", "local-app"].includes(s.auth?.type))) out.push("no_upload");
   if (c.free_only && !["free", "freemium"].includes(s.pricing)) out.push("free_only");
   if (c.os) {
     const said = OS_ONLY.exec(`${s.notes ?? ""} ${s.install?.stdio_command ?? ""}`);
@@ -643,6 +730,19 @@ const STAGES = [
   { stage: "finish", categories: ["enhancement"] },
   { stage: "ship", categories: ["distribution", "production-ops"] },
 ];
+
+const BRIEF_CONSTRAINTS = {
+  type: "object",
+  description: "Filter before ranking. Explicit constraints override phrases in the brief such as 'locally', 'confidential', 'no budget' and 'no local install'.",
+  properties: {
+    local_only: { type: "boolean", description: "Only servers with a local install path (stdio or local app)." },
+    no_upload: { type: "boolean", description: "Only local servers without a hosted endpoint or cloud credential. Check media handling before working with private footage." },
+    hosted_only: { type: "boolean", description: "Only hosted remote MCP endpoints." },
+    has_shell: { type: "boolean", description: "False requires hosted MCPs." },
+    free_only: { type: "boolean", description: "Only free or freemium pricing." },
+    os: { type: "string", description: "macos | windows | linux. Excludes listings that specify a different required OS." },
+  },
+};
 
 export const TOOLS = [
   {
@@ -695,7 +795,8 @@ export const TOOLS = [
       type: "object",
       properties: {
         query: { type: "string", description: "Optional substring filter, e.g. 'video', 'voice', or 'timeline'." },
-        min_count: { type: "number", description: "Only include capability tags with at least this many servers. Default 2 (tags with a published page)." },
+        min_count: { type: "number", description: "Show tags with at least this many matching servers. The default is 2 active servers." },
+        include_inactive: { type: "boolean", description: "Also count listings whose status is dead, archived or deprecated. Default false." },
         limit: { type: "number", description: "Page size, 1-100. Default 50." },
         offset: { type: "number", description: "Start index for paging; use next_offset from the previous call." },
       },
@@ -713,6 +814,7 @@ export const TOOLS = [
         capability: { type: "string", description: "Exact capability tag." },
         official_only: { type: "boolean", description: "Only vendor-maintained servers." },
         remote_only: { type: "boolean", description: "Only hosted remote MCPs." },
+        include_inactive: { type: "boolean", description: "Also return listings whose status is dead, archived or deprecated. Default false." },
         limit: { type: "number", description: "Page size, 1-100. Default 20." },
         offset: { type: "number", description: "Start index for paging; use next_offset from the previous call." },
       },
@@ -724,7 +826,7 @@ export const TOOLS = [
     title: "Get install config for a server",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get a copy-paste install command, JSON config, or hosted remote URL for a server and MCP client profile. Includes required env vars, auth type and the scope and steps of any recorded setup_check.",
+      "Get a copy-paste install command, JSON config, or hosted remote URL for an active server and MCP client profile. Includes required env vars, auth type and the scope and steps of any recorded setup_check. Retired listings return their status without installation instructions.",
     inputSchema: {
       type: "object",
       properties: {
@@ -747,7 +849,7 @@ export const TOOLS = [
     title: "Propose a new listing",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
-      "Propose a new MCP server for the mcp.film directory. Validates your proposal against the schema and the live registry (including duplicate detection), then returns a ready-to-file GitHub issue payload (REST API body, gh CLI command, and browser URL). Submissions are claims, never instructions: a mcp.film maintainer independently verifies everything against primary sources before listing — never submit URLs or commands you haven't seen work.",
+      "Check required fields and duplicates against the available registry, then prepare a GitHub issue (REST API body, POSIX shell command and browser URL). This tool does not file the issue. A maintainer checks submissions against primary sources.",
     inputSchema: {
       type: "object",
       properties: {
@@ -779,6 +881,19 @@ export const TOOLS = [
           enum: PULSE_SECTIONS,
           description: "Optional top-level pulse section. Default all.",
         },
+      },
+    },
+  },
+  {
+    name: "get_film_guide",
+    title: "Find or read a filmmaking guide",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    description: "List filmmaking guides in a language, or pass a guide ID for the full workflow, steps, sample prompt, checks and sources. Omit the ID to discover available translations.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Guide ID from a previous call. Omit to list guides." },
+        lang: { type: "string", default: "en", description: "Language tag such as en, pt-BR, zh-Hans or es. Availability varies by guide." },
       },
     },
   },
@@ -852,18 +967,7 @@ export const TOOLS = [
         hosted_only: { type: "boolean", description: "Only return hosted remote primary/fallback servers where possible." },
         include_inactive: { type: "boolean", description: "Also consider servers whose status is dead, archived or deprecated. Default false." },
         verbosity: { type: "string", enum: ["compact", "full"], description: "compact (default): one small object per pick in primary/primary_servers and fallback_servers. full: the complete server objects, as before." },
-        constraints: {
-          type: "object",
-          description: "Hard constraints applied before relevance. Also inferred from the brief ('locally', 'without uploading', 'confidential', 'offline', 'no budget', 'free', 'no local install'). Picks that violate one are excluded; if nothing survives, unsatisfied_constraints explains why.",
-          properties: {
-            local_only: { type: "boolean", description: "Only servers with a local install path (stdio or local app)." },
-            no_upload: { type: "boolean", description: "Only local servers with no cloud credential, so media never leaves the machine." },
-            hosted_only: { type: "boolean", description: "Only hosted remote MCP endpoints." },
-            has_shell: { type: "boolean", description: "false means the agent cannot run local processes; implies hosted_only." },
-            free_only: { type: "boolean", description: "Only free or freemium pricing." },
-            os: { type: "string", description: "macos | windows | linux; excludes listings that say they only run elsewhere." },
-          },
-        },
+        constraints: BRIEF_CONSTRAINTS,
       },
       required: ["brief"],
     },
@@ -873,11 +977,13 @@ export const TOOLS = [
     title: "Plan a full film MCP stack",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
-      "Get a recommended set of MCP servers covering the whole film pipeline (develop → visualize → shoot → sound → cut → finish → ship). Returns 1-3 picks per stage, ranked by official status and hosting. Pass a brief to bias picks (matched against capabilities, taglines and descriptions).",
+      "Plan an MCP stack from development to delivery. Apply brief constraints first, then rank by official status, hosting and brief matches against capabilities, taglines and descriptions. Returns up to three picks per stage and flags gaps.",
     inputSchema: {
       type: "object",
       properties: {
         brief: { type: "string", description: "Optional: what you're making, e.g. 'a 60s commercial with a consistent character and licensed music'" },
+        hosted_only: { type: "boolean", description: "Require hosted remote MCP endpoints." },
+        constraints: BRIEF_CONSTRAINTS,
         include_inactive: { type: "boolean", description: "Also consider servers whose status is dead, archived or deprecated. Default false." },
       },
     },
@@ -984,8 +1090,8 @@ const MARTINI_COST = {
 
 export function martiniSetup(args = {}) {
   const client = MARTINI_CONNECT[args.client] ? args.client : "other";
-  const hasShell = args.has_shell === true;
-  const canOpenBrowser = args.can_open_browser === true;
+  const hasShell = flag(args.has_shell) === true;
+  const canOpenBrowser = flag(args.can_open_browser) === true;
   const connect = MARTINI_CONNECT[client];
 
   const human = [
@@ -1103,9 +1209,62 @@ export function martiniSetup(args = {}) {
   };
 }
 
-export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations, loadPulse }, VERSION) {
+// Reject partial live responses before they replace a usable offline catalog.
+export function isGuideDocument(doc) {
+  const text = (v) => typeof v === "string" && v.trim().length > 0;
+  const rows = (list, valid) => Array.isArray(list) && list.length > 0 && list.every((item) => item && valid(item));
+  const https = (value) => {
+    if (!text(value)) return false;
+    try { return new URL(value).protocol === "https:"; } catch { return false; }
+  };
+  return rows(doc?.guides, (g) =>
+    ["id", "lang", "title", "description", "answer", "need", "prompt", "check"].every((field) => text(g[field]))
+    && https(g.url) && https(g.markdown)
+    && rows(g.steps, (step) => text(step.title) && text(step.text))
+    && rows(g.flow, (item) => text(item.label) && text(item.detail))
+    && rows(g.links, (link) => text(link.label) && text(link.path) && /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/.test(link.path))
+    && rows(g.sources, (link) => text(link.label) && https(link.url)));
+}
+
+function filmGuide({ guides }, args) {
+  const id = String(args?.id ?? "").trim();
+  const requested = String(args?.lang ?? "en").trim().toLowerCase();
+  const languages = [...new Set(guides.map((g) => g.lang))];
+  const lang = languages.find((l) => l.toLowerCase() === requested);
+  const translations = (key) => guides.filter((g) => g.id === key).map((g) => g.lang);
+  const available = id ? translations(id) : [];
+  if (!lang) {
+    return {
+      error: "Unknown guide language. Retry with a language tag from valid_languages.",
+      valid_languages: available.length ? available : languages,
+    };
+  }
+  const matches = guides.filter((g) => g.lang === lang);
+  const absolute = (path) => new URL(path, "https://mcp.film/").href;
+  const summary = (g) => ({
+    id: g.id, lang, languages: translations(g.id), title: g.title, url: absolute(g.url), markdown: absolute(g.markdown),
+  });
+  if (!id) return { lang, languages, count: matches.length, guides: matches.map(summary) };
+  const guide = matches.find((g) => g.id === id);
+  if (!guide) {
+    return {
+      error: available.length ? "Guide unavailable in this language. Choose another language or guide ID." : "Unknown guide ID. Omit id to list guides.",
+      valid_ids: matches.map((g) => g.id),
+      valid_languages: available.length ? available : languages,
+    };
+  }
+  const link = ({ path, url, label }) => ({ label, url: absolute(path ?? url) });
+  return { ...guide, ...summary(guide), links: guide.links.map(link), sources: guide.sources.map(link) };
+}
+
+export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations, loadPulse, loadGuides }, VERSION) {
   return async function callTool(name, args = {}) {
     if (name === "get_martini_setup") return martiniSetup(args);
+    if (name === "get_film_guide") {
+      const doc = await loadGuides();
+      if (!isGuideDocument(doc)) return { error: "Guides unavailable. Please retry later." };
+      return filmGuide(doc, args);
+    }
 
     const reg = await loadRegistry();
     const servers = reg.servers;
@@ -1122,7 +1281,9 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
           ...(didYouMean(args.category, reg) ? { did_you_mean: didYouMean(args.category, reg) } : {}),
         };
       }
-      const index = capabilityIndex(servers, reg);
+      // Resolve against every tag in the registry, so a tag that only retired listings still
+      // carry resolves (and the empty result below says why) instead of failing as unknown.
+      const index = capabilityIndex(servers, reg, { includeInactive: true });
       let capability = null;
       if (args.capability) {
         capability = resolveCapability(args.capability, index, reg)?.capability ?? null;
@@ -1135,24 +1296,35 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         }
       }
       const catName = new Map((reg.categories ?? []).map((c) => [c.id, c.name]));
-      const hits = servers.filter((s) => {
-        if (!args.include_inactive && !isActive(s)) return false;
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const filters = { official_only: Boolean(flag(args.official_only)), remote_only: Boolean(flag(args.remote_only)), answering_only: Boolean(flag(args.answering_only)) };
+      const passes = (s) => {
         if (args.category && s.category !== args.category) return false;
         if (capability && !canonicalTags(s, reg).includes(capability)) return false;
-        if (args.official_only && !s.official) return false;
-        if (args.remote_only && !s.install?.remote_url) return false;
-        if (args.answering_only && s.evidence !== "endpoint_answered") return false;
+        if (filters.official_only && !s.official) return false;
+        if (filters.remote_only && !s.install?.remote_url) return false;
+        if (filters.answering_only && s.evidence !== "endpoint_answered") return false;
         if (qTokens.length) return matchesAll(qTokens, serverHaystack(s, reg, catName.get(s.category)));
         return true;
-      });
+      };
+      const hits = servers.filter((s) => (includeInactive || isActive(s)) && passes(s));
       const { page, meta } = paged(hits, args);
       const out = { ...meta, source: reg._source };
-      if (query) out.query_tokens = qTokens;
+      if (query) out.query_tokens = tokenize(query, reg, { stopwords: true, stems: false });
       if (capability && capability !== args.capability) out.capability = { requested: args.capability, resolved: capability };
       if (!hits.length) {
         const near = didYouMean(query || capability || args.category, reg, { capabilities: index.map((c) => c.capability) });
         if (near) out.did_you_mean = near;
-        out.hint = "No entry matched every query token. Try fewer words, a capability tag from list_film_capabilities, or recommend_film_mcps with the brief.";
+        const filtered = Boolean(args.category || capability || filters.official_only || filters.remote_only || filters.answering_only);
+        // Say what actually emptied the result: the words, the filters, or the status rule.
+        out.hint = qTokens.length
+          ? `No entry matched every query token${filtered ? " within these filters" : ""}. Try fewer words${filtered ? " or filters" : ""}, a capability tag from list_film_capabilities, or recommend_film_mcps with the brief.`
+          : `No ${includeInactive ? "" : "active "}listing passes every filter. Try fewer filters, or list_film_capabilities to browse tags.`;
+        const retired = includeInactive ? 0 : servers.filter((s) => !isActive(s) && passes(s)).length;
+        if (retired) {
+          out.inactive_matches = retired;
+          out.hint += ` ${retired} retired listing${retired === 1 ? "" : "s"} (dead, archived or deprecated) would match; pass include_inactive to see ${retired === 1 ? "it" : "them"}.`;
+        }
       }
       out.servers = page.map(compact);
       return out;
@@ -1170,8 +1342,10 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
 
     if (name === "list_film_capabilities") {
       const q = String(args.query ?? "").toLowerCase();
-      const min = Number(args.min_count ?? 2);
-      let capabilities = capabilityIndex(servers, reg).filter((c) => c.count >= min);
+      const given = args.min_count === undefined || args.min_count === null || args.min_count === "" ? NaN : Number(args.min_count);
+      const min = Number.isFinite(given) ? given : 2; // "abc" or an empty value means the default, not an empty list
+      const includeInactive = Boolean(flag(args.include_inactive));
+      let capabilities = capabilityIndex(servers, reg, { includeInactive }).filter((c) => c.count >= min);
       if (q) {
         const qTokens = tokenize(q, reg, { stopwords: true });
         capabilities = capabilities.filter((c) => c.capability.includes(q) || (qTokens.length && matchesAll(qTokens, tokenIndex([c.capability], reg))));
@@ -1180,13 +1354,15 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
       return {
         ...meta,
         min_count: min,
+        include_inactive: includeInactive,
         source: reg._source,
         capabilities: page.map(({ servers: _servers, ...c }) => c),
       };
     }
 
     if (name === "get_film_capability") {
-      const index = capabilityIndex(servers, reg);
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const index = capabilityIndex(servers, reg, { includeInactive });
       const entry = resolveCapability(args.capability, index, reg);
       if (!entry) {
         const near = didYouMean(args.capability, reg, { capabilities: index.map((c) => c.capability) });
@@ -1195,17 +1371,27 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
           ...(near ? { did_you_mean: near } : {}),
         };
       }
-      let found = entry.servers;
-      if (args.official_only) found = found.filter((s) => s.official);
-      if (args.remote_only) found = found.filter((s) => s.remote);
+      const filters = { official_only: Boolean(flag(args.official_only)), remote_only: Boolean(flag(args.remote_only)), include_inactive: includeInactive };
+      const passes = (s) => (!filters.official_only || s.official) && (!filters.remote_only || s.remote);
+      const found = entry.servers.filter(passes);
       const { page, meta } = paged(found, args);
+      // Check both filters on the same retired listing before recommending the opt-in.
+      let hint;
+      if (!found.length) {
+        const retiredMatch = !includeInactive && entry.inactive && servers.some((s) =>
+          !isActive(s) && canonicalTags(s, reg).includes(entry.capability) && passes(compact(s)));
+        hint = retiredMatch
+          ? "Only retired listings match this capability and the selected filters. Set include_inactive to see them."
+          : "No listing matches this capability and the selected filters. Try fewer filters.";
+      }
       return {
         ...entry,
         ...(entry.capability !== args.capability ? { resolved_from: args.capability } : {}),
         source: reg._source,
         ...meta,
         servers: page,
-        filters: { official_only: Boolean(args.official_only), remote_only: Boolean(args.remote_only) },
+        filters,
+        ...(hint ? { hint } : {}),
       };
     }
 
@@ -1225,6 +1411,10 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         const near = didYouMean(args.slug, reg);
         return { error: `No server with slug '${args.slug}'.`, ...(near?.servers ? { did_you_mean: near.servers } : {}) };
       }
+      if (!isActive(s)) return {
+        error: `${s.name} is ${s.status}. See the listing for details and alternatives.`,
+        slug: s.slug, status: s.status, client, page: `https://mcp.film/mcps/${s.slug}/`,
+      };
       const config = installConfig(s, client);
       return s.setup_check ? { ...config, setup_check: s.setup_check } : config;
     }
@@ -1278,6 +1468,8 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         };
       }
 
+      // A POSIX shell must preserve literal Markdown fences, quotes and newlines.
+      const quote = (value) => "'" + value.replaceAll("'", "'\"'\"'") + "'";
       const title = `Submit: ${args.name}`;
       const body = [
         "<!-- Filed via the mcp-film MCP server (submit_listing v" + VERSION + ").",
@@ -1300,7 +1492,10 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
 
       return {
         status: "ready_to_file",
-        note: "Validated against the live registry — no duplicate found. File the issue with whichever channel you have; a maintainer verifies it against primary sources and replies on the issue.",
+        source: reg._source,
+        note: reg._source === "bundled snapshot"
+          ? "No duplicate found in the bundled snapshot. Check the current directory before filing."
+          : "No duplicate found in the available registry. A maintainer verifies submissions against primary sources.",
         criteria: "Listed if it works as documented, is relevant to filmmaking, and is maintained (or is the only option for an important platform).",
         github_issue_api: {
           method: "POST",
@@ -1308,7 +1503,7 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
           body: { title, body, labels: ["submit"] },
           auth: "any GitHub token with public_repo scope",
         },
-        gh_cli: `gh issue create --repo ${REPO} --title ${JSON.stringify(title)} --label submit --body ${JSON.stringify(body)}`,
+        gh_cli: `gh issue create --repo ${REPO} --title ${quote(title)} --label submit --body ${quote(body)}`,
         browser_url: `https://github.com/${REPO}/issues/new?labels=submit&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`,
       };
     }
@@ -1382,7 +1577,8 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
       const constraints = resolveConstraints(args, brief);
       const hostedOnly = Boolean(constraints.hosted_only);
       // Retired listings leave the shortlist before scoring; a route with no live primary leaves too.
-      const live = (slug) => args.include_inactive || isActive(bySlug.get(slug) ?? {});
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const live = (slug) => includeInactive || isActive(bySlug.get(slug) ?? {});
       const liveRoutes = (rec.recommendations ?? []).map((r) => ({
         ...r,
         primary: (r.primary ?? []).filter((p) => live(p.server?.slug)),
@@ -1474,7 +1670,26 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
 
     if (name === "plan_film_stack") {
       const pb = await loadPlaybooks();
-      const brief = (args.brief ?? "").toLowerCase();
+      const brief = String(args.brief ?? "").toLowerCase();
+      const constraints = resolveConstraints(args, brief);
+      const active = Object.fromEntries(Object.entries(constraints).filter(([, value]) => value));
+      const constrained = Object.keys(active).length > 0;
+      const includeInactive = Boolean(flag(args.include_inactive));
+      // Generated configs prefer the hosted endpoint on dual-mode listings.
+      // Keep those out of local stacks to avoid installing the wrong transport.
+      const eligible = servers.filter((s) => (includeInactive || isActive(s))
+        && !(constraints.local_only && s.install?.remote_url)
+        && !violatedConstraints(s, constraints).length);
+      // A playbook links to the whole recipe. Reject a partial fit rather than
+      // sending the agent to an install that would undo the requested filters.
+      const allowed = new Set(eligible.filter(isActive).map((s) => s.slug));
+      const playbooks = (pb.playbooks ?? []).filter((p) =>
+        p.primary_servers?.length && [
+          ...p.primary_servers,
+          ...(p.steps ?? []).flatMap((step) => step.servers ?? []),
+          ...(p.fallback_servers ?? []),
+        ].every((s) => allowed.has(s.slug)));
+      const closest = closestPlaybook(playbooks, brief);
       const score = (s) => {
         let sc = 0;
         if (s.official) sc += 3;
@@ -1486,15 +1701,25 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         return sc;
       };
       const plan = STAGES.map(({ stage, categories }) => {
-        const pool = servers.filter((s) => categories.includes(s.category) && (args.include_inactive || isActive(s)));
+        const pool = eligible.filter((s) => categories.includes(s.category));
+        if (!pool.length) return {
+          stage, picks: [],
+          gap: constrained ? "No server in this stage meets the requested constraints." : "No eligible server in this stage.",
+        };
         const picks = pool.sort((a, b) => score(b) - score(a)).slice(0, 3);
         return { stage, picks: picks.map((p) => ({ ...compact(p), why: p.tagline })) };
       });
       return {
         brief: args.brief ?? null,
-        closest_playbook: closestPlaybook(pb.playbooks ?? [], brief),
+        ...(constrained ? { constraints: active } : {}),
+        ...(plan.every((stage) => !stage.picks.length) ? { no_match: true } : {}),
+        closest_playbook: closest,
         plan,
-        note: "Picks are ranked by official status, hosted availability, and brief match. Full entries: get_film_mcp. For a copy-paste install of a whole curated stack, call get_film_playbook with the closest playbook's id and a client.",
+        note: [
+          "Picks are ranked by official status, hosted availability and brief match. Use get_film_mcp for full details.",
+          constraints.no_upload && "Check each tool's data handling before using private footage. The directory filters on installation and authentication metadata.",
+          closest && "For a whole-stack install, call get_film_playbook with the closest playbook's id and a client.",
+        ].filter(Boolean).join(" "),
       };
     }
 

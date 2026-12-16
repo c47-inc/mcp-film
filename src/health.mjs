@@ -34,7 +34,19 @@ export const EVIDENCE_LEVELS = [
   },
 ];
 
-const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+// A real calendar date: `2026-02-30` is not one.
+function isDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function checkDay(timestamp) {
+  if (typeof timestamp !== "string" || !isDate(timestamp.slice(0, 10)) ||
+      !/^T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(timestamp.slice(10))) return null;
+  const date = new Date(timestamp);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+}
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 
@@ -55,6 +67,9 @@ export function packageRef(s) {
   const py = uvxFrom?.[1] || uvx?.[1];
   if (py) {
     const name = cleanupPackageId(py.split(/\s+/)[0]);
+    // `uvx --python 3.12 pkg`: a leading option is not the package, and which later token is
+    // depends on the option, so claim nothing rather than the wrong identity.
+    if (name.startsWith("-")) return null;
     return /^[A-Za-z0-9._-]+$/.test(name) ? { registry: "pypi", name } : null;
   }
   return null;
@@ -96,7 +111,8 @@ export function validateHealth(doc, slugs) {
   const warnings = [];
   const where = "data/health.json";
   if (!isObj(doc)) return { errors: [`${where}: must be an object`], warnings };
-  if (typeof doc.checked_at !== "string" || Number.isNaN(Date.parse(doc.checked_at))) errors.push(`${where}: checked_at must be an ISO timestamp`);
+  const checkedDate = checkDay(doc.checked_at);
+  if (!checkedDate) errors.push(`${where}: checked_at must be an ISO timestamp`);
   if (!Number.isInteger(doc.probe_version)) errors.push(`${where}: probe_version must be an integer`);
   if (!isObj(doc.summary)) errors.push(`${where}: summary must be an object`);
   for (const key of ["endpoints", "packages"]) {
@@ -107,7 +123,9 @@ export function validateHealth(doc, slugs) {
       if (!isObj(r)) { errors.push(`${at} must be an object`); continue; }
       if (!isCount(r.consecutive_failures)) errors.push(`${at}.consecutive_failures must be a non-negative integer`);
       if (r.last_ok !== null && !isDate(r.last_ok)) errors.push(`${at}.last_ok must be YYYY-MM-DD or null`);
+      else if (isDate(r.last_ok) && checkedDate && r.last_ok > checkedDate) warnings.push(`${at}.last_ok ${r.last_ok} is after checked_at ${checkedDate}; the build does not count it as evidence`);
       if (key === "endpoints") {
+        if (r.url != null && typeof r.url !== "string") errors.push(`${at}.url must be the probed URL or null`);
         if (!PROBE_RESULTS.includes(r.result)) errors.push(`${at}.result must be one of ${PROBE_RESULTS.join("/")}`);
         if (r.http_status !== null && !Number.isInteger(r.http_status)) errors.push(`${at}.http_status must be an integer or null`);
         if (r.protocol_version !== null && !isDate(r.protocol_version)) errors.push(`${at}.protocol_version must be YYYY-MM-DD or null`);
@@ -129,18 +147,43 @@ export function validateHealth(doc, slugs) {
 // -------------------------------------------------------------- derive
 const dayMs = 24 * 60 * 60 * 1000;
 const ageDays = (date, now) => Math.floor((now - new Date(`${date}T00:00:00Z`)) / dayMs);
-const recent = (date, now) => isDate(date) && ageDays(date, now) <= EVIDENCE_WINDOW_DAYS;
+// A pass counts while it is inside the window. A date in the future, or after the check that
+// supposedly produced it, is a clock or data fault and counts for nothing.
+const recent = (date, now, checkedDate) => {
+  if (!isDate(date)) return false;
+  if (!checkedDate || date > checkedDate) return false;
+  const age = ageDays(date, now);
+  return age >= 0 && age <= EVIDENCE_WINDOW_DAYS;
+};
+
+// The probe result for the endpoint a listing names today, or null. Results carry the URL
+// they were taken against: after a curator moves a listing to a new endpoint, or drops the
+// remote, the old result describes a different server (older files without `url` are trusted).
+export function currentProbe(s, health) {
+  const e = health?.endpoints?.[s.slug];
+  const url = s.install?.remote_url;
+  if (!e || !url) return null;
+  return e.url == null || e.url === url ? e : null;
+}
+
+// The registry check for the package a listing installs today, or null: a renamed package, or
+// an install that no longer names one, must not inherit the old package's record.
+export function currentPackageCheck(s, health) {
+  const p = health?.packages?.[s.slug];
+  const ref = p ? evidencePackageRef(s) : null;
+  return ref && p.registry === ref.registry && p.name === ref.name ? p : null;
+}
 
 // Per-slug facts for registry.json, per-server JSON, the MCP server and the pages.
 // Returns a Map slug → { evidence, last_probe, package_check } (the last two may be null).
 export function deriveEvidence(servers, health, built) {
   const now = new Date(built);
-  const date = health?.checked_at ? health.checked_at.slice(0, 10) : null;
+  const date = checkDay(health?.checked_at);
   const out = new Map();
   for (const s of servers) {
-    const e = health?.endpoints?.[s.slug];
-    const p = health?.packages?.[s.slug];
-    const last_probe = e && s.install?.remote_url
+    const e = currentProbe(s, health);
+    const p = currentPackageCheck(s, health);
+    const last_probe = e
       ? {
           date,
           result: e.result,
@@ -157,19 +200,21 @@ export function deriveEvidence(servers, health, built) {
       ? { date, registry: p.registry, name: p.name, found: p.found, latest_version: p.latest_version, last_ok: p.last_ok }
       : null;
     let evidence = "docs_checked";
-    if (last_probe && recent(e.last_ok, now)) evidence = "endpoint_answered";
-    else if (package_check && recent(p.last_ok, now)) evidence = "package_resolves";
+    if (last_probe && recent(e.last_ok, now, date)) evidence = "endpoint_answered";
+    else if (package_check && recent(p.last_ok, now, date)) evidence = "package_resolves";
     out.set(s.slug, { evidence, last_probe, package_check });
   }
   return out;
 }
 
-// Listings whose endpoint or package failed FAILURE_AGENDA_THRESHOLD checks in a row.
+// Listings whose endpoint or package failed FAILURE_AGENDA_THRESHOLD checks in a row. Only
+// checks of what the listing installs today: a failing record for an endpoint or package the
+// curator has already replaced is the old problem, not an open one.
 export function failingChecks(servers, health) {
   const list = [];
   for (const s of servers) {
-    const e = health?.endpoints?.[s.slug];
-    const p = health?.packages?.[s.slug];
+    const e = currentProbe(s, health);
+    const p = currentPackageCheck(s, health);
     const failures = [];
     if (e && e.consecutive_failures >= FAILURE_AGENDA_THRESHOLD) failures.push({ check: "endpoint", result: e.result, consecutive_failures: e.consecutive_failures, last_ok: e.last_ok });
     if (p && p.consecutive_failures >= FAILURE_AGENDA_THRESHOLD) failures.push({ check: "package", result: `${p.registry} package not found`, consecutive_failures: p.consecutive_failures, last_ok: p.last_ok });

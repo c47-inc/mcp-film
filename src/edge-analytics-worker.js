@@ -235,6 +235,7 @@ function mcpLoaders(env, origin) {
     loadPlaybooks: load("/api/playbooks.json"),
     loadRecommendations: load("/api/recommendations.json"),
     loadPulse: load("/api/pulse.json"),
+    loadGuides: load("/api/guides.json"),
   };
 }
 
@@ -595,11 +596,13 @@ async function sendPosthogEvent(posthog, event, distinctId, properties) {
   });
 }
 
-function shouldCapture(request) {
+export function shouldCapture(request) {
   const url = new URL(request.url);
   // The MCP endpoint is POST-only; it is exactly the traffic this worker exists to see.
   if (url.pathname === "/mcp" || url.pathname === "/mcp/") return true;
   if (request.method !== "GET" && request.method !== "HEAD") return false;
+  // Fetching a Markdown twin for the clipboard is a browser action, not an agent visit.
+  if (url.pathname.endsWith(".md") && request.headers.get("X-MCPFilm-Copy") === "page") return false;
   if (url.pathname.startsWith("/assets/")) return false;
   if (staticAssetPattern.test(url.pathname)) return false;
   return true;

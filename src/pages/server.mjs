@@ -1,10 +1,12 @@
-import { setupLabel, PRICING_LABEL, authLabel, avatar, badge, breadcrumbLd, capabilityLink, capabilityMdLink, card, catById, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, dataAttrs, desktopConfig, esc, isInactive, keyUrlHtml, keyUrlMd, layout, nice, organizationLd, remoteHeaders, remoteNeedsHeaders, serverDescription, sourceLinks, sponsorAttrs, statusBlurb, statusLabel, verificationStatus } from "./_shared.mjs";
+import { relatedGuidesHtml, relatedGuidesMd } from "./guides.mjs";
+import { setupLabel, PRICING_LABEL, authLabel, avatar, badge, breadcrumbLd, capabilityLink, capabilityMdLink, card, catById, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, dataAttrs, desktopConfig, esc, isInactive, keyUrlHtml, keyUrlMd, layout, nice, organizationLd, remoteTransport, remoteHeaders, remoteNeedsHeaders, serverDescription, sourceLinks, sponsorAttrs, statusBlurb, statusLabel, verificationStatus } from "./_shared.mjs";
 import { playbookSlugs } from "./playbooks.mjs";
 import { comparisonsFor } from "./compare.mjs";
 import { appHubLinksHtml, appHubLinksMd } from "./apps.mjs";
 import { serverFaq, serverFaqHtml, serverFaqLd, serverMetaDescription, serverTitle } from "./server-faq.mjs";
 import { evidenceRowsHtml, probeLinesHtml, probeLinesMd } from "./_health.mjs";
 import { badgeSnippets, badgeState } from "../badge.mjs";
+import { connectDialog } from "./connect.mjs";
 
 // ------------------------------------------------------------ server detail
 export const pairings = (ctx, s) => {
@@ -90,6 +92,7 @@ const docsUrlFor = (s) => s.install?.docs_url ?? s.links?.docs ?? null;
 // Per-client connect sections. Each is an <h3> so a reader (or a crawler) can land on
 // "Connect Runway MCP to Cursor" directly. Copy attributes stay as app.js expects them.
 export const connectSections = (ctx, s) => {
+  if (isInactive(s)) return [];
   const cc = claudeCodeCmd(s);
   const desktop = desktopConfig(s);
   const cursor = cursorConfig(s);
@@ -149,7 +152,7 @@ export const connectSections = (ctx, s) => {
     sections.push({
       id: "connect-remote",
       title: "Hosted endpoint for other MCP clients",
-      html: codeBlock("Remote endpoint (Streamable HTTP)", s.install.remote_url, "txt", copy("remote_url")) + note,
+      html: codeBlock(`Remote endpoint (${remoteTransport(s)})`, s.install.remote_url, "txt", copy("remote_url")) + note,
     });
   }
 
@@ -205,19 +208,18 @@ export const renderServer = (ctx, s) => {
     url: `${site.url}/mcps/${s.slug}/`,
     applicationCategory: "MultimediaApplication",
     applicationSubCategory: "MCP Server",
-    operatingSystem: "Any",
     datePublished: s.added,
     dateModified: s.verified ?? s.added,
     creator: { "@type": "Organization", name: s.vendor },
     publisher: organizationLd(ctx),
     ...(s.links?.site ? { sameAs: [s.links.site, s.links.repo].filter(Boolean) } : {}),
     // Only a free listing gets an offer; freemium, paid and credits have no price we can state.
-    ...(s.pricing === "free"
+    ...(!inactive && s.pricing === "free"
       ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true }
       : {}),
     ...(s.pricing === "paid" || s.pricing === "credits" ? { isAccessibleForFree: false } : {}),
     ...(s.links?.docs ? { softwareHelp: { "@type": "CreativeWork", url: s.links.docs } } : {}),
-    ...(s.install?.docs_url ? { installUrl: s.install.docs_url } : {}),
+    ...(!inactive && s.install?.docs_url ? { installUrl: s.install.docs_url } : {}),
   };
 
   const body = `
@@ -229,6 +231,12 @@ export const renderServer = (ctx, s) => {
     <h1>${esc(s.name)}</h1>
   </div>
   <p class="server-tag">${esc(s.tagline)}</p>
+  ${inactive ? "" : `<div class="server-actions">
+    <a class="btn btn-primary connect-open" href="${s.setup_check ? "#setup-check" : "#connect"}" data-connect-open>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v3m4-3v3M3 5h10m-9 0v3a4 4 0 0 0 8 0V5m-4 7v2"/></svg>
+      Connect
+    </a>
+  </div>`}
   <p class="server-meta-line server-facts">${badge(s)}<span>${hostedLabel(s)}</span><span>${esc(authLabel(s))}</span><span>${PRICING_LABEL[s.pricing] ?? esc(s.pricing)}</span><span>${inactive ? "Last checked" : "Documentation checked"} <time datetime="${s.verified}">${nice(s.verified)}</time></span>${factLinks}</p>
   ${s.setup_check ? `<a class="test-link" href="#setup-check">${setupLabel(s)} · ${esc(s.setup_check.scope)} ↓</a>` : ""}
   ${appHubLinksHtml(ctx, s)}
@@ -238,20 +246,21 @@ export const renderServer = (ctx, s) => {
 
 <section class="server-body">
   <div class="server-main">
-    ${setupHtml(s)}
+    ${relatedGuidesHtml(ctx, `/mcps/${s.slug}/`)}
+    ${inactive ? "" : setupHtml(s)}
     ${caveats.length ? `<h2 id="caveats">Caveats</h2>
     <ul class="caveats">${caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
 
     <h2 id="what">What it does</h2>
     <p>${esc(s.description)}</p>
 
-    <h2 id="auth">Auth</h2>
+    ${inactive ? "" : `<h2 id="auth">Auth</h2>
     <div class="auth-box">
       <strong>${esc(authLabel(s))}</strong>${s.auth?.env_var ? ` · env <code class="mono">${esc(s.auth.env_var)}</code>` : ""}${s.auth?.key_url ? ` — ${keyUrlHtml(s.auth.key_url)}` : ""}
     </div>
 
     <h2 id="connect">Connect</h2>
-    ${connect.map((c) => `<h3 id="${c.id}">${esc(c.title)}</h3>\n    ${c.html}`).join("\n")}
+    ${connect.map((c) => `<h3 id="${c.id}">${esc(c.title)}</h3>\n    ${c.html}`).join("\n")}`}
 
     ${s.tools_sample?.length ? `<h2 id="tools">Sample tools</h2><div class="chips">${s.tools_sample.map((t) => `<code class="chip mono">${esc(t)}</code>`).join("")}</div>` : ""}
 
@@ -309,8 +318,8 @@ export const renderServer = (ctx, s) => {
       <p class="foot-h">Something off?</p>
       <details class="feedback">
         <summary>Leave feedback</summary>
-        <p>Feedback goes to the maintainers through PostHog. Leave out private details and credentials.</p>
-        <textarea rows="3" maxlength="2000" placeholder="Broken link, stale info, better alternative…" aria-label="Feedback"></textarea>
+        <p id="feedback-info">We use PostHog to receive feedback. Leave out credentials and private project details.</p>
+        <textarea aria-describedby="feedback-info" maxlength="2000" rows="3" placeholder="Broken link, stale info, better alternative…" aria-label="Feedback"></textarea>
         <button class="btn feedback-send">Send</button>
         <p class="feedback-done" role="status" hidden></p>
       </details>
@@ -319,7 +328,11 @@ export const renderServer = (ctx, s) => {
   </aside>
 </section>
 </article>
-<script type="application/json" id="server-data">${JSON.stringify(s)}</script>`;
+${connectDialog(s, site)}
+<script type="application/json" id="server-data">${JSON.stringify({
+  slug: s.slug, category: s.category, official: s.official, featured: s.featured,
+  pricing: s.pricing, remote: Boolean(s.install?.remote_url),
+})}</script>`;
 
   return layout(ctx, {
     title: serverTitle(ctx, s),
@@ -366,35 +379,38 @@ export const renderServerMd = (ctx, s, { faq: withFaq = true } = {}) => {
     `- **Pricing:** ${s.pricing}`,
     `- **${isInactive(s) ? "Last checked" : "Documentation checked"}:** ${s.verified}`,
     ...appHubLinksMd(ctx, s),
+    ...relatedGuidesMd(ctx, `/mcps/${s.slug}/`),
     "",
   );
-  lines.push(...setupMd(ctx, s));
+  if (!isInactive(s)) lines.push(...setupMd(ctx, s));
   if (caveats.length) lines.push("## Caveats", "", ...caveats.map((c) => `- ${c}`), "");
   lines.push("## What it does", "", s.description, "");
-  lines.push("## Auth", "", `${authLabel(s)}${s.auth?.env_var ? ` (env \`${s.auth.env_var}\`)` : ""}${s.auth?.key_url ? ` — ${keyUrlMd(s.auth.key_url)}` : ""}`, "");
-  lines.push("## Connect", "");
-  if (s.install?.cli) {
-    lines.push(`### ${s.name} CLI`, "", "```sh", s.install.cli, "```", "");
-    if (s.install.cli_docs) lines.push(`CLI docs: ${s.install.cli_docs}`, "");
-  }
-  lines.push(`### Connect ${s.name} to Claude Code`, "");
-  if (cc) lines.push("```sh", cc, "```", "");
-  else lines.push(docsUrl ? `Set up through the vendor's flow: ${docsUrl}` : "No copy-pastable command is verified for this client yet.", "");
-  if (s.install?.remote_url && !remoteNeedsHeaders(s)) {
-    lines.push(`### Connect ${s.name} to Claude Desktop`, "", `Settings → Connectors → Add custom connector → paste \`${s.install.remote_url}\`. The config file below is the fallback for accounts without the Connectors panel.`, "");
-    if (desktop) lines.push("```json", desktop, "```", "");
-  } else if (desktop) {
-    lines.push(`### Connect ${s.name} to Claude Desktop`, "", "claude_desktop_config.json:", "", "```json", desktop, "```", "");
-  }
-  if (cursor) lines.push(`### Connect ${s.name} to Cursor`, "", ".cursor/mcp.json:", "", "```json", cursor, "```", "");
-  if (s.install?.remote_url) {
-    lines.push("### Hosted endpoint for other MCP clients", "", `- Remote endpoint (Streamable HTTP): \`${s.install.remote_url}\``);
-    if (remoteNeedsHeaders(s)) lines.push(`- Remote headers required: ${remoteHeaders(s).map((h) => `\`${h}\``).join(", ")}`);
-    lines.push("");
-  }
-  if (s.install?.stdio_command && !cmdLike(s.install.stdio_command, s.install)) lines.push("### Local install", "", s.install.stdio_command, "");
-  if (!s.install?.remote_url && !cc && !s.install?.stdio_command) {
-    lines.push(`Follow the vendor's instructions: ${s.install?.docs_url ?? s.links?.docs ?? s.links?.site ?? "see links below"}`, "");
+  if (!isInactive(s)) {
+    lines.push("## Auth", "", `${authLabel(s)}${s.auth?.env_var ? ` (env \`${s.auth.env_var}\`)` : ""}${s.auth?.key_url ? ` — ${keyUrlMd(s.auth.key_url)}` : ""}`, "");
+    lines.push("## Connect", "");
+    if (s.install?.cli) {
+      lines.push(`### ${s.name} CLI`, "", "```sh", s.install.cli, "```", "");
+      if (s.install.cli_docs) lines.push(`CLI docs: ${s.install.cli_docs}`, "");
+    }
+    lines.push(`### Connect ${s.name} to Claude Code`, "");
+    if (cc) lines.push("```sh", cc, "```", "");
+    else lines.push(docsUrl ? `Set up through the vendor's flow: ${docsUrl}` : "No copy-pastable command is verified for this client yet.", "");
+    if (s.install?.remote_url && !remoteNeedsHeaders(s)) {
+      lines.push(`### Connect ${s.name} to Claude Desktop`, "", `Settings → Connectors → Add custom connector → paste \`${s.install.remote_url}\`. The config file below is the fallback for accounts without the Connectors panel.`, "");
+      if (desktop) lines.push("```json", desktop, "```", "");
+    } else if (desktop) {
+      lines.push(`### Connect ${s.name} to Claude Desktop`, "", "claude_desktop_config.json:", "", "```json", desktop, "```", "");
+    }
+    if (cursor) lines.push(`### Connect ${s.name} to Cursor`, "", ".cursor/mcp.json:", "", "```json", cursor, "```", "");
+    if (s.install?.remote_url) {
+      lines.push("### Hosted endpoint for other MCP clients", "", `- Remote endpoint (${remoteTransport(s)}): \`${s.install.remote_url}\``);
+      if (remoteNeedsHeaders(s)) lines.push(`- Remote headers required: ${remoteHeaders(s).map((h) => `\`${h}\``).join(", ")}`);
+      lines.push("");
+    }
+    if (s.install?.stdio_command && !cmdLike(s.install.stdio_command, s.install)) lines.push("### Local install", "", s.install.stdio_command, "");
+    if (!s.install?.remote_url && !cc && !s.install?.stdio_command) {
+      lines.push(`Follow the vendor's instructions: ${s.install?.docs_url ?? s.links?.docs ?? s.links?.site ?? "see links below"}`, "");
+    }
   }
   if (s.capabilities?.length) lines.push("## Capabilities", "", s.capabilities.map((c) => capabilityMdLink(ctx, c)).join(" · "), "");
   if (s.tools_sample?.length) lines.push("## Sample tools", "", s.tools_sample.map((t) => `\`${t}\``).join(" · "), "");

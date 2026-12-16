@@ -1,4 +1,5 @@
-import { esc, layout, nice, recentSetupChecks } from "./_shared.mjs";
+import { guidePath } from "./guides.mjs";
+import { esc, layout, nice, recentSetupChecks, setupLabel } from "./_shared.mjs";
 import { codeBlock } from "./server.mjs";
 import { changeLog } from "./changes.mjs";
 
@@ -30,7 +31,7 @@ export const renderAbout = (ctx) => {
   <p><strong>Documentation checked</strong> means a curator checked the setup instructions. <strong>Connection tested</strong> means we connected and listed tools or made a read-only request over the named interface. <strong>Workflow tested</strong> means we checked a result in a test project or scene. A <strong>compatibility warning</strong> calls out a specific limitation. Each test names its version, date and scope.</p>
   <p>Automated checks run separately. A package can exist or a login page can answer even when the app is unreachable. The homepage shows recent workflow tests by date, with ties sorted by name.</p>
   ${checks.length ? `<ul class="agents-list">
-    ${checks.map(({ slug, name, setup_check: check }) => `<li><a href="/mcps/${esc(slug)}/#setup-check">${esc(name)}</a> · ${check.level === "workflow_tested" ? "Workflow tested" : "Connection tested"} · ${esc(check.scope)} · ${nice(check.date)}</li>`).join("\n    ")}
+    ${checks.map((s) => `<li><a href="/mcps/${esc(s.slug)}/#setup-check">${esc(s.name)}</a> · ${setupLabel(s)} · ${esc(s.setup_check.scope)} · ${nice(s.setup_check.date)}</li>`).join("\n    ")}
   </ul>` : ""}
 
   <h2 id="privacy">What we record</h2>
@@ -44,13 +45,37 @@ export const renderAbout = (ctx) => {
     description: "Why mcp.film exists, how it self-maintains with agents, and who's behind it.",
     path: "/about/",
     page: "about",
+    md: "/about.md",
     body,
   });
 };
 
+export const renderAboutMd = ({ site, servers }) => {
+  const checks = recentSetupChecks(servers);
+  return [
+    "# About mcp.film", "",
+    "mcp.film is a directory of Model Context Protocol servers for filmmaking, from preproduction to delivery.", "",
+    "## Editorial policy", "",
+    site.sponsor.blurb,
+    "There is no paid or reserved placement. Category grids put active listings first, then sort by official status, hosted availability and name.",
+    "A curator checks documentation and install instructions daily. A maintainer verifies community submissions against primary sources. Feedback does not change the ranking automatically.", "",
+    "## What we record", "",
+    "PostHog measures page views, setup actions and directory requests. Search and brief events carry lengths and results. Feedback includes submitted text. Leave out personal details and credentials.", "",
+    "## What we tested", "",
+    "- Documentation checked means a curator reviewed the setup instructions.",
+    "- Connection tested means a client listed tools or received a read-only response on the named interface.",
+    "- Workflow tested means we checked a result in a test project or scene. Read the listing for the version, platform, steps and limitations.", "",
+    `[Automated checks](${site.url}/for-agents.md) report whether an endpoint answered or a package resolved. Neither confirms that a workflow ran.`, "",
+    ...checks.map((s) => `- [${s.name}](${site.url}/mcps/${s.slug}.md) · ${setupLabel(s)} · ${s.setup_check.scope} · ${s.setup_check.date}`),
+    "", `[MIT-licensed source](https://github.com/${site.github_repo}) · [Submit a server](${site.url}/submit.md) · [About](${site.url}/about/)`, "",
+  ].join("\n");
+};
+
+const submissionUrl = (site) => `https://github.com/${site.github_repo}/issues/new?template=submit-mcp.yml&labels=submit`;
+
 export const renderSubmit = (ctx) => {
   const { site } = ctx;
-  const issueUrl = `https://github.com/${site.github_repo}/issues/new?template=submit-mcp.yml&labels=submit`;
+  const issueUrl = submissionUrl(site);
   const body = `
 <section class="page-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <span>Submit</span></p>
@@ -92,9 +117,23 @@ EOF
     description: "How to add an MCP server to the mcp.film directory — for humans and agents.",
     path: "/submit/",
     page: "submit",
+    md: "/submit.md",
     body,
   });
 };
+
+export const renderSubmitMd = ({ site }) => [
+  "# Submit an MCP server", "",
+  "A maintainer verifies submissions against primary sources. A server should work as documented, cover a filmmaking task and be maintained. We flag exceptions where it is the only option for an important platform.", "",
+  "## What to include", "",
+  `1. Check the [directory](${site.url}/index.md) for an existing listing.`,
+  `2. Include the server name, HTTPS link to the repository or documentation, who maintains it and a [category ID](${site.url}/api/categories.json).`,
+  "3. Explain what the server adds to a production workflow. Include a verified install command or remote URL if available. Keep credentials out of public submissions.", "",
+  `[Open the GitHub submission form](${submissionUrl(site)}) or follow the [contribution guide](https://github.com/${site.github_repo}/blob/main/CONTRIBUTING.md) to propose a registry entry.`, "",
+  "## For agents", "",
+  `Connect to the [directory MCP server](${site.url}/for-agents.md) and call \`submit_listing\` with \`name\`, \`link\`, \`category\` and \`why\`. It checks for duplicates and prepares an issue for review. Filing the issue is a separate step.`, "",
+  `[Editorial policy](${site.url}/about.md) · [Submission instructions](${site.url}/submit/)`, "",
+].join("\n");
 
 // Served at every unknown path, so it claims no canonical URL and asks not to be indexed.
 export const render404 = (ctx) =>
@@ -118,15 +157,14 @@ export const render404 = (ctx) =>
 // <link rel="alternate">, from /llms.txt and from /for-agents/ — a sitemap full of
 // duplicate-content URLs only dilutes crawl budget. The deploy workflow reads this file
 // to build the IndexNow url list.
-// TODO(edge-worker owner): direct GET /mcps/<slug>.md responses should carry
-// `Link: <https://mcp.film/mcps/<slug>/>; rel="canonical"` like the Accept-negotiated path does.
 export const sitemapEntries = (ctx) => {
   const today = ctx.built.slice(0, 10);
   const newest = (list) => list.map((s) => s.verified).sort().at(-1) ?? today;
   const bySlug = (slugs) => slugs.map((slug) => ctx.servers.find((s) => s.slug === slug)).filter(Boolean);
   return [
-    ...["/", "/router/", "/stack/", "/clients/", "/playbooks/", "/recommendations/", "/capabilities/", "/remotes/", "/for-agents/", "/pulse/", "/about/", "/submit/", "/martini/connect/"]
+    ...["/", "/guides/", "/router/", "/stack/", "/clients/", "/playbooks/", "/recommendations/", "/capabilities/", "/remotes/", "/for-agents/", "/pulse/", "/about/", "/submit/", "/martini/connect/"]
       .map((u) => ({ loc: u, lastmod: today })),
+    ...(ctx.guides ?? []).map((g) => ({ loc: guidePath(g) })),
     { loc: "/changes/", lastmod: changeLog(ctx).newest },
     ...ctx.categories.map((c) => ({ loc: `/categories/${c.id}/`, lastmod: newest(ctx.servers.filter((s) => s.category === c.id)) })),
     ...ctx.capabilityPages.map((c) => ({ loc: `/capabilities/${c.capability}/`, lastmod: newest(c.servers) })),
@@ -143,7 +181,7 @@ export const sitemapEntries = (ctx) => {
 
 export const renderSitemap = (ctx) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapEntries(ctx).map((u) => `  <url><loc>${ctx.site.url}${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join("\n")}
+${sitemapEntries(ctx).map((u) => `  <url><loc>${ctx.site.url}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `;
 
@@ -155,8 +193,8 @@ export const renderRobots = (ctx) => {
     "Google-Extended", "Applebot-Extended", "CCBot", "meta-externalagent",
   ];
   return `# mcp.film — humans and machines get equal billing here.
-# Machine surfaces: ${ctx.site.url}/llms.txt · ${ctx.site.url}/api/registry.json · ${ctx.site.url}/api/remotes.json · ${ctx.site.url}/api/client-profiles.json · ${ctx.site.url}/v0.1/servers · ${ctx.site.url}/api/playbooks.json · ${ctx.site.url}/api/recommendations.json · ${ctx.site.url}/api/capabilities.json · ${ctx.site.url}/api/pulse.json
-# Every HTML page has a markdown twin: append .md to the path.
+# Machine surfaces: ${ctx.site.url}/llms.txt · ${ctx.site.url}/api/guides.json · ${ctx.site.url}/api/registry.json · ${ctx.site.url}/api/remotes.json · ${ctx.site.url}/api/client-profiles.json · ${ctx.site.url}/v0.1/servers · ${ctx.site.url}/api/playbooks.json · ${ctx.site.url}/api/recommendations.json · ${ctx.site.url}/api/capabilities.json · ${ctx.site.url}/api/pulse.json
+# For Markdown replace the final slash with .md or use /index.md for the homepage.
 
 # One group so every crawler — named or not — gets the same rules (RFC 9309).
 # Content-Signal (https://contentsignals.org/): search, AI input/RAG, and AI training are all allowed.

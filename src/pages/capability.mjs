@@ -7,7 +7,7 @@ export const renderCapabilities = (ctx) => {
 <section class="page-head">
   <p class="crumbs"><a href="/">mcp.film</a> / <span>Capabilities</span></p>
   <h1>Capability index</h1>
-  <p class="hero-sub">Every repeated capability tag in the registry, turned into a stable agent-readable route. Use this when the task is more specific than a category: <span class="mono">text-to-video</span>, <span class="mono">voice-cloning</span>, <span class="mono">timeline-editing</span>, <span class="mono">upscaling</span>. <span class="mono">(machine version: <a href="/api/capabilities.json">/api/capabilities.json</a>)</span></p>
+  <p class="hero-sub">Find servers by task, from <span class="mono">text-to-video</span> to <span class="mono">voice-cloning</span>, <span class="mono">timeline-editing</span> and <span class="mono">upscaling</span>. Each page groups two or more listings. The <a href="/api/capabilities.json">JSON index</a> includes every tag. <a href="/capabilities.md">Read in Markdown</a>.</p>
 </section>
 
 <section class="pulse-grid" aria-label="Capability summary">
@@ -37,6 +37,7 @@ export const renderCapabilities = (ctx) => {
     description: "Capability-level index of MCP servers for AI filmmaking agents: text-to-video, image-to-video, TTS, music, timeline editing, upscaling, and more.",
     path: "/capabilities/",
     page: "capabilities",
+    md: "/capabilities.md",
     body,
     jsonLd: [
       {
@@ -59,6 +60,16 @@ export const renderCapabilities = (ctx) => {
     ],
   });
 };
+
+export const renderCapabilitiesMd = ({ site, capabilityDoc, capabilityPages }) => [
+  "# MCP servers by filmmaking task", "",
+  `These ${capabilityPages.length} tasks each have at least two listings. The [full JSON index](${site.url}/api/capabilities.json) covers all ${capabilityDoc.count} tags, including those with a single listing.`, "",
+  "Totals include retired listings. Use the active count when choosing a server for a new workflow.", "",
+  "| Task | Listings | Active | Official | Hosted | Aliases |",
+  "| --- | ---: | ---: | ---: | ---: | --- |",
+  ...capabilityPages.map((c) => `| [${c.capability}](${c.markdown}) | ${c.count} | ${c.active} | ${c.official} | ${c.remote} | ${c.aliases?.join(", ") ?? ""} |`),
+  "", `[Capability index](${site.url}/capabilities/) · [Directory](${site.url}/index.md)`, "",
+].join("\n");
 
 export const renderCapability = (ctx, capability) => {
   const list = capability.servers

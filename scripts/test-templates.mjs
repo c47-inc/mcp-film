@@ -2,14 +2,19 @@
 // Unit fixtures for the install-snippet generators and the composed meta description.
 // These are the strings people paste into terminals; a wrong one costs a reader an afternoon.
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
-import { readFileSync } from "node:fs";
 import {
   cleanAnalyticsEvent, posthogSnippet, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, desktopConfig, installerSubcommand,
-  isInactive, sentences, serverDescription, statusLabel, verificationStatus,
+  isInactive, remoteTransport, sentences, serverDescription, statusLabel, verificationStatus,
 } from "../src/pages/_shared.mjs";
 import { STACK_CLIENTS, stackInstallScript } from "../packages/mcp-server/core.mjs";
 import { siteConfigFor } from "../src/pages/stack-script.mjs";
+import { appLinks } from "../src/pages/connect.mjs";
+import { serverFaq } from "../src/pages/server-faq.mjs";
+import { renderCategory } from "../src/pages/category.mjs";
+import { renderHome } from "../src/pages/home.mjs";
+import { renderRemotes } from "../src/pages/remotes.mjs";
 
 // Exercise the actual SDK hook the page emits, including persisted first-touch fields.
 {
@@ -72,6 +77,100 @@ const base = (over = {}) => ({
   ...over,
 });
 
+// Exercise the client helpers on the search data emitted by all three templates.
+{
+  const shared = readFileSync(new URL("../packages/mcp-server/recommend-score.mjs", import.meta.url), "utf8").replace(/^export /gm, "");
+  const src = readFileSync(new URL("../src/app.js", import.meta.url), "utf8")
+    .replace("// __MCPFILM_RECOMMEND_SCORE__", () => shared);
+  const browser = vm.runInNewContext(`${src.slice(0, src.indexOf("  const ph ="))}
+    return { normalizeSearch, searchAliases, searchMatcher, playbookPicks, guideFor };
+  })();`);
+  const cat = { id: "audio", name: "Audio", start_here: "fixture", start_here_why: "Test pick." };
+  const server = base({ category: cat.id, capabilities: ["voiceover"], install: { remote_url: "https://example.org/mcp" } });
+  const capabilityAliases = new Map([["voiceover", "tts"], ["text-to-speech", "tts"], ["speech-to-text", "transcription"]]);
+  const ctx = {
+    site: { url: "https://example.org" }, categories: [cat], servers: [server], built: "2026-10-26",
+    officialCount: 1, remoteCount: 1, capabilityAliases, canonicalCapability: (tag) => capabilityAliases.get(tag) ?? tag,
+  };
+  const home = renderHome(ctx);
+  const guideDir = new URL("../data/guides/", import.meta.url);
+  const guides = readdirSync(guideDir).filter((file) => file.endsWith(".json"))
+    .flatMap((file) => JSON.parse(readFileSync(new URL(file, guideDir), "utf8")))
+    .map((g) => ({ dataset: { guide: g.id }, lang: g.lang, textContent: g.title }));
+  for (const g of guides) assert.equal(browser.guideFor(g.textContent, guides), g);
+  for (const [q, id, lang = "en"] of [
+    ["what is MCP?", "what-is-mcp"], ["how do I make a film with MCP?", "make-a-film"],
+    ["How do I make a launch video with agents?", "product-launch-video"],
+    ["how to storyboard a movie", "storyboard"], ["AI animation", "animate-a-short"],
+    ["how to make a video with Claude Code", "video-with-claude"],
+    ["make a video with chat gpt", "video-with-chatgpt"], ["Blender MCP", "blender-mcp"],
+    ["怎么用 Blender MCP", "blender-mcp", "zh-Hans"], ["什么是 MCP", "what-is-mcp", "zh-Hans"],
+    ["Qué es MCP", "what-is-mcp", "es"], ["como fazer um vídeo com Claude", "video-with-claude", "pt-BR"],
+    ["vídeo de lanzamiento", "product-launch-video", "es"],
+  ]) {
+    const guide = browser.guideFor(q, guides);
+    assert.equal(guide?.dataset.guide, id, q);
+    assert.equal(guide.lang, lang, q);
+  }
+  for (const q of ["", "mcp", "tts", "unrelated", "videocamera"]) assert.equal(browser.guideFor(q, guides), undefined, q);
+  const category = renderCategory(ctx, cat);
+  assert.doesNotMatch(home, /data-cat-section="recent"/, "recent cards should not count twice");
+  assert.match(home, /data-filter="audio" aria-pressed="false"/);
+  assert.match(category, /id="search"[\s\S]*class="cat-section start-here" data-cat-section="audio"/);
+  for (const html of [home, category, renderRemotes(ctx)]) {
+    assert.match(html, /id="search-results" role="status"/);
+    const aliases = browser.searchAliases(JSON.parse(html.match(/id="search-aliases">([^<]+)/)[1]));
+    const hay = " " + browser.normalizeSearch(html.match(/data-search="([^"]+)"/)[1]);
+    for (const q of ["tts", "text to speech", "TEXT-TO-SPEECH", "audio fixture", "fixture mcp voiceover", "síntese de voz", "MCP文字转语音"]) {
+      assert.ok(browser.searchMatcher(q, aliases)(hay), q);
+    }
+    for (const q of ["speech to text", "语音转文字", "fixture 未知", "неизвестно", "🎞️"]) {
+      assert.ok(!browser.searchMatcher(q, aliases)(hay), q);
+    }
+  }
+  for (const [query, tag] of [
+    ["LEGENDAS", "captioning"], ["subtitulos", "captioning"], ["字幕", "captioning"],
+    ["dublagem", "dubbing"], ["配音", "dubbing"], ["TRANSCRIÇÃO".normalize("NFD"), "transcription"],
+    ["edição de vídeo", "video-editing"], ["视频剪辑", "video-editing"],
+    ["geracao de video", "text-to-video"], ["文生视频", "text-to-video"],
+  ]) {
+    const matches = browser.searchMatcher(query, browser.searchAliases([[tag, tag]]));
+    assert.ok(matches(" " + browser.normalizeSearch(tag)), query);
+    assert.ok(!matches(" unrelated"), query);
+  }
+  const step = { servers: [false, false, false, false, true].map((remote) => ({ remote })) };
+  assert.deepEqual(browser.playbookPicks(step, true), [{ remote: true }], "filter before truncating");
+  assert.equal(browser.playbookPicks({ servers: [{ remote: false }] }, true).length, 0);
+  assert.equal(browser.playbookPicks(step, false).length, 4);
+}
+
+// Decode the install URIs exactly as each app receives them.
+{
+  const demo = base({ slug: "filmcraft", install: { stdio_command: "filmcraft-cli mcp --demo" } });
+  const remote = base({ install: { remote_url: "https://example.org/mcp" }, auth: { type: "oauth" } });
+  for (const s of [demo, remote, base({ install: { stdio_command: "npx -y @org/example@latest" } })]) {
+    const links = appLinks(s);
+    const expected = JSON.parse(cursorConfig(s)).mcpServers[s.slug];
+    const cursor = new URL(links.cursor);
+    assert.equal(cursor.protocol + "//" + cursor.host + cursor.pathname, "cursor://anysphere.cursor-deeplink/mcp/install");
+    assert.equal(cursor.searchParams.get("name"), s.slug);
+    assert.deepEqual(JSON.parse(Buffer.from(cursor.searchParams.get("config"), "base64").toString()), expected);
+    const [scheme, payload] = links.vscode.split("?");
+    assert.equal(scheme, "vscode:mcp/install");
+    assert.deepEqual(JSON.parse(decodeURIComponent(payload)), { name: s.slug, type: expected.url ? "http" : "stdio", ...expected });
+  }
+  assert.equal(appLinks(demo).codex, "codex mcp add filmcraft -- filmcraft-cli mcp --demo");
+  assert.equal(appLinks(remote).codex, "codex mcp add fixture --url https://example.org/mcp");
+  for (const s of [
+    { ...demo, status: "archived" }, { ...remote, auth: { type: "api_key" } },
+    { ...remote, install: { ...remote.install, remote_headers: ["Authorization"] } },
+    { ...remote, install: { ...remote.install, generate: false } },
+    base({ install: { remote_url: "https://example.org/sse" } }),
+    base({ install: { remote_url: "https://example.org/mcp?key=YOUR_KEY" } }),
+    ...["npx pkg setup", "node /path/to/app", "npx -y pkg && echo", "uvx pkg --secret SECRET", "npx ../local", "npx -y"].map(stdio_command => base({ install: { stdio_command } })),
+  ]) assert.equal(appLinks(s), null, `unsafe or incomplete install link for ${s.install.stdio_command || s.install.remote_url}`);
+}
+
 // ------------------------------------------------------------ cmdLike
 assert.equal(cmdLike("npx -y mcp-server-hedra"), true);
 assert.equal(cmdLike('uvx "sanzaru[all]"'), true, "quoted args are still a command");
@@ -84,6 +183,37 @@ assert.equal(cmdLike("claude mcp add resolve -- npx davinci-resolve-mcp setup"),
 assert.equal(cmdLike("npx -y mcp-server-hedra", { generate: false }), false, "install.generate=false opts out");
 assert.equal(cmdLike(null), false);
 assert.equal(cmdLike(undefined), false);
+
+// Never split installation notes into argv or use a placeholder as the executable.
+for (const stdio_command of ["uvx media-mcp — or install from source", "<app-python> -m app_mcp", "npx pkg setup", "   "]) {
+  const s = base({ install: { stdio_command } });
+  assert.equal(cmdLike(stdio_command), false);
+  for (const client of STACK_CLIENTS) {
+    assert.equal(stackInstallScript([s], client).servers, 0, `MCP ${client} emitted ${stdio_command}`);
+    assert.equal(stackInstallScript([s], client, { configFor: siteConfigFor }).servers, 0, `site ${client} emitted ${stdio_command}`);
+  }
+}
+assert.equal(cmdLike("claude mcp add fixture -- <app-python> -m app_mcp"), false);
+
+// The API key and OAuth answers link only the leading URL in an annotated field.
+for (const type of ["api_key", "oauth"]) {
+  const s = base({ auth: { type, key_url: "https://example.org/keys — sign in first" } });
+  const answer = serverFaq({}, s).find((item) => item.q.endsWith("need an API key?"));
+  assert.match(answer.html, /href="https:\/\/example\.org\/keys"/);
+  assert.doesNotMatch(answer.text, /sign in first/);
+}
+{
+  const hosted = (remote_url, claude_code = null) => base({ install: { remote_url, claude_code } });
+  const sse = hosted("https://example.org/sse/");
+  assert.equal(remoteTransport(sse), "SSE");
+  assert.equal(remoteTransport(hosted("https://example.org/mcp", "claude mcp add --transport sse fixture https://example.org/mcp")), "SSE");
+  assert.equal(remoteTransport(hosted("https://example.org/mcp?ref=/sse")), "Streamable HTTP");
+  assert.match(claudeCodeCmd(sse), /--transport sse /);
+  assert.match(stackInstallScript([sse], "claude_code").script, /--transport sse /);
+  const answer = serverFaq({}, sse)[0];
+  assert.match(answer.html, /over SSE/);
+  assert.match(answer.text, /over SSE/);
+}
 
 assert.equal(installerSubcommand("npx davinci-resolve-mcp setup"), "setup");
 assert.equal(installerSubcommand("bithuman mcp"), null, "a non-installer argument is fine");

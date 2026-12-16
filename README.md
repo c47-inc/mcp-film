@@ -25,7 +25,8 @@ It is built **agents-first**:
 | llms.txt index ([spec](https://llmstxt.org)) | `/llms.txt` · `/llms-full.txt` |
 | Full structured registry | `/api/registry.json` (+ `.min.json`) |
 | MCP Registry-compatible API | `/v0.1/servers` · `/api/mcp-registry.json` |
-| Catalog freshness / ops pulse | `/api/pulse.json` · `/pulse.md` |
+| Catalog freshness and coverage | `/api/pulse.json` · `/pulse.md` |
+| Filmmaking guides | `/guides/` · `/guides.md` · `/api/guides.json` · `get_film_guide` |
 | Production playbooks | `/api/playbooks.json` · `/playbooks.md` |
 | Agent recommendations | `/api/recommendations.json` · `/recommendations.md` |
 | Capability index | `/api/capabilities.json` · `/capabilities/{tag}.md` |
@@ -44,17 +45,10 @@ branch. The daily endpoint probe can merge its own tested health snapshot.
 Deployments build and check the site before publishing to Cloudflare Pages
 and the GitHub Pages fallback.
 
-Feedback typed on a server page is captured as a PostHog event for a
-maintainer to read; nothing is folded into the rankings automatically. Rankings
-are editorial: official status, maintenance recency, hosted availability, and
-the caveats each entry carries. Every change is a commit — the entire editorial
-history is auditable.
-
-Agent-readable traffic is measured at the edge when deployed on Cloudflare
-Pages: the build emits a `_worker.js` that logs `mcpfilm_edge_request` events
-for `/llms.txt`, markdown, JSON API routes, feeds, and MCP discovery. Browser
-pageviews still use the lightweight PostHog client event. See
-[`docs/ANALYTICS.md`](docs/ANALYTICS.md).
+Maintainers review submitted feedback and verify corrections against primary
+sources. Feedback never changes rankings automatically. See the
+[editorial criteria](docs/AGENT_STRATEGY.md) and
+[analytics and privacy notes](docs/ANALYTICS.md) for details.
 
 The live catalog pulse is published at [`/api/pulse.json`](https://mcp.film/api/pulse.json)
 and [`/pulse.md`](https://mcp.film/pulse.md): newest additions, stale
@@ -96,10 +90,12 @@ node scripts/serve.mjs           # preview at http://localhost:4173
 
 Repo map: `data/` is the content, `build.mjs` + `src/` the generator,
 `packages/mcp-server/` the `npx mcp-film` meta-server, `.github/workflows/`
-the autonomy loop, [`AGENTS.md`](AGENTS.md) the operating manual (for agents
-and humans alike), [`docs/SETUP.md`](docs/SETUP.md) the one-time launch
-checklist, and [`docs/AGENT_STRATEGY.md`](docs/AGENT_STRATEGY.md) the north-star
-for helping people and agents choose, connect and verify a working tool.
+the autonomy loop, [`AGENTS.md`](AGENTS.md) the operating manual and
+[`docs/SETUP.md`](docs/SETUP.md) the deployment checklist.
+
+This repository is public. Use disposable fixtures in tests and examples.
+Keep credentials, private analytics, user submissions and internal plans out
+of files, commit messages, pull requests, issues and CI output.
 
 ## Adding a server
 

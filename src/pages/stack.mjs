@@ -6,7 +6,7 @@ export const stackStageData = (ctx) =>
     ...stage,
     cats: ctx.categories
       .filter((c) => c.stage === stage.id)
-      .map((c) => ({ cat: c, servers: ctx.servers.filter((s) => s.category === c.id) }))
+      .map((c) => ({ cat: c, servers: ctx.servers.filter((s) => s.category === c.id && !isInactive(s)) }))
       .filter((g) => g.servers.length),
   })).filter((st) => st.cats.length);
 

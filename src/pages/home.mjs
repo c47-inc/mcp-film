@@ -1,4 +1,5 @@
-import { avatar, browseSort, card, esc, layout, nice, recentSetupChecks } from "./_shared.mjs";
+import { isInactive, avatar, browseSort, card, esc, layout, nice, recentSetupChecks, searchStatus } from "./_shared.mjs";
+import { guidePath } from "./guides.mjs";
 
 // --------------------------------------------------------------------- home
 export const renderHome = (ctx) => {
@@ -6,7 +7,7 @@ export const renderHome = (ctx) => {
   const tested = recentSetupChecks(servers)
     .filter((s) => s.setup_check.level === "workflow_tested")
     .slice(0, 4);
-  const newest = [...servers]
+  const newest = servers.filter((s) => !isInactive(s))
     .sort((a, b) =>
       b.added.localeCompare(a.added)
       || Number(Boolean(b.official)) - Number(Boolean(a.official))
@@ -91,15 +92,15 @@ export const renderHome = (ctx) => {
   <div class="hero-inner">
   <p class="hero-eyebrow"><span class="dot">●</span> The MCP directory for AI filmmaking</p>
   <h1>Every tool your agent needs to make a film.</h1>
-  <p class="hero-sub">mcp.film is a directory of <strong>${servers.length} verified Model Context Protocol (MCP) servers</strong> for AI filmmaking: video models, voices, scores, edit bays, finishing suites, and the pipes to ship it. Every listing carries the date it was last checked and the caveats that bite people.</p>
+  <p class="hero-sub">mcp.film is a directory of <strong>${servers.length} Model Context Protocol (MCP) listings</strong> for AI filmmaking: video models, voices, scores, edit bays, finishing suites, and the pipes to ship it. Every listing carries the date it was last checked and the caveats that bite people.</p>
   <div class="hero-cta">
     <a class="btn btn-primary" href="/router/">What should I connect?</a>
     <a class="btn" href="#directory">Browse the directory</a>
-    <a class="btn" href="/stack/">The AI Film Stack</a>
+    <a class="btn" href="/guides/">Filmmaking guides</a>
     <a class="btn" href="/playbooks/">Production playbooks</a>
   </div>
   <form class="hero-find" role="search" action="/#directory" method="get" aria-label="Find a server">
-    <input type="search" name="q" placeholder="Search ${servers.length} servers" aria-label="Search servers" autocomplete="off">
+    <input type="search" name="q" placeholder="Search servers and guides" aria-label="Search servers and guides" autocomplete="off">
     <select aria-label="Jump to a category" data-cat-select>
       <option value="">All categories</option>
       ${categories.map((c) => {
@@ -134,7 +135,16 @@ export const renderHome = (ctx) => {
   </div>
 </section>
 
-<section class="cat-section recent-section" data-cat-section="recent" data-track-section="home-newest">
+<nav class="guide-strip" aria-label="Start making a film">
+  <a href="/guides/what-is-mcp/">What is MCP?</a>
+  <a href="/guides/video-with-claude/">Video with Claude</a>
+  <a href="/guides/video-with-chatgpt/">Video with ChatGPT</a>
+  <a href="/guides/product-launch-video/">Launch video</a>
+  <a href="/guides/animate-a-short/">Animation</a>
+  <a href="/guides/">All guides ↗</a>
+</nav>
+
+<section class="recent-section" data-track-section="home-newest">
   <div class="cat-head">
     <h2><a href="/changes/">New to the catalog</a></h2>
     <span class="cat-count">${newest.length}</span>
@@ -146,7 +156,7 @@ export const renderHome = (ctx) => {
 <div class="directory" id="directory">
   <aside class="dir-side">
     <div class="search-wrap">
-      <input id="search" type="search" placeholder="Search ${servers.length} servers, vendors, capabilities" autocomplete="off" aria-label="Search servers">
+      <input id="search" type="search" placeholder="Search servers and guides" autocomplete="off" aria-label="Search servers and guides">
       <kbd>/</kbd>
     </div>
     <div class="quick-filters" aria-label="Quick filters">
@@ -155,14 +165,18 @@ export const renderHome = (ctx) => {
     </div>
     <p class="label">Categories</p>
     <nav class="dir-nav" id="chip-nav" aria-label="Filter by category">
-      <button class="chip-filter is-on" data-filter="">All servers <span class="count">${servers.length}</span></button>
+      <button class="chip-filter is-on" data-filter="" aria-pressed="true">All servers <span class="count">${servers.length}</span></button>
       ${categories.map((c) => {
         const n = byCat(c.id).length;
-        return n ? `<button class="chip-filter" data-filter="${c.id}">${esc(c.name)} <span class="count">${n}</span></button>` : "";
+        return n ? `<button class="chip-filter" data-filter="${c.id}" aria-pressed="false">${esc(c.name)} <span class="count">${n}</span></button>` : "";
       }).join("")}
     </nav>
   </aside>
   <div class="dir-main">
+    ${searchStatus(ctx)}
+    <nav id="guide-results" aria-label="Suggested guide" hidden>
+      ${(ctx.guides ?? []).map((g) => `<a hidden data-guide="${g.id}" lang="${g.lang}" href="${guidePath(g)}">${esc(g.title)}</a>`).join("")}
+    </nav>
     <p class="no-results" id="no-results" hidden><span id="no-results-msg">Nothing in the catalog matches that.</span> <button type="button" class="btn" id="clear-filters" hidden>Clear filters</button> <a href="/submit/" id="no-results-submit">Know a server we're missing? Submit it.</a></p>
     ${sections}
   </div>

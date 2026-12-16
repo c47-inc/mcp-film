@@ -1,0 +1,154 @@
+[
+  {
+    "id": "video-with-claude",
+    "lang": "pt-BR",
+    "title": "Como faço um vídeo com o Claude?",
+    "description": "Conecte o Claude Code ao FilmCraft no Mac, confira um corte na linha do tempo de demonstração e exporte um MP4 curto sem abrir um projeto de cliente.",
+    "answer": "Use o Claude Code para controlar um editor de vídeo local via MCP. O FilmCraft pode abrir uma linha do tempo de demonstração, mostrar os quadros antes e depois de um corte e exportar o trecho escolhido em MP4. Para gerar um novo plano a partir de uma descrição, você pode usar um conector de vídeo hospedado, como o da Luma AI, no Claude pelo navegador ou pelo aplicativo para computador.",
+    "need": "Para acompanhar o exemplo local, você precisa de um Mac com o Claude Code, a ferramenta de linha de comando do FilmCraft 0.21.1 e uma pasta de trabalho vazia.",
+    "flow": [
+      {
+        "label": "Claude Code",
+        "detail": "Descreva o corte"
+      },
+      {
+        "label": "FilmCraft",
+        "detail": "Abra a demonstração"
+      },
+      {
+        "label": "Prévia",
+        "detail": "Confira os dois quadros"
+      },
+      {
+        "label": "MP4",
+        "detail": "Reproduza o vídeo"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Confira a versão para Mac",
+        "text": "Baixe filmcraft-cli-0.21.1-macos-universal.zip na página da versão. O aplicativo para Mac é distribuído separadamente. Extraia o executável, coloque-o em uma pasta do PATH e confira se o Terminal exibe a versão 0.21.1.",
+        "code": "filmcraft-cli --version"
+      },
+      {
+        "title": "Cadastre a demonstração uma única vez",
+        "text": "Execute estes comandos na pasta vazia e abra o Claude Code nessa mesma pasta. A demonstração carrega uma linha do tempo própria sem abrir uma janela. Sem o argumento --demo, a sessão começa vazia.",
+        "code": "claude mcp add filmcraft -- filmcraft-cli mcp --demo\nclaude mcp get filmcraft"
+      },
+      {
+        "title": "Confira a linha do tempo antes de editar",
+        "text": "Peça ao Claude para executar sequence_inspect. No nosso teste da versão 0.21.1 em um Mac com chip da Apple e macOS 27.2.1, a sequência Main Edit tinha 642 quadros, três faixas de vídeo, três de áudio e quatro marcadores. Renderizamos uma prévia, adicionamos um marcador de teste e confirmamos que, ao desfazer a última ação, a contagem voltou a quatro."
+      },
+      {
+        "title": "Escolha um corte e exporte o trecho",
+        "text": "Peça para ver os quadros imediatamente antes e depois de um corte visível. Escolha um trecho curto que inclua os dois planos. Aprove um novo nome de arquivo, peça ao Claude para executar o comando file.exportMedia do FilmCraft e aguarde o resultado. Verificamos a prévia nesse teste. A exportação ficou fora do escopo."
+      }
+    ],
+    "prompt": "Use apenas a demonstração do FilmCraft. Execute sequence_inspect e pare se a sequência Main Edit não tiver exatamente 642 quadros e quatro marcadores. Encontre um corte entre dois planos e use render_frame para me mostrar um quadro de cada lado do corte. Sugira um trecho curto que inclua o corte e um caminho para um novo arquivo MP4 nesta pasta. Aguarde minha aprovação antes de gravar qualquer arquivo. Depois, exporte apenas o trecho escolhido, aguarde a conclusão e informe o caminho do arquivo, os avisos e eventuais mídias offline. Não sobrescreva arquivos, não abra outros projetos nem envie material para a internet.",
+    "check": "Reproduza o MP4 no ponto de corte e compare os dois planos com as prévias. Mesmo que a exportação termine, pode haver imagens provisórias no lugar dos clipes. Se algum clipe aparecer em offlineMedia, confira o arquivo de origem antes de exportar novamente. Se a linha do tempo estiver vazia, verifique primeiro se o comando inclui --demo.",
+    "links": [
+      {
+        "path": "/mcps/filmcraft/",
+        "label": "Demonstração, projetos salvos e edição ao vivo no FilmCraft"
+      },
+      {
+        "path": "/playbooks/local-edit-bay/",
+        "label": "Monte uma estação de edição local"
+      },
+      {
+        "path": "/mcps/luma-agents/",
+        "label": "Gere um novo plano com um conector hospedado"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://github.com/storytold/filmcraft/releases/tag/v0.21.1",
+        "label": "Downloads do FilmCraft 0.21.1"
+      },
+      {
+        "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md",
+        "label": "Guia do FilmCraft sobre ferramentas MCP e exportação"
+      },
+      {
+        "url": "https://docs.agents.lumalabs.ai/mcp/connect/",
+        "label": "Guia da Luma para conectar o serviço ao Claude"
+      }
+    ]
+  },
+  {
+    "id": "blender-mcp",
+    "lang": "zh-Hans",
+    "title": "如何通过 MCP 将 Blender 连接到 AI 智能体？",
+    "description": "选择 Blender Lab 官方方案或社区方案，在 Blender 中启用插件并配置配套的 MCP 客户端。给立方体改名，验证智能体能否读取当前场景。",
+    "answer": "在 Blender 中启用插件，再配置智能体的 MCP 客户端，让它启动与插件配套的服务器。可以用 Blender Lab 的官方工具检查文件和关联资产，也可以用社区版编辑场景或导入资产。先在临时测试场景中给立方体改名，再让智能体读出新名称，验证连接是否成功。",
+    "need": "请在没有敏感数据的电脑上使用本地 MCP 客户端和新建的 Blender 场景。两种方案都能执行 Python 代码。社区版示例需要 uvx 和 Claude Code。",
+    "flow": [
+      {
+        "label": "客户端",
+        "detail": "只启动一个服务器"
+      },
+      {
+        "label": "插件",
+        "detail": "连接 Blender"
+      },
+      {
+        "label": "场景",
+        "detail": "给立方体改名"
+      },
+      {
+        "label": "验证",
+        "detail": "核对读出的名称"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选择一种连接方式",
+        "text": "如果使用 Blender Lab 官方方案，需要 Blender 5.1 或更高版本。插件和客户端扩展包应来自同一版本。以 1.0.3 为例，在 Blender 中安装并启用 mcp-1.0.3.zip，在兼容的客户端中安装 blender-1.0.3.mcpb。启动插件的服务器后，直接跳到第 4 步验证场景。如果选择社区版，请先完成接下来的两步。"
+      },
+      {
+        "title": "安装社区版插件",
+        "text": "运行一次下方的安装命令。打开 Blender 偏好设置，在插件（Add-ons）中启用 MCP for Blender。确认插件的服务器正在运行，并保持 Blender 打开。默认端口 9876 同一时间只能由一个服务监听。",
+        "code": "uvx mcp-for-blender install-addon"
+      },
+      {
+        "title": "将社区版服务器接入 Claude Code",
+        "text": "在工作目录中运行下方命令注册服务器，再在同一目录下新建 Claude Code 会话。客户端会按需启动服务器。这条命令中不要加 install-addon 参数。",
+        "code": "claude mcp add blender -- uvx mcp-for-blender"
+      },
+      {
+        "title": "用场景中的物体名称验证连接",
+        "text": "使用常规（General）模板新建场景。在大纲视图（Outliner）中，给默认立方体起一个容易辨认的新名字，不要在提示词中透露这个名字。使用 Blender Lab 时，让智能体调用 get_objects_summary。使用社区版时，调用 get_scene_info。将返回的名称与大纲视图逐一核对。"
+      }
+    ],
+    "prompt": "请检查 Blender 当前打开的临时测试场景。使用 Blender Lab 时只调用 get_objects_summary，使用社区版时只调用 get_scene_info。请原样列出 Blender 返回的网格物体、摄像机和灯光的名称。如果无法连接到场景或相应的查询工具不可用，请立即停止并告诉我哪一步失败了。不要猜测物体名称，不要执行 Python 代码、修改场景、导入资产或保存文件。",
+    "check": "回复中应包含立方体的新名称，以及摄像机和灯光的名称。如果立方体仍显示为 Cube，请检查当前打开的场景，并关闭其他可能占用同一端口的连接服务。我们在 Blender 5.2.3 LTS 中分别用社区版 2.6.4 和 Blender Lab 1.0.3 验证了名称读取功能。测试 Blender Lab 时，我们使用了解压后的扩展包，Blender 在后台运行。此次测试未覆盖桌面端安装程序。",
+    "links": [
+      {
+        "path": "/apps/blender/",
+        "label": "比较 Blender 的接入方式"
+      },
+      {
+        "path": "/mcps/blender-lab-mcp/",
+        "label": "Blender Lab 配置与测试范围"
+      },
+      {
+        "path": "/mcps/blender/",
+        "label": "社区版配置与故障排查"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://projects.blender.org/lab/blender_mcp/releases/tag/v1.0.3",
+        "label": "Blender Lab 1.0.3 发布文件"
+      },
+      {
+        "url": "https://projects.blender.org/lab/blender_mcp/wiki/Setup",
+        "label": "Blender Lab 客户端配置指南"
+      },
+      {
+        "url": "https://github.com/ahujasid/mcp-for-blender",
+        "label": "社区版插件和客户端配置说明"
+      }
+    ]
+  }
+]

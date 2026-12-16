@@ -1,3 +1,4 @@
+import { relatedGuidesHtml, relatedGuidesMd } from "./guides.mjs";
 import {
   appComparisons, appCountSentence, appCounts, appMetaDescription, appOptions, appTitle, appsForSlug, maintainerKind,
 } from "../apps.mjs";
@@ -206,6 +207,7 @@ export const renderApp = (ctx, app) => {
   </div>` : ""}
   ${app.intro && !answer?.usesIntro ? `<p class="cat-intro">${esc(app.intro)}</p>` : ""}
 
+  ${relatedGuidesHtml(ctx, `/apps/${app.id}/`)}
   <h2 id="options">Every option</h2>
   <table class="pulse-table app-table" tabindex="0">
     <caption class="sr-only">${esc(app.name)} MCP servers: maintainer, hosting, auth, supported versions, machine check and last verification, from each listing</caption>
@@ -268,6 +270,7 @@ export const renderAppMd = (ctx, app) => {
   if (answer) lines.push(answer.lead.text, "");
   if (answer?.choose.length) lines.push(...answer.choose.map((c) => `- ${c.text}`), "");
   if (app.intro && !answer?.usesIntro) lines.push(app.intro, "");
+  lines.push(...relatedGuidesMd(ctx, `/apps/${app.id}/`));
   lines.push(`- App: ${app.name} (${app.maker})`);
   if (app.aliases?.length) lines.push(`- Also searched as: ${app.aliases.join(", ")}`);
   lines.push(`- Canonical: ${site.url}/apps/${app.id}/`, "", "## Every option", "");

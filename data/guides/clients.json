@@ -1,0 +1,142 @@
+[
+  {
+    "id": "video-with-claude",
+    "lang": "en",
+    "title": "How do I make a video with Claude?",
+    "description": "Connect Claude Code to FilmCraft on Mac, check the demo timeline, preview a cut and export a short MP4 without opening a client project.",
+    "answer": "Use Claude Code to direct a local editor through MCP. FilmCraft can open a demo timeline, show you the frames on either side of a cut and export the section you choose as an MP4. For a new shot from a text prompt, Claude on the web or desktop can use a hosted video connector such as Luma AI.",
+    "need": "For the local walkthrough, use a Mac with Claude Code, the FilmCraft 0.21.1 command-line tool and an empty working folder.",
+    "flow": [
+      { "label": "Claude Code", "detail": "Describe the cut" },
+      { "label": "FilmCraft", "detail": "Open the demo" },
+      { "label": "Preview", "detail": "Check both frames" },
+      { "label": "MP4", "detail": "Play the export" }
+    ],
+    "steps": [
+      {
+        "title": "Check the Mac download",
+        "text": "Get filmcraft-cli-0.21.1-macos-universal.zip from the release. The Mac app ships separately. Unzip the executable, put it on your PATH and check that Terminal reports 0.21.1.",
+        "code": "filmcraft-cli --version"
+      },
+      {
+        "title": "Register the demo once",
+        "text": "Run these commands in your empty folder, then start Claude Code there. The demo opens its own timeline without a window. Leaving out --demo starts an empty session.",
+        "code": "claude mcp add filmcraft -- filmcraft-cli mcp --demo\nclaude mcp get filmcraft"
+      },
+      {
+        "title": "Check the timeline before editing",
+        "text": "Ask Claude to call sequence_inspect. On an Apple silicon Mac running macOS 27.2.1, our 0.21.1 check found Main Edit with 642 frames, three video tracks, three audio tracks and four markers. We rendered a preview and confirmed that undoing a test marker restored the count to four."
+      },
+      {
+        "title": "Choose a cut and export it",
+        "text": "Ask for a frame just before and just after a visible cut. Pick a short range that includes both shots. Approve a new filename, then ask Claude to run FilmCraft’s file.exportMedia command and wait for the result. This export is the next step after our preview check."
+      }
+    ],
+    "prompt": "Use only the FilmCraft demo. Call sequence_inspect and stop unless Main Edit has 642 frames and four markers. Find a cut between two shots and use render_frame to show me both sides. Propose a short range around the cut and a new MP4 path in this folder. Wait for my approval before writing anything. Then export just that range, wait for completion and report the path, warnings and any offline media. Never overwrite files, open other projects or upload footage.",
+    "check": "Play the MP4 across the cut and compare both shots with the previews. A completed export can still contain placeholders. If offlineMedia lists a clip, check that source before exporting again. If the timeline was empty, check the --demo argument first.",
+    "links": [
+      { "path": "/mcps/filmcraft/", "label": "FilmCraft demo, saved projects and live editing" },
+      { "path": "/playbooks/local-edit-bay/", "label": "Build a local edit bay" },
+      { "path": "/mcps/luma-agents/", "label": "Generate a new shot with a hosted connector" }
+    ],
+    "sources": [
+      { "url": "https://github.com/storytold/filmcraft/releases/tag/v0.21.1", "label": "FilmCraft 0.21.1 downloads" },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "FilmCraft’s guide to MCP tools and exports" },
+      { "url": "https://docs.agents.lumalabs.ai/mcp/connect/", "label": "Luma’s connection guide for Claude" }
+    ]
+  },
+  {
+    "id": "video-with-chatgpt",
+    "lang": "en",
+    "title": "How do I make a video with ChatGPT and MCP?",
+    "description": "Plan a 15-second sequence in ChatGPT, check access to a hosted video tool and approve one test shot before spending credits on a full cut.",
+    "answer": "Start by asking ChatGPT for a timed shot list. With a connected video app, ChatGPT can send an approved shot to a hosted generator through MCP. In this example Luma renders the clip, and you trim it to length in an editor.",
+    "need": "You can plan the edit in a chat. Rendering this example requires access to the Luma AI plugin, a connected Luma account and enough credits for one shot.",
+    "flow": [
+      { "label": "Brief", "detail": "15 seconds" },
+      { "label": "Shot list", "detail": "Three timed shots" },
+      { "label": "Approval", "detail": "One priced test" },
+      { "label": "Review", "detail": "Play the clip" }
+    ],
+    "steps": [
+      {
+        "title": "Give each shot a job",
+        "text": "Try a silent sequence on a rainy platform. Hold on a folded red umbrella for four seconds. Give it six seconds to open. End on five seconds of its reflection in a puddle. Ask for framing, movement and a prompt for each shot."
+      },
+      {
+        "title": "Check which app you can use",
+        "text": "In ChatGPT on the web, open Plugins, find Luma AI, install it if available and sign in. Start a Work chat and mention @Luma AI. Adding a custom MCP server by URL is a separate option governed by your plan and workspace permissions."
+      },
+      {
+        "title": "Price the middle shot",
+        "text": "Ask ChatGPT to check available models and durations with luma_model_list and luma_model_describe, then read the credit balance with luma_usage. Get the cost of one attempt separately. If six seconds is unavailable, choose a longer supported duration and trim the head or tail."
+      },
+      {
+        "title": "Approve one generation",
+        "text": "Review the model, prompt, duration, aspect ratio and cost. Once you approve, luma_generate_video starts the shot and luma_run_await checks that run for a result. Keep the run ID so a slow response does not turn into a second paid attempt."
+      },
+      {
+        "title": "Finish the sequence",
+        "text": "Play the test before committing to the other two shots. Once you have all three clips, put them in order in an editor and cut at four and ten seconds. If the plugin is unavailable, take the timed prompts to a generator you can access or film the shots yourself."
+      }
+    ],
+    "prompt": "Plan a silent 15-second film on a rainy train platform. Show a folded red umbrella for 4 seconds, its canopy opening for 6 seconds and its reflection in a puddle for 5 seconds. Give me one prompt per shot with framing, movement and a consistent description of the umbrella. If Luma AI is connected, check the supported settings, available credits and cost for the opening action. If anything is unavailable, give me the shot list and say what is missing. Wait for my approval of the exact prompt, model, duration, aspect ratio and price. Generate only that middle shot once, then return the run ID and playable result. Do not retry, upload files or publish.",
+    "check": "The middle clip should show one red umbrella opening in a continuous motion. If you only have a run ID, check that run before starting another. The finished cut should play for 15 seconds with the same umbrella across both cuts.",
+    "links": [
+      { "path": "/mcps/luma-agents/", "label": "Luma tools, sign-in and credit checks" },
+      { "path": "/remotes/", "label": "Browse other hosted servers" },
+      { "path": "/playbooks/model-shootout/", "label": "Compare test shots across models" }
+    ],
+    "sources": [
+      { "url": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt", "label": "OpenAI’s guide to custom MCP access" },
+      { "url": "https://docs.agents.lumalabs.ai/mcp/connect/", "label": "Connect Luma AI to ChatGPT" },
+      { "url": "https://docs.agents.lumalabs.ai/mcp/tools/", "label": "Luma’s generation and usage tools" }
+    ]
+  },
+  {
+    "id": "blender-mcp",
+    "lang": "en",
+    "title": "How do I connect Blender to an AI agent with MCP?",
+    "description": "Choose a Blender Lab or community bridge, pair the add-on with your MCP client and prove it can read the open scene with a renamed cube.",
+    "answer": "Enable an add-on inside Blender and configure your agent’s MCP client to launch its matching server. Use Blender Lab’s official tools to inspect files and linked assets, or the community bridge for scene work and asset imports. Rename a cube in a disposable scene and ask the agent to read back its new name.",
+    "need": "Use a local MCP client and a fresh Blender scene on a machine without sensitive data. Both bridges can run Python. The community example uses uvx and Claude Code.",
+    "flow": [
+      { "label": "Client", "detail": "Launch one server" },
+      { "label": "Add-on", "detail": "Reach Blender" },
+      { "label": "Scene", "detail": "Rename the cube" },
+      { "label": "Readback", "detail": "Verify its name" }
+    ],
+    "steps": [
+      {
+        "title": "Choose one bridge",
+        "text": "For Blender Lab on Blender 5.1 or newer, use the matching pair from one release. For 1.0.3, enable mcp-1.0.3.zip in Blender and install blender-1.0.3.mcpb in a compatible client. Start the add-on server and skip to the scene check. For the community route, follow the next two steps instead."
+      },
+      {
+        "title": "Install the community add-on",
+        "text": "Run the installer once. In Blender preferences, enable MCP for Blender under Add-ons. Make sure its server is running and keep Blender open. Only one bridge can listen on the default port 9876 at a time.",
+        "code": "uvx mcp-for-blender install-addon"
+      },
+      {
+        "title": "Connect the community server to Claude Code",
+        "text": "Register the server from your working folder, then start a new Claude Code session there. The client launches the server on demand. Leave the install-addon argument out of this command.",
+        "code": "claude mcp add blender -- uvx mcp-for-blender"
+      },
+      {
+        "title": "Make the scene prove the connection",
+        "text": "Open a fresh General scene. Give the default cube a distinctive name in the Outliner and keep the name out of your prompt. Ask for get_objects_summary with Blender Lab or get_scene_info with the community bridge. Compare the reply with the Outliner."
+      }
+    ],
+    "prompt": "Inspect the open disposable Blender scene using only get_objects_summary for Blender Lab or get_scene_info for the community bridge. List the exact names of the mesh, camera and light returned by Blender. If the scene cannot be reached or the summary tool is unavailable, stop and tell me which check failed. Do not guess object names, run Python, edit the scene, import assets or save files.",
+    "check": "The reply must include your renamed cube, camera and light. If it still says Cube, check the open scene and stop any competing bridge. We verified this readback on Blender 5.2.3 LTS with community version 2.6.4 and Blender Lab 1.0.3. The Lab check used an unpacked bundle in background Blender, so it did not test the desktop installer.",
+    "links": [
+      { "path": "/apps/blender/", "label": "Compare Blender integrations" },
+      { "path": "/mcps/blender-lab-mcp/", "label": "Blender Lab setup and test scope" },
+      { "path": "/mcps/blender/", "label": "Community bridge setup and troubleshooting" }
+    ],
+    "sources": [
+      { "url": "https://projects.blender.org/lab/blender_mcp/releases/tag/v1.0.3", "label": "Blender Lab 1.0.3 release files" },
+      { "url": "https://projects.blender.org/lab/blender_mcp/wiki/Setup", "label": "Blender Lab client setup" },
+      { "url": "https://github.com/ahujasid/mcp-for-blender", "label": "Community add-on and client instructions" }
+    ]
+  }
+]

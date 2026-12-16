@@ -1,4 +1,4 @@
-import { PRICING_LABEL, avatar, badge, catById, claudeCodeCmd, esc, layout, nice, remoteBadge, remoteHeaders, remoteServersFor } from "./_shared.mjs";
+import { PRICING_LABEL, avatar, badge, catById, claudeCodeCmd, esc, layout, nice, remoteBadge, remoteHeaders, remoteServersFor, searchStatus, searchText } from "./_shared.mjs";
 import { remoteHeadlineHtml, remoteHeadlineMd, remoteProbeHtml, probeSummary, factsFor } from "./_health.mjs";
 
 // --------------------------------------------------------------- remotes
@@ -13,7 +13,7 @@ export const renderRemotes = (ctx) => {
     const cc = claudeCodeCmd(s);
     const headers = remoteHeaders(s);
     return `
-  <article class="remote-row" data-search="${esc([s.slug, s.name, s.vendor, s.tagline, cat?.name ?? s.category, s.auth?.type ?? "", ...(s.capabilities ?? [])].join(" ").toLowerCase())}" data-official="${s.official ? "true" : "false"}" data-remote="true">
+  <article class="remote-row" data-search="${esc(searchText(ctx, s))}" data-official="${s.official ? "true" : "false"}" data-remote="true">
     <div class="remote-ident">
       ${avatar(ctx, s, 36)}
       <div>
@@ -62,6 +62,7 @@ export const renderRemotes = (ctx) => {
       <button class="quick-filter" data-quick-filter="official" aria-pressed="false">Official <span class="count">${official}</span></button>
     </div>
   </div>
+  ${searchStatus(ctx)}
   <p class="no-results" id="no-results" hidden><span id="no-results-msg">No hosted remote matches that.</span> <button type="button" class="btn" id="clear-filters" hidden>Clear filters</button> <a href="/submit/" id="no-results-submit">Know a hosted MCP we're missing? Submit it.</a></p>
   <div class="remote-list" aria-label="Hosted remote MCP servers">
     ${rows}
