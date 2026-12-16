@@ -950,8 +950,13 @@ const mcpCoreInline = recommendScoreInline + "\n" + fs
   .readFileSync(path.join(ROOT, "packages/mcp-server/core.mjs"), "utf8")
   .replace(/^import .* from "\.\/recommend-score\.mjs";\n/m, "")
   .replace(/^export /gm, "");
+// Only URL-safe aliases can be former paths. A single-server tag has JSON but no page.
+const capabilityRoutes = capabilityEntries.flatMap(({ capability, aliases = [], url }) =>
+  aliases.filter((a) => /^[a-z0-9][a-z0-9-]*$/.test(a))
+    .map((alias) => [alias, { slug: capability, hasPage: Boolean(url) }]));
 const edgeWorker = fs
   .readFileSync(path.join(ROOT, "src/edge-analytics-worker.js"), "utf8")
+  .replace("/* __MCPFILM_CAPABILITY_ROUTES__ */", () => JSON.stringify(capabilityRoutes))
   .replace("// __MCPFILM_MCP_CORE__ (build.mjs splices packages/mcp-server/core.mjs here)", () => mcpCoreInline)
   .replaceAll("__MCPFILM_MCP_VERSION__", mcpPkg.version)
   .replaceAll("__MCPFILM_POSTHOG_KEY__", site.analytics?.posthog_key ?? "")

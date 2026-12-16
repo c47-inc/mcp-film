@@ -6,22 +6,23 @@
     "description": "Conecte o Claude Code ao FilmCraft no Mac, confira um corte na linha do tempo de demonstração e exporte um MP4 curto sem abrir um projeto de cliente.",
     "answer": "Use o Claude Code para controlar um editor de vídeo local via MCP. O FilmCraft pode abrir uma linha do tempo de demonstração, mostrar os quadros antes e depois de um corte e exportar o trecho escolhido em MP4. Para gerar um novo plano a partir de uma descrição, você pode usar um conector de vídeo hospedado, como o da Luma AI, no Claude pelo navegador ou pelo aplicativo para computador.",
     "need": "Para acompanhar o exemplo local, você precisa de um Mac com o Claude Code, a ferramenta de linha de comando do FilmCraft 0.21.1 e uma pasta de trabalho vazia.",
+    "caption": "Um corte, dois quadros para conferir",
     "flow": [
       {
         "label": "Claude Code",
-        "detail": "Descreva o corte"
+        "detail": "Peça um corte entre dois planos."
       },
       {
         "label": "FilmCraft",
-        "detail": "Abra a demonstração"
+        "detail": "Localize o corte na linha do tempo de demonstração."
       },
       {
         "label": "Prévia",
-        "detail": "Confira os dois quadros"
+        "detail": "Compare o último quadro de um plano com o primeiro do seguinte."
       },
       {
         "label": "MP4",
-        "detail": "Reproduza o vídeo"
+        "detail": "Autorize a exportação e assista à passagem de um plano ao outro."
       }
     ],
     "steps": [
@@ -82,22 +83,23 @@
     "description": "选择 Blender Lab 官方方案或社区方案，在 Blender 中启用插件并配置配套的 MCP 客户端。给立方体改名，验证智能体能否读取当前场景。",
     "answer": "在 Blender 中启用插件，再配置智能体的 MCP 客户端，让它启动与插件配套的服务器。可以用 Blender Lab 的官方工具检查文件和关联资产，也可以用社区版编辑场景或导入资产。先在临时测试场景中给立方体改名，再让智能体读出新名称，验证连接是否成功。",
     "need": "请在没有敏感数据的电脑上使用本地 MCP 客户端和新建的 Blender 场景。两种方案都能执行 Python 代码。社区版示例需要 uvx 和 Claude Code。",
+    "caption": "用只有当前场景才知道的名称验证连接",
     "flow": [
       {
         "label": "客户端",
-        "detail": "只启动一个服务器"
+        "detail": "从 AI 应用启动一个 MCP 服务器。"
       },
       {
         "label": "插件",
-        "detail": "连接 Blender"
+        "detail": "在 Blender 中启用配套的插件并保持运行。"
       },
       {
         "label": "场景",
-        "detail": "给立方体改名"
+        "detail": "给立方体改名，别把新名称写进提示词。"
       },
       {
         "label": "验证",
-        "detail": "核对读出的名称"
+        "detail": "核对回复中的名称是否与大纲视图一致。"
       }
     ],
     "steps": [
@@ -122,6 +124,17 @@
     ],
     "prompt": "请检查 Blender 当前打开的临时测试场景。使用 Blender Lab 时只调用 get_objects_summary，使用社区版时只调用 get_scene_info。请原样列出 Blender 返回的网格物体、摄像机和灯光的名称。如果无法连接到场景或相应的查询工具不可用，请立即停止并告诉我哪一步失败了。不要猜测物体名称，不要执行 Python 代码、修改场景、导入资产或保存文件。",
     "check": "回复中应包含立方体的新名称，以及摄像机和灯光的名称。如果立方体仍显示为 Cube，请检查当前打开的场景，并关闭其他可能占用同一端口的连接服务。我们在 Blender 5.2.3 LTS 中分别用社区版 2.6.4 和 Blender Lab 1.0.3 验证了名称读取功能。测试 Blender Lab 时，我们使用了解压后的扩展包，Blender 在后台运行。此次测试未覆盖桌面端安装程序。",
+    "exercise": {
+      "title": "试试环绕镜头",
+      "text": "在测试场景中让摄像机绕着道具移动。Martini 的 Blender 教程通过 Blender MCP 和 Martini MCP 把视口预览转为可编辑的草稿。请使用可以对外分享的场景。在确认付费生成前，逐一对比预览和草稿中道具在首帧、中间帧和末帧的位置。",
+      "links": [
+        { "label": "English", "lang": "en", "url": "https://www.martini.film/skills/blender" },
+        { "label": "日本語", "lang": "ja", "url": "https://www.martini.film/ja/skills/blender" },
+        { "label": "Español", "lang": "es", "url": "https://www.martini.film/es/skills/blender" },
+        { "label": "한국어", "lang": "ko", "url": "https://www.martini.film/ko/skills/blender" },
+        { "label": "العربية", "lang": "ar", "url": "https://www.martini.film/ar/skills/blender" }
+      ]
+    },
     "links": [
       {
         "path": "/apps/blender/",

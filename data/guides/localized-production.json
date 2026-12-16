@@ -6,10 +6,11 @@
     "description": "Monta un anuncio de 15 segundos con tomas reales del producto. Pasa al agente los planos con sus tiempos, revisa la demostración y prepara el cierre.",
     "answer": "Elige una acción que muestre por qué el producto merece estar en plano. Para una lámpara de escritorio plegable, muestra en una sola toma cómo se despliega e ilumina un dibujo. Pide al agente que encuentre esa toma, arme un primer montaje de 15 segundos y señale qué promesas del anuncio quedan sin demostrar.",
     "need": "Tomas aprobadas de la lámpara, una foto limpia del producto, el texto exacto del lanzamiento, el archivo del logotipo y una copia del proyecto de edición.",
+    "caption": "Del segundo 2 al 11, una sola toma sin cortes",
     "flow": [
       { "label": "0–2 s", "detail": "El lápiz se detiene a oscuras." },
       { "label": "2–6 s", "detail": "Una mano despliega la lámpara." },
-      { "label": "6–11 s", "detail": "Clic. El lápiz completa el trazo." },
+      { "label": "6–11 s", "detail": "Clic. Con la luz encendida, el lápiz completa el trazo." },
       { "label": "11–15 s", "detail": "El producto y el texto quedan en pantalla." }
     ],
     "steps": [

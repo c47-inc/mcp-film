@@ -6,22 +6,23 @@
     "description": "Veja como um assistente de IA se conecta ao editor pelo MCP. Confira a duração de uma sequência de teste sem alterar o projeto nem gastar créditos.",
     "answer": "MCP é a sigla de Model Context Protocol. Esse padrão permite que um aplicativo de IA descubra e use ferramentas de outros programas. Na ilha de edição, você pode pedir ao assistente a duração da sequência aberta e conferir a resposta no próprio editor.",
     "need": "Um aplicativo de IA compatível com MCP, um servidor para o editor e um projeto de teste que você possa descartar.",
+    "caption": "Como a pergunta chega à linha do tempo do FilmCraft",
     "flow": [
       {
         "label": "Você",
-        "detail": "Quanto tempo dura este corte?"
+        "detail": "Quantos quadros tem esta sequência?"
       },
       {
         "label": "Aplicativo de IA",
-        "detail": "O cliente MCP pede os dados da sequência."
+        "detail": "O cliente MCP chama sequence_inspect."
       },
       {
         "label": "Servidor MCP",
-        "detail": "Consulta o editor."
+        "detail": "O FilmCraft lê a linha do tempo aberta."
       },
       {
         "label": "Resposta",
-        "detail": "O assistente informa o total de quadros."
+        "detail": "Na demonstração, Main Edit tem 642 quadros."
       }
     ],
     "steps": [
@@ -70,7 +71,8 @@
       {
         "url": "https://modelcontextprotocol.io/docs/learn/architecture",
         "label": "Clientes, servidores e transportes MCP"
-      }
+      },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "Ferramenta sequence_inspect do FilmCraft (em inglês)" }
     ]
   },
   {
@@ -80,22 +82,23 @@
     "description": "通过一张流程图了解 AI 助手如何借助 MCP 读取剪辑时间线。用测试项目核对序列名称和帧数，无需付费渲染。",
     "answer": "MCP 是模型上下文协议（Model Context Protocol）的缩写。它让 AI 应用用统一的方式查询和调用其他软件提供的工具。比如，你可以让助手直接从剪辑软件读取当前序列的时长。",
     "need": "准备一个支持 MCP 的 AI 应用、与剪辑软件配套的服务器，以及一个可以丢弃的测试项目。",
+    "caption": "从提问到读取 FilmCraft 时间线",
     "flow": [
       {
         "label": "你",
-        "detail": "这段视频有多长？"
+        "detail": "这段视频一共有多少帧？"
       },
       {
         "label": "AI 应用",
-        "detail": "通过 MCP 客户端请求序列信息。"
+        "detail": "MCP 客户端调用 sequence_inspect。"
       },
       {
         "label": "MCP 服务器",
-        "detail": "从剪辑软件读取数据。"
+        "detail": "FilmCraft 读取当前打开的时间线。"
       },
       {
         "label": "返回结果",
-        "detail": "助手告诉你总帧数。"
+        "detail": "演示项目中的 Main Edit 共 642 帧。"
       }
     ],
     "steps": [
@@ -148,7 +151,8 @@
       {
         "url": "https://modelcontextprotocol.io/docs/learn/architecture",
         "label": "MCP 客户端、服务器和传输方式"
-      }
+      },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "FilmCraft 的 sequence_inspect 工具（英文）" }
     ]
   },
   {
@@ -158,22 +162,23 @@
     "description": "Descubre cómo un asistente de IA consulta tu editor mediante MCP. Sigue el diagrama y comprueba una conexión sin gastar créditos ni modificar el montaje.",
     "answer": "MCP significa Model Context Protocol. Es un estándar que permite a una aplicación de IA consultar y usar herramientas de otros programas. Al montar una película, puedes pedirle al asistente que lea la duración de la secuencia abierta directamente en el editor.",
     "need": "Una aplicación de IA compatible con MCP, un servidor para tu editor y un proyecto de prueba que puedas descartar.",
+    "caption": "Cómo llega la pregunta a la línea de tiempo de FilmCraft",
     "flow": [
       {
         "label": "Tú",
-        "detail": "¿Cuánto dura este montaje?"
+        "detail": "¿Cuántos fotogramas tiene este montaje?"
       },
       {
         "label": "Aplicación de IA",
-        "detail": "El cliente MCP pide los datos de la secuencia."
+        "detail": "El cliente MCP llama a sequence_inspect."
       },
       {
         "label": "Servidor MCP",
-        "detail": "Consulta el editor."
+        "detail": "FilmCraft lee la línea de tiempo abierta."
       },
       {
-        "label": "Resultado",
-        "detail": "El asistente devuelve el total de fotogramas."
+        "label": "Respuesta",
+        "detail": "En la demo, Main Edit tiene 642 fotogramas."
       }
     ],
     "steps": [
@@ -226,7 +231,8 @@
       {
         "url": "https://modelcontextprotocol.io/docs/learn/architecture",
         "label": "Clientes, servidores y transportes MCP"
-      }
+      },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "Herramienta sequence_inspect de FilmCraft (en inglés)" }
     ]
   }
 ]

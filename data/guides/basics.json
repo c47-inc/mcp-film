@@ -6,11 +6,12 @@
     "description": "See how an AI assistant uses an MCP server to read an edit or request a shot. Follow a diagram and check your first connection without paying for a render.",
     "answer": "MCP stands for Model Context Protocol. It gives an AI app a standard way to ask other software what it can do and to call those tools. In an edit bay, that might mean asking your assistant how long the open sequence runs and getting an answer from the editor itself.",
     "need": "An AI app that supports MCP, a compatible server and a test project you can discard. You can follow the diagram before installing anything.",
+    "caption": "How a question reaches the FilmCraft timeline",
     "flow": [
-      { "label": "You", "detail": "How long is this cut?" },
-      { "label": "AI app", "detail": "Its MCP client requests the sequence." },
-      { "label": "MCP server", "detail": "The bridge reads the editor." },
-      { "label": "Result", "detail": "The assistant reports the frame count." }
+      { "label": "You", "detail": "How many frames are in this cut?" },
+      { "label": "AI app", "detail": "Its MCP client calls sequence_inspect." },
+      { "label": "MCP server", "detail": "FilmCraft reads the open timeline." },
+      { "label": "Reply", "detail": "In the demo, Main Edit has 642 frames." }
     ],
     "steps": [
       { "title": "Pick one question the editor can answer", "text": "Start with the name and length of a timeline. A convincing description of the cut proves very little. A frame count you can compare with your own screen gives you a test." },
@@ -28,7 +29,8 @@
     ],
     "sources": [
       { "url": "https://modelcontextprotocol.io/docs/getting-started/intro", "label": "Model Context Protocol introduction" },
-      { "url": "https://modelcontextprotocol.io/docs/learn/architecture", "label": "MCP clients, servers and transports" }
+      { "url": "https://modelcontextprotocol.io/docs/learn/architecture", "label": "MCP clients, servers and transports" },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "FilmCraft’s sequence_inspect tool" }
     ]
   },
   {
@@ -38,6 +40,7 @@
     "description": "Plan, shoot and edit a 15-second film with an AI assistant. Use three shots, one sound cue and a rough cut to decide what to generate or reshoot.",
     "answer": "Start by asking an assistant for a timed shot list. Give one connected tool a single shot to make, cut it against placeholders, then finish only the shots that survive the edit. For a first film, try telling a story in 15 seconds with no dialogue.",
     "need": "A phone or a video generator, a timeline editor and three scratch frames. You can film the example yourself and spend no generation credits.",
+    "caption": "Three shots and a doorbell in 15 seconds",
     "flow": [
       { "label": "0–4 s", "detail": "A wet umbrella leans by the door." },
       { "label": "4–9 s", "detail": "A hand sets out two cups." },
@@ -52,6 +55,13 @@
     ],
     "prompt": "Plan a 15-second film about a visitor who arrives too late. Use a wet umbrella, two cups and a doorbell. Give me three shot rows with in time, out time, framing, one action, continuity notes and sound. Total exactly 15 seconds. Use placeholders first. List the connected tools you could use and stop before calling one.",
     "check": "A viewer should notice that the second cup disappears and hear what triggered the decision. If they miss the gesture, hold the last image longer and shorten the opening by the same amount.",
+    "exercise": {
+      "title": "Try two timings for the bell",
+      "text": "Keep the three shots in order. In one cut, let the bell ring just before the hand moves. In the other, let it ring a moment later. Play both cuts for someone and ask which one makes the hand seem to react to the bell.",
+      "links": [
+        { "label": "Trim takes and export a review MP4 in Martini", "url": "https://www.martini.film/learn/tutorials/timeline-export" }
+      ]
+    },
     "links": [
       { "path": "/recommendations/short-film/", "label": "Choose tools for a short film" },
       { "path": "/guides/storyboard/", "label": "Draw the three shots before shooting" },
@@ -70,11 +80,12 @@
     "description": "Build a four-panel storyboard in chat, lock screen direction and prop details, then test the cut with stills before generating motion.",
     "answer": "Give the assistant one reference frame and a short list of details that must survive every cut. Ask for a numbered storyboard with the opening and closing action in each panel. Play the panels as stills to catch direction changes before paying for motion.",
     "need": "A reference you can use, a description of the action and a place to arrange stills. A text-only assistant can draft the panel list.",
+    "caption": "Follow the blue parcel through four shots",
     "flow": [
-      { "label": "Wide", "detail": "Courier enters from the left." },
-      { "label": "Insert", "detail": "Right hand grips a blue parcel." },
-      { "label": "Medium", "detail": "Parcel passes across the counter." },
-      { "label": "Reverse", "detail": "Clerk receives it on the right." }
+      { "label": "Wide", "detail": "The courier in yellow enters from the left." },
+      { "label": "Insert", "detail": "A right hand grips the box, white tape facing us." },
+      { "label": "Medium", "detail": "The blue box crosses the counter." },
+      { "label": "Reverse", "detail": "The clerk takes the box on the right." }
     ],
     "steps": [
       { "title": "Lock three visible details", "text": "Use a yellow sleeve, a blue box with white tape and a light source on camera left. Put those details in a separate reference note. Ask the agent to reuse the exact words in every relevant panel." },
@@ -84,6 +95,13 @@
     ],
     "prompt": "Storyboard an eight-second parcel handoff in four panels. Preserve the courier’s yellow sleeve, white tape on the blue parcel and light from camera left. Give each panel an ID, duration, framing, opening action, closing action and continuity risk. Check the end of each panel against the next opening. Return the plan only.",
     "check": "Follow the box from left to right with the captions hidden. If the tape, hand or travel direction jumps, compare the last frame of the outgoing shot with the first frame of the next.",
+    "exercise": {
+      "title": "Test a second camera angle",
+      "text": "From one image of the shop, frame the counter twice. Put each view after the close-up of the parcel. In which version does the box keep moving to the right?",
+      "links": [
+        { "label": "Capture reference frames from a virtual camera in Martini Sets", "url": "https://www.martini.film/learn/tutorials/sets" }
+      ]
+    },
     "links": [
       { "path": "/recommendations/storyboard-previz/", "label": "Storyboarding and previsualization" },
       { "path": "/playbooks/character-series/", "label": "Keep a character consistent across a series" },

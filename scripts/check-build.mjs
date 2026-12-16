@@ -192,12 +192,25 @@ for (const g of guides) {
   const md = read(`dist${new URL(g.markdown).pathname}`);
   const versions = guides.filter((other) => other.id === g.id);
   check(`${pathname} guide discovery`, sitemap.includes(`<loc>${g.url}</loc>`)
-    && (g.lang !== "en" || guideIndex.includes(`href="${pathname}"`))
+    && guideIndex.includes(`href="${pathname}"`)
     && html.includes(`<html lang="${g.lang}">`) ? null : "missing sitemap, index or language");
   const articles = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map((m) => JSON.parse(m[1]));
   check(`${pathname} guide content`, articles.some((a) => a["@type"] === "Article" && a.inLanguage === g.lang
     && a.headline === g.title && a.url === g.url) && [g.answer, g.prompt, g.check, ...g.steps.map((s) => s.text)]
     .every((line) => md.includes(line) && decode(html).includes(line)) ? null : "article, visible text and Markdown differ");
+  const figure = decode(html.match(/<figure\b[^>]*class="guide-figure[^"]*"[^>]*>[\s\S]*?<\/figure>/)?.[0] ?? "");
+  check(`${pathname} illustrated workflow`, figure.includes("<figcaption") && figure.includes("<svg")
+    && figure.includes(g.caption) && md.includes(g.caption)
+    && g.flow.every(({ label, detail }) => figure.includes(label) && figure.includes(detail)
+      && md.includes(`**${label}** — ${detail}`)) ? null : "missing diagram, caption or equivalent steps");
+  if (g.exercise) {
+    const { title, text, links } = g.exercise;
+    const section = decode(html.match(/<section class="guide-exercise">[\s\S]*?<\/section>/)?.[0] ?? "");
+    check(`${pathname} follow-up exercise`, [title, text].every((line) => section.includes(line) && md.includes(line))
+      && links.every(({ label, url, lang }) => section.includes(`href="${url}"`) && section.includes(label)
+        && (!lang || section.includes(`hreflang="${lang}"`)) && md.includes(`[${label}](${url})`))
+      ? null : "exercise or tutorial links differ between formats");
+  }
   const alternate = (lang, url) => html.includes(`<link rel="alternate" hreflang="${lang}" href="${url}">`);
   if (versions.length > 1) {
     check(`${pathname} translated versions`, versions.every((v) => alternate(v.lang, v.url) && html.includes(`href="${new URL(v.url).pathname}"`))

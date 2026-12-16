@@ -6,10 +6,11 @@
     "description": "Cut a 15-second launch spot from real product footage. Give an editing agent a timed shot list, check the demonstration and finish the end card.",
     "answer": "Pick one action that proves why the product belongs in the shot. For a folding desk lamp, show it opening and lighting a drawing in one continuous take. Have an agent find that take, build a 15-second rough cut and flag any claim the footage cannot support.",
     "need": "Approved footage of the lamp, a clean product still, the exact launch copy, logo artwork and a copy of the editing project.",
+    "caption": "One unbroken demo from 2 to 11 seconds",
     "flow": [
       { "label": "0–2 s", "detail": "A pencil stalls in the dark." },
       { "label": "2–6 s", "detail": "A hand unfolds the lamp." },
-      { "label": "6–11 s", "detail": "Click. The pencil finishes the line." },
+      { "label": "6–11 s", "detail": "Click. The pencil finishes the line in the light." },
       { "label": "11–15 s", "detail": "Hold the product and launch copy." }
     ],
     "steps": [
@@ -54,6 +55,7 @@
     "description": "Block a 12-second animated short with an AI agent. Time the poses, stage a reversal and render a sequence you can repair a few frames at a time.",
     "answer": "Give the agent one character, one prop and a reversal that reads in silhouette. Cut the key poses into a silent animatic, a timed sequence of stills, before asking for finished motion. In this 12-second short, a paper bird tries to lift a leaf until the leaf lifts the bird.",
     "need": "A red paper bird with a hinged wing, a broad yellow leaf, a ground line and a fresh animation project set to 24 fps.",
+    "caption": "How the leaf lifts the bird in 12 seconds",
     "flow": [
       { "label": "0–2 s", "detail": "The bird grips the stem." },
       { "label": "2–6 s", "detail": "Two tugs. The leaf stays put." },
