@@ -77,29 +77,31 @@ Configure these values under **Settings → Secrets and variables → Actions**.
 
 | Secret | Needed for | Notes |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Curator agent | Enables automatic reviews. Deployments work without it. |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare Pages deploy | Grant Pages edit access to the account serving the site. |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Pages deploy | Account that owns the Pages project. |
 | `POSTHOG_API_KEY` | Optional production monitor | A key with query-read access scoped to the analytics project. |
 | `POSTHOG_PROJECT_ID` | Optional production monitor | The matching project ID. |
 | `MCP_REGISTRY_KEY` | MCP Registry release | The private key matching the published domain proof. |
 
-Only the production monitor needs the two PostHog settings. It warns and
-skips the ingestion check when either is missing. The HTTP checks still run.
+Only the production monitor uses the two PostHog settings. It skips the
+ingestion check when either is missing. The HTTP checks still run. Actions
+shows a pass or failure. Inspect detailed diagnostics privately.
 Keep query credentials out of build inputs, agent jobs and published assets.
 
-Check that GitHub Actions can create the pull requests used by the curator
-and health checks. The workflow files specify their required permissions.
+## 5. Configure automation
 
-## 5. Create labels
+Allow Actions to open the daily health pull request. Review branch protections
+and configure failure notifications. Keep `submit`, `correction`, `curator-lead`
+and `automation-failure` labels for triage. No label authorizes a merge.
 
-Under **Settings → Labels**, add `auto-data`, `submit`,
-`correction`, `curator-lead`, `automation-failure`.
-
-Review branch protections together with the automatic merge rules. The
-curator and health workflows open data-only pull requests. Watch for
-`automation-failure` issues when a workflow cannot run. Public issue reports
-should give the failed check and the run link without copying private logs.
+The health workflow checks the exact staged update and pins the PR head
+before merging. It can open a single generic failure issue. Endpoint health
+is the only recurring GitHub job. Curator review and production checks run
+separately. Keep their read-only Actions workflows disabled unless a manual
+fallback is needed. Verify that the default branch has no schedule on either
+fallback before enabling it. Keep the catalog PR check read-only.
+Keep detailed test output, raw endpoint responses and unpublished proposals
+out of public logs, issues and artifacts.
 
 ## 6. Search engines
 
@@ -128,8 +130,8 @@ Manual releases also run the full test suite. Reserve version bumps for an appro
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | Build & Deploy | push to main / manual | builds `dist/`, publishes to Pages |
-| Production Monitor | every 6 hours / manual | checks custom-domain, `www`, Pages fallback, agent-user-agent access, and optional PostHog edge ingestion |
-| Curator | daily 06:17 UTC | checks failing or stale listings and looks for new servers |
-| Auto-merge | PR labeled `auto-data` | merges only if all changes are in `data/` + validation passes, then deploys |
+| Production Monitor | manual fallback | checks custom-domain, `www`, Pages fallback, agent-user-agent access, and optional PostHog edge ingestion |
+| Curator | manual fallback | reports a review queue and searches for new repositories |
+| Catalog checks | pull request with catalog changes to main | validates data with the base branch tools and leaves merging to maintainers |
 | Endpoint health | daily / manual | refreshes automated checks in `data/health.json` |
 | Release | package version change on main / manual | publishes the directory MCP server |

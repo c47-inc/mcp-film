@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
 
 permissions:
-  issues: write
   contents: read
   deployments: write
   pages: write
@@ -18,51 +17,35 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
       # The gate is the whole suite: validation, template fixtures, build, build contracts,
       # recommendation and edge checks. dist/ is left on disk for the deploys below.
       - name: Build and test
-        run: npm test
+        run: |
+          if ! npm test >/dev/null 2>&1; then
+            echo "::error::Publication checks failed. Run npm test locally."
+            exit 1
+          fi
       - name: Check Cloudflare secrets
         id: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          missing=""
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then missing="$missing CLOUDFLARE_API_TOKEN"; fi
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then missing="$missing CLOUDFLARE_ACCOUNT_ID"; fi
-          missing="${missing# }"
-          echo "missing=$missing" >> "$GITHUB_OUTPUT"
-          if [ -n "$missing" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Cloudflare deploy skipped; missing repo secret(s): $missing" >> "$GITHUB_STEP_SUMMARY"
-          else
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Only the fallback site will deploy. Check the production configuration privately."
           fi
-      - name: Alert on skipped Cloudflare deploy
-        if: steps.cloudflare.outputs.skip == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MCPFILM_GAP_TITLE: "Cloudflare deploy paused: missing repo secrets"
-          MCPFILM_GAP_SUMMARY: "Missing repo secret(s): ${{ steps.cloudflare.outputs.missing }}"
-          MCPFILM_GAP_DETAILS: |
-            GitHub Pages fallback still deploys, but Cloudflare Pages is the production host that runs the edge worker for agent/API traffic analytics. Until these secrets are restored, pushes to main will not automatically update the Cloudflare deployment and edge analytics may lag behind the repo.
-
-            Add the missing secret(s) under Settings → Secrets and variables → Actions, then rerun Build & Deploy.
-        run: node scripts/report-automation-gap.mjs
-      - name: Close Cloudflare deploy alert
-        if: steps.cloudflare.outputs.skip != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MCPFILM_GAP_TITLE: "Cloudflare deploy paused: missing repo secrets"
-          MCPFILM_GAP_RECOVERED: "true"
-        run: node scripts/report-automation-gap.mjs
       - name: Deploy to Cloudflare Pages
         if: steps.cloudflare.outputs.skip != 'true'
         uses: cloudflare/wrangler-action@v4
@@ -78,7 +61,7 @@ jobs:
       - name: Ping IndexNow
         if: steps.cloudflare.outputs.skip != 'true'
         run: |
-          node --input-type=module - <<'EOF'
+          node --input-type=module - 2>/dev/null <<'EOF'
           import fs from "node:fs";
           const site = JSON.parse(fs.readFileSync("data/site.json", "utf8"));
           const key = site.indexnow_key;
@@ -93,9 +76,7 @@ jobs:
             headers: { "Content-Type": "application/json; charset=utf-8" },
             body: JSON.stringify({ host: site.domain, key, keyLocation: `${site.url}/${key}.txt`, urlList }),
           });
-          const body = await res.text();
-          console.log(`IndexNow responded ${res.status} for ${urlList.length} URLs${body ? `: ${body.slice(0, 300)}` : ""}`);
-          if (!res.ok) process.exit(1);
+          if (!res.ok) { console.error("IndexNow request failed."); process.exit(1); }
           EOF
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -110,21 +91,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-      - name: Alert on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "${{ github.workflow }}" --json number -q '.[0].number' || true)
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again: $url"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Automation failure: ${{ github.workflow }}" \
-              --label automation-failure \
-              --body "A scheduled/triggered run failed: $url
-
-          Likely causes: expired or unfunded ANTHROPIC_API_KEY, a revoked POSTHOG_API_KEY, a deprecated model ID, or an upstream action change. The site keeps serving either way — only self-updating is paused until this is fixed." \
-            || gh issue create --repo "$GITHUB_REPOSITORY" --title "Automation failure: ${{ github.workflow }}" --body "Run failed: $url"
-          fi

@@ -14,13 +14,13 @@
  *   node scripts/probe-endpoints.mjs --dry-run    probe, print the summary, write nothing
  *   node scripts/probe-endpoints.mjs --only a,b   probe these slugs only, print, write nothing
  *
- * Everything an endpoint sends back is untrusted. Only numbers, enums, a date-shaped protocol
- * version and a clamped, character-filtered serverInfo name/version are kept; no free text from
- * the remote side reaches health.json.
+ * Only typed facts and tightly constrained versions belong in the public snapshot.
+ * Remote names, arbitrary build labels and error text stay out of the repository.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { ANSWERED, evidencePackageRef } from "../src/health.mjs";
 
 export const PROBE_VERSION = 1;
@@ -37,22 +37,22 @@ const HEALTH_PATH = path.join(ROOT, "data", "health.json");
 
 // -------------------------------------------------------------- helpers
 const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
-// serverInfo is attacker-controlled text. Keep a short, boring identifier or nothing.
-const cleanIdent = (v) => {
-  if (typeof v !== "string") return null;
-  const t = v.replace(/[^A-Za-z0-9 ._@/:+()-]/g, "").replace(/\s+/g, " ").trim().slice(0, 64);
-  return t || null;
-};
+// Never truncate or "clean up" arbitrary response text into a public version.
+const cleanVersion = (v) => typeof v === "string" &&
+  /^v?\d{1,8}(?:\.\d{1,8}){1,3}(?:[-.]?(?:a|b|alpha|beta|rc|dev|post)\.?\d{1,5})?$/i.test(v) ? v : null;
+const rpcCode = (code) => Number.isInteger(code) &&
+  (code === -32700 || (code >= -32603 && code <= -32600) || (code >= -32099 && code <= -32000)) ? code : "?";
 
 // Map a fetch failure to a short, fixed vocabulary (never echo remote text).
 export function networkError(err) {
   const name = err?.name ?? "";
   const code = String(err?.cause?.code ?? err?.code ?? "");
   if (name === "TimeoutError" || name === "AbortError" || /TIMEOUT/i.test(code)) return "timeout";
-  if (/ENOTFOUND|EAI_AGAIN|EAI_NONAME/.test(code)) return `dns (${code})`;
-  if (/CERT|TLS|SSL|SELF_SIGNED|UNABLE_TO_VERIFY|DEPTH_ZERO|ERR_SSL/i.test(code)) return `tls (${code})`;
-  if (/ECONNREFUSED|ECONNRESET|EPIPE|EHOSTUNREACH|ENETUNREACH|UND_ERR_SOCKET|UND_ERR_CLOSED/.test(code)) return `connection (${code})`;
-  return code ? `network (${code})` : "network";
+  if (/^(ENOTFOUND|EAI_AGAIN|EAI_NONAME)$/.test(code)) return `dns (${code})`;
+  if (/^(ERR_SSL_WRONG_VERSION_NUMBER|CERT_HAS_EXPIRED|ERR_TLS_CERT_ALTNAME_INVALID)$/.test(code)) return `tls (${code})`;
+  if (/CERT|TLS|SSL|SELF_SIGNED|UNABLE_TO_VERIFY|DEPTH_ZERO/i.test(code)) return "tls";
+  if (/^(ECONNREFUSED|ECONNRESET|EPIPE|EHOSTUNREACH|ENETUNREACH|UND_ERR_SOCKET|UND_ERR_CLOSED)$/.test(code)) return `connection (${code})`;
+  return "network";
 }
 
 // Read a response body up to MAX_BODY. For SSE, stop as soon as the message we want arrives:
@@ -207,13 +207,13 @@ export async function probeEndpoint(url, { fetchImpl = fetch } = {}) {
   if (!result || typeof result.protocolVersion !== "string") {
     out.result = "error";
     out.error = init.message?.error
-      ? `initialize returned JSON-RPC error ${Number.isInteger(init.message.error.code) ? init.message.error.code : "?"}`
+      ? `initialize returned JSON-RPC error ${rpcCode(init.message.error.code)}`
       : `no initialize result in the ${init.kind === "sse" ? "event stream" : "response body"}`;
     return out;
   }
   out.protocol_version = isDate(result.protocolVersion) ? result.protocolVersion : null;
-  out.server_name = cleanIdent(result.serverInfo?.name);
-  out.server_version = cleanIdent(result.serverInfo?.version);
+  // Keep server_name null for compatibility. The reviewed registry already names the server.
+  out.server_version = cleanVersion(result.serverInfo?.version);
 
   const session = res.headers.get("mcp-session-id") ?? undefined;
   const protocol = out.protocol_version ?? PROTOCOL_VERSION;
@@ -242,7 +242,7 @@ export async function probeEndpoint(url, { fetchImpl = fetch } = {}) {
       const msg = (await readMessage(r, id)).message;
       if (!Array.isArray(msg?.result?.tools)) {
         out.result = "handshake_only";
-        out.error = msg?.error ? `tools/list returned JSON-RPC error ${Number.isInteger(msg.error.code) ? msg.error.code : "?"}` : "tools/list returned no tool array";
+        out.error = msg?.error ? `tools/list returned JSON-RPC error ${rpcCode(msg.error.code)}` : "tools/list returned no tool array";
         return out;
       }
       count += msg.result.tools.length;
@@ -302,12 +302,12 @@ export async function checkPackage(ref, { fetchImpl = fetch } = {}) {
     if (ref.registry === "npm") {
       const latest = doc?.["dist-tags"]?.latest;
       out.found = typeof latest === "string";
-      out.latest_version = cleanIdent(latest);
+      out.latest_version = cleanVersion(latest);
       out.deprecated = out.found ? Boolean(doc.versions?.[latest]?.deprecated) : null;
     } else {
       const v = doc?.info?.version;
       out.found = typeof v === "string";
-      out.latest_version = cleanIdent(v);
+      out.latest_version = cleanVersion(v);
       out.deprecated = out.found ? Boolean(doc.info?.yanked) : null;
     }
   } catch (err) {
@@ -378,6 +378,13 @@ export function summarize(endpoints, packages) {
   };
 }
 
+// A new UTC day refreshes evidence. Rerunning an unchanged pass that day should
+// not open another PR just to update the timestamp.
+export function sameDailySnapshot(previous, current) {
+  return previous.checked_at?.slice(0, 10) === current.checked_at.slice(0, 10) &&
+    isDeepStrictEqual({ ...previous, checked_at: current.checked_at }, current);
+}
+
 // ---------------------------------------------------------------- main
 async function main() {
   const args = process.argv.slice(2);
@@ -431,6 +438,7 @@ async function main() {
     endpoints,
     packages,
   };
+  if (sameDailySnapshot(previous, doc)) return;
   fs.writeFileSync(HEALTH_PATH, JSON.stringify(doc, null, 2) + "\n");
   console.error(`✓ wrote ${path.relative(ROOT, HEALTH_PATH)}: ${summary.answered}/${summary.endpoints} endpoints answered, ${summary.packages_found}/${summary.packages} packages found`);
 }

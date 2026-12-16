@@ -1,105 +1,46 @@
-# The gate: deterministic auto-merge for agent-authored PRs.
-# A PR labeled `auto-data` merges itself only if EVERY changed file lives
-# under data/ — agents never get to self-merge code, templates, or workflows.
-# After merging, it kicks the deploy workflow (GITHUB_TOKEN merges don't
-# trigger `push` events, but workflow_dispatch is exempt from that rule).
-name: Auto-merge data PRs
+# Legacy filename. A green check never authorizes a merge.
+name: Check catalog pull requests
 
 on:
   pull_request:
-    types: [opened, synchronize, labeled]
-    # health.yml lands its own PR (only data/health.json) and merges it within a second of
-    # opening it. That PR never carries `auto-data`, so the gate had nothing to do, but a
-    # run was still created and then failed at startup once the branch was gone: one red
-    # "workflow file issue" run a day since 9 Nov. A PR that changes nothing but the
-    # machine-written health file is not this gate's business, so do not start a run for it.
-    paths-ignore:
-      - data/health.json
+    branches: [main]
+    paths:
+      - "data/**"
+      - "!data/health.json"
+      - "!data/site.json"
 
 permissions:
-  issues: write
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
-# A PR created with --label auto-data fires `opened` and `labeled` together, so
-# two gate runs raced to `gh pr merge`; the loser died with "Merge already in
-# progress" and filed an automation-failure comment (#18, every curator PR since
-# 3 Sep). One run per PR, newest wins.
 concurrency:
-  group: auto-merge-${{ github.event.pull_request.number }}
+  group: catalog-check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  gate:
-    if: contains(github.event.pull_request.labels.*.name, 'auto-data')
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
+      # Use the trusted base scripts, including the scanner. Never check out
+      # contributor scripts or install packages from the PR.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
-      - name: Check token write permissions
+          node-version: 24
+      - name: Validate proposed data against main
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          perm=$(gh api repos/$GITHUB_REPOSITORY/actions/permissions/workflow -q '.default_workflow_permissions' || echo unknown)
-          if [ "$perm" != "write" ]; then
-            echo "::warning::Repository default workflow permission is '$perm'. This workflow requests explicit write scopes, but org-level read-only policy can still block autonomous merges."
-          fi
-      - name: Check changed paths are data-only
-        id: paths
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          files=$(gh pr view ${{ github.event.pull_request.number }} --json files -q '.files[].path')
-          echo "$files"
-          bad=$(echo "$files" | grep -vE '^data/' || true)
-          if [ -n "$bad" ]; then
-            echo "Non-data files changed — leaving for human review:"
-            echo "$bad"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Validate, build and test
-        if: steps.paths.outputs.ok == 'true'
-        run: npm test
-      - name: Merge
-        if: steps.paths.outputs.ok == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
-      - name: Trigger deploy
-        if: steps.paths.outputs.ok == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run deploy.yml --ref main
-      - name: Flag for human review
-        if: steps.paths.outputs.ok == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment ${{ github.event.pull_request.number }} \
-            --body "🚧 This PR touches files outside \`data/\`, so the auto-merge gate is leaving it for a human. (Agent PRs may only self-merge data changes.)"
-      - name: Alert on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "${{ github.workflow }}" --json number -q '.[0].number' || true)
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again: $url"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Automation failure: ${{ github.workflow }}" \
-              --label automation-failure \
-              --body "A scheduled/triggered run failed: $url
-
-          Likely causes: expired or unfunded ANTHROPIC_API_KEY, a revoked POSTHOG_API_KEY, a deprecated model ID, or an upstream action change. The site keeps serving either way — only self-updating is paused until this is fixed." \
-            || gh issue create --repo "$GITHUB_REPOSITORY" --title "Automation failure: ${{ github.workflow }}" --body "Run failed: $url"
+          set -euo pipefail
+          # Fetch the public synthetic merge without persisting credentials.
+          git fetch --quiet --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/merge" >/dev/null 2>&1
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          if ! node scripts/check-catalog-pr.mjs "$GITHUB_SHA" >/dev/null 2>&1 ||
+             ! node scripts/check-public.mjs --staged >/dev/null 2>&1 ||
+             ! npm test >/dev/null 2>&1; then
+            echo "::error::Catalog validation failed. Run the public checks and tests locally."
+            exit 1
           fi
