@@ -2741,5 +2741,107 @@
       "The licence bars running the MCP server as a hosted, shared or multi-user backend without a separate agreement."
     ],
     "notes": "Verified 2026-12-12 from the vendor's MCP setup page, its walkthrough, the download page and the Steam listing. The server itself was not run: it exists only inside the Windows and Linux app, there is no public repo, and the vendor publishes no tool list, so tools_sample is null and the claim that MCP covers every feature of the app is the vendor's. The setup page shows a bare localhost URL and mentions no token. Upscaling and audio-to-text need their models downloaded in the app first; the server cannot do that for you. To steer which generation model is used, save a preset in the app and have the agent assign it to a track by name. The vendor's own demo shows the agent generating storyboard images nobody asked for, so work one step at a time. Stores: direct installer, Microsoft Store, Steam, itch.io and Payhip; the Steam listing names Matti Pulkkinen as developer and publisher, and the site names no company. For a general-purpose local editor with the same shape, see `velorn` or `palmier-pro` (Mac only); for a hosted song-to-video route, see the music-video recommendation."
+  },
+  {
+    "slug": "hookcut",
+    "name": "Hookcut",
+    "vendor": "CancelYourSaas",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Local server that cuts long talks and interviews into captioned, reframed vertical shorts that the agent picks.",
+    "description": "Hookcut turns a long video — a podcast, interview, talk or stream — into vertical shorts on your own machine. The agent ingests a file or URL, reads the Whisper transcript, previews candidate moments and calls render_clips with its picks; Hookcut makes word-accurate cuts, reframes each shot around faces, burns in animated captions and applies a saved brand kit. It is for cutting social versions of finished footage, not for building a film edit.",
+    "capabilities": [
+      "ai-clipping",
+      "vertical-video",
+      "captioning",
+      "auto-reframe",
+      "brand-kits",
+      "transcription",
+      "local-render",
+      "local-first"
+    ],
+    "tools_sample": [
+      "ingest",
+      "transcript",
+      "preview",
+      "render_clips",
+      "generate_shot",
+      "save_brand",
+      "styles",
+      "hf_catalog"
+    ],
+    "install": {
+      "claude_code": "claude mcp add hookcut -- npx -y @cancelyoursaas/hookcut-mcp",
+      "remote_url": null,
+      "stdio_command": "npx -y @cancelyoursaas/hookcut-mcp"
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": null
+    },
+    "pricing": "free",
+    "pricing_note": "MIT and free; only the optional generate_shot tool costs money, about $0.20–0.40 per 5-second shot on your own fal.ai key.",
+    "links": {
+      "repo": "https://github.com/CancelYourSaas/hookcut-mcp",
+      "docs": "https://github.com/CancelYourSaas/hookcut-mcp#readme",
+      "site": "https://cancelyoursaas.com/mcp/hookcut-mcp"
+    },
+    "added": "2026-12-16",
+    "verified": "2026-12-16",
+    "caveats": [
+      "Needs uv and ffmpeg built with libass on PATH; the first start installs Python dependencies and downloads a Whisper model.",
+      "If ~/claude-editing-skills exists, the motion-graphics layer runs scripts from it, so check that folder's contents first.",
+      "Released 11 Dec 2026 (0.1.3) with no outside users yet; treat it as early."
+    ],
+    "notes": "Checked 16 Dec 2026 against npm (@cancelyoursaas/hookcut-mcp 0.1.3, MIT, published 11–12 Dec by cjintheloop and cancelyoursaas-admin), the MCP Registry (io.github.CancelYourSaas/hookcut-mcp, active, registry still at 0.1.2) and the repository source; submitted by the maker in issue #388. The npm package is a Node launcher that runs the bundled Python server through uvx from a per-user cache copy. Tool names were read from hookcut/server.py; the server was not started on our machine. By the README, ingest, transcription, reframing and rendering run locally, transcripts and brand kits live under ~/.hookcut and clips go to ~/hookcut. Network use happens only on a tool call: ingest with a URL runs your local yt-dlp, generate_shot sends one frame and a prompt to fal.ai (needs FAL_KEY), cut-out effects download a matting model from GitHub, and hf_catalog runs npx hyperframes. The README states there is no telemetry. It also ships six Claude Code skills (clip, variations, repurpose, supercut, effects, brand) in the repo."
+  },
+  {
+    "slug": "wordcut",
+    "name": "WordCut MCP",
+    "vendor": "WordCut (zzgtylor, individual maintainer)",
+    "official": true,
+    "category": "editing-post",
+    "featured": false,
+    "tagline": "Small local server that plans text-based cuts from a timed transcript and exports captions for the new timeline.",
+    "description": "WordCut is a browser and command-line editor that cuts audio and video by deleting words from the transcript. Its stdio server exposes three tools that work only on the job JSON you pass in: wordcut_suggest proposes cuts such as hesitations, wordcut_plan shows the resulting clip plan, and wordcut_export writes the edited transcript, captions such as WebVTT, or an edit list on the new timeline. Rendering the media is a separate step in the WordCut CLI or browser studio.",
+    "capabilities": [
+      "transcript-editing",
+      "rough-cuts",
+      "captions",
+      "subtitles",
+      "local-first"
+    ],
+    "tools_sample": [
+      "wordcut_suggest",
+      "wordcut_plan",
+      "wordcut_export"
+    ],
+    "install": {
+      "claude_code": null,
+      "remote_url": null,
+      "stdio_command": "Not on the npm registry. Install the zzgtylor-wordcut tarball from the GitHub release (it provides a wordcut-mcp command), or from a checkout with Node.js 24 run npm ci and npm run build:tools, then start node build/wordcut/mcp.js over stdio.",
+      "generate": false
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": null
+    },
+    "pricing": "free",
+    "links": {
+      "repo": "https://github.com/zzgtylor/WordCut",
+      "docs": "https://github.com/zzgtylor/WordCut/blob/main/docs/developers.md#local-mcp-server",
+      "site": "https://zzgtylor.github.io/WordCut/"
+    },
+    "added": "2026-12-16",
+    "verified": "2026-12-16",
+    "caveats": [
+      "The MCP server never reads or renders media: it takes timed-transcript JSON and returns plans and captions. Render with the WordCut CLI or browser app.",
+      "No npm registry package; install from a GitHub release tarball or build from a checkout with Node.js 24.",
+      "A one-person project first published on 12 Dec 2026."
+    ],
+    "notes": "Checked 16 Dec 2026 against the repository (MIT, created 12 Dec 2026, tagged v0.5.1), its developer docs and the v0.5.1 release assets (an npm tarball, a Python wheel, JSON schemas and SHA256SUMS); submitted for the maintainer in issue #392. The three tool names were read from tools/mcp.ts; the server was not started on our machine. Per the docs, the server works only on JSON supplied over stdio, does not read local media, render files or listen on a port, and whatever you pass it is shared with your client's model provider. The separate CLI (init, plan, cut, restore, export, render) needs FFmpeg and ffprobe for real media; the browser studio runs Whisper locally. Exports include an edl option that produces a project the browser studio opens."
   }
 ]
