@@ -644,7 +644,7 @@
     "category": "editing-post",
     "featured": false,
     "tagline": "Drive Premiere Pro timelines, effects, and exports from your agent via a CEP bridge.",
-    "description": "A 283-tool MCP server that controls Premiere Pro through a CEP extension bridge: import media, edit sequences, apply effects and transitions, and export, with context resources and guided prompts alongside the tools. Lets an agent do real NLE assembly inside the editor filmmakers already use, which Adobe's own connector does not offer.",
+    "description": "A 284-tool MCP server that controls Premiere Pro through a CEP extension bridge: import media, edit sequences, apply effects and transitions, sync clips by their audio, and export, with context resources and guided prompts alongside the tools. Lets an agent do real NLE assembly inside the editor filmmakers already use, which Adobe's own connector does not offer.",
     "capabilities": [
       "nle-control",
       "timeline-editing",
@@ -657,13 +657,14 @@
       "apply_effect",
       "add_transition",
       "get_sequences",
-      "get_active_sequence",
+      "sync_clips_by_audio",
+      "verify_premiere_connection",
       "export_sequence"
     ],
     "install": {
       "claude_code": "claude mcp add premiere-pro -- premiere-pro-mcp",
       "remote_url": null,
-      "stdio_command": "premiere-pro-mcp (after `npm install -g adobe-premiere-pro-mcp`, then `premiere-pro-mcp --install-cep` and `premiere-pro-mcp --doctor`; restart Premiere and start the bridge from Window > Extensions > MCP Bridge (CEP)). Node 20+, macOS or Windows, same machine as Premiere. Set PREMIERE_MCP_TOOLSET=full to list every tool instead of the search/invoke gateway."
+      "stdio_command": "premiere-pro-mcp (after `npm install -g adobe-premiere-pro-mcp`, then `premiere-pro-mcp --install-cep` and `premiere-pro-mcp --doctor`; restart Premiere and start the bridge from Window > Extensions > Premiere Pro MCP). A Claude Desktop .mcpb bundle is attached to each GitHub release. Node 20+, macOS or Windows, same machine as Premiere. Set PREMIERE_MCP_TOOLSET=full to list every tool instead of the search/invoke gateway."
     },
     "auth": {
       "type": "local-app",
@@ -671,20 +672,21 @@
       "key_url": "Requires Premiere Pro 2020+ running with the bundled 'MCP Bridge' CEP extension"
     },
     "pricing": "free",
+    "pricing_note": "The server is MIT and free; you need your own licensed copy of Premiere Pro 2020 or later.",
     "links": {
       "repo": "https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP",
       "docs": null,
       "site": null
     },
     "added": "2026-06-11",
-    "verified": "2026-11-12",
+    "verified": "2026-12-16",
     "caveats": [
-      "tools/list shows only five gateway tools by default; set PREMIERE_MCP_TOOLSET=full for the flat list of all 283.",
+      "tools/list shows only five gateway tools by default; set PREMIERE_MCP_TOOLSET=full for the flat list of all 284.",
       "Anonymous telemetry is on by default; opt out with PREMIERE_MCP_TELEMETRY=0 or DO_NOT_TRACK=1.",
-      "Nothing connects until you open the CEP panel in Premiere and click Start Bridge; run verify_premiere_connection first.",
-      "Adobe's own hosted connector cannot open or edit a Premiere project, so community bridges still own real editorial."
+      "Nothing connects until you open Window > Extensions > Premiere Pro MCP and start the bridge; run verify_premiere_connection first.",
+      "sync_clips_by_audio and detect_silence download a private ffmpeg (about 19 MB) to ~/.premiere-mcp/bin if none is on PATH; set FFMPEG_PATH to use yours."
     ],
-    "notes": "Packaged on npm as adobe-premiere-pro-mcp (MIT; 1.2.11 current on 12 Nov 2026), so a global install plus `--install-cep` is the documented path and the client just runs the premiere-pro-mcp binary. Two things changed since August that bite: (1) tools/list now advertises only five tools by default — search_tools, get_tool_schema, invoke_tool, verify_premiere_connection, list_sequences — and the other 280 operations are reached through search_tools then invoke_tool; set PREMIERE_MCP_TOOLSET=full for a flat list (the README recommends that for Claude Code's native tool search). (2) Anonymous usage telemetry is ON by default — install id, OS, version, tool names and success/failure, not project names or media paths per the README; opt out with PREMIERE_MCP_TELEMETRY=0, DO_NOT_TRACK=1, or the checkbox in the CEP panel. The panel also nags about npm updates (PREMIERE_MCP_UPDATE_CHECK=0 to silence). Nothing connects until you open the CEP panel in Premiere and click Start Bridge; run `verify_premiere_connection` first. CEP is the supported bridge; UXP is explicitly experimental. Adobe DOES have an official MCP — the hosted 'Adobe for Creativity' connector, listed separately here — but its video surface is reformat/quick-cut class with no tool that opens or edits a Premiere project, so community bridges still own real editorial. Re-checked 12 Nov 2026: install path, 283-tool catalog, gateway default and telemetry default all unchanged; 855 stars, last pushed 2 Nov 2026, and the README says it is actively tested on Premiere Pro 26.0. Alternatives: leancoderkavy/premiere-pro-mcp (517 stars, MIT, pushed 12 Nov 2026) and ayushozha/AdobePremiereProMCP (143 stars, MIT, pushed 5 Oct 2026) — both clone-and-build."
+    "notes": "Packaged on npm as adobe-premiere-pro-mcp (MIT; 1.2.11 current on 12 Nov 2026), so a global install plus `--install-cep` is the documented path and the client just runs the premiere-pro-mcp binary. Two things changed since August that bite: (1) tools/list now advertises only five tools by default — search_tools, get_tool_schema, invoke_tool, verify_premiere_connection, list_sequences — and the other 280 operations are reached through search_tools then invoke_tool; set PREMIERE_MCP_TOOLSET=full for a flat list (the README recommends that for Claude Code's native tool search). (2) Anonymous usage telemetry is ON by default — install id, OS, version, tool names and success/failure, not project names or media paths per the README; opt out with PREMIERE_MCP_TELEMETRY=0, DO_NOT_TRACK=1, or the checkbox in the CEP panel. The panel also nags about npm updates (PREMIERE_MCP_UPDATE_CHECK=0 to silence). Nothing connects until you open the CEP panel in Premiere and click Start Bridge; run `verify_premiere_connection` first. CEP is the supported bridge; UXP is explicitly experimental. Adobe DOES have an official MCP — the hosted 'Adobe for Creativity' connector, listed separately here — but its video surface is reformat/quick-cut class with no tool that opens or edits a Premiere project, so community bridges still own real editorial. Re-checked 16 Dec 2026 against npm (1.3.0, published 15 Dec) and the repository README: the CEP panel and its Extensions menu item are now named 'Premiere Pro MCP' (formerly 'MCP Bridge'); the catalog is 284 tools; new sync_clips_by_audio finds a short clip's offset inside a longer recording by waveform cross-correlation and only moves a timeline clip when you pass apply and the confidence clears minConfidence (default 0.5); it and detect_silence use FFMPEG_PATH or ffmpeg on PATH, else download a static ffmpeg of about 19 MB into ~/.premiere-mcp/bin on first use. A UXP transcript panel is a manual, unvalidated preview that does not serve MCP requests; CEP remains the supported bridge. Gateway default and telemetry default unchanged. Each release ships a Claude Desktop .mcpb bundle, and the repo carries Codex and Claude Code plugins. The README now names a website, premiere-mcp.com, which did not load from our network, so links.site stays null. 1,063 stars, last pushed 16 Dec 2026, still tested on Premiere Pro 26.0. Alternatives: leancoderkavy/premiere-pro-mcp (663 stars, pushed 16 Dec 2026) and ayushozha/AdobePremiereProMCP (157 stars, last pushed 5 Oct 2026) — both clone-and-build."
   },
   {
     "slug": "after-effects",
