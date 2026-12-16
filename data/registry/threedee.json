@@ -280,15 +280,15 @@
     },
     "auth": { "type": "api_key", "env_var": null, "key_url": "https://platform.tripo3d.ai" },
     "pricing": "credits",
-    "links": { "repo": "https://github.com/VAST-AI-Research/tripo-mcp", "docs": null, "site": "https://www.tripo3d.ai" },
+    "links": {"repo":"https://github.com/Tripo-Developer/tripo-mcp","docs":null,"site":"https://www.tripo3d.ai"},
     "added": "2026-06-11",
-    "verified": "2026-10-16",
+    "verified": "2026-12-16",
     "caveats": [
-      "Abandoned in practice: PyPI 0.1.2 and the repo have not moved since Apr 2025, and the README still says alpha.",
+      "Abandoned in practice: PyPI 0.1.2 and the code have not moved since Apr 2025, and the README still says alpha.",
       "Requires the separate Tripo AI Blender Addon plus a running Blender.",
       "Meshy's server is the better-maintained official option in this niche."
     ],
-    "notes": "Official and now 214 stars, but abandoned in practice: re-checked 16 Oct 2026 and nothing has moved — README still says alpha, PyPI tripo-mcp is still 0.1.2 from Apr 12 2025, and the repo has had no push since Apr 14 2025, eighteen months, with 8 open issues unanswered. Not archived, so it still reads as live; treat the stars as history, not health. Still scoped to Blender-addon integration and requires the separate Tripo AI Blender Addon plus a running Blender. The multi-provider alternative mordor-forge/trident-mcp (Tripo + Meshy + Rodin) was last pushed Jul 9 2026 and is fresher, but tiny at 5 stars and itself quiet for three months — evaluate before you depend on it. Meshy's server is the better-maintained official option in this niche."
+    "notes": "Official and now 252 stars, but abandoned in practice. Re-checked 16 Dec 2026: the repo has moved from VAST-AI-Research to the Tripo-Developer org (the old URL redirects), but nothing else has — README still says alpha, PyPI tripo-mcp is still 0.1.2 from Apr 12 2025, the last commit is Apr 14 2025, twenty months ago, and 9 issues sit open. Not archived, so it still reads as live; treat the stars as history, not health. Still scoped to Blender-addon integration and requires the separate Tripo AI Blender Addon plus a running Blender. The multi-provider alternative mordor-forge/trident-mcp (Tripo + Meshy + Rodin) shipped v0.4.0 on 18 Oct 2026 and is fresher, but tiny at 6 stars — evaluate before you depend on it. Meshy's server is the better-maintained official option in this niche."
   },
   {
     "slug": "meshy",
