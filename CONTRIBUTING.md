@@ -38,3 +38,30 @@ welcome from humans and agents alike.
 
 Code contributions (generator, templates, meta-MCP) are also welcome — those
 get human review. The whole project is MIT.
+
+## Before publishing
+
+Describe the change and how you checked it. Review files, commit subjects and
+bodies, pull requests, issue text and CI output for secrets, private analytics,
+user text and company plans. Keep private reports outside the checkout.
+
+`npm test` checks source files, package snapshots and generated pages for
+common credentials, private analytics links and recognizable usage figures.
+Run `node scripts/check-public.mjs` to repeat the scan on the current files.
+The check reports locations and categories without printing matched text.
+Review the diff yourself too. A pattern check cannot recognize every disclosure.
+
+Check the staged versions of files even if the working tree has since changed.
+To check a proposed commit message, pass its full text by file or stdin.
+Run `node scripts/install-public-checks.mjs` to check both automatically
+before a commit. The installer copies the reviewed scanner into the repository's
+Git hooks directory. It leaves custom hooks untouched. The hooks apply to
+linked worktrees and stay pinned when switching branches. To uninstall or
+refresh, remove only the installed `pre-commit`, `commit-msg` and
+`mcp-film-check.mjs` files in that directory after inspecting them.
+
+```sh
+node scripts/check-public.mjs --staged
+node scripts/check-public.mjs --message /path/to/message
+node scripts/check-public.mjs --message - < /path/to/message
+```

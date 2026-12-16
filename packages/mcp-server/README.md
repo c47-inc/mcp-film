@@ -31,7 +31,7 @@ gets the latest). `initialize` returns short `instructions`: start with
 | `get_install_config` | Copy-paste config or hosted remote URL for a client from `list_client_profiles`; a bad client returns `valid_clients` |
 | `list_client_profiles` | Supported MCP client setup profiles and install-shape hints |
 | `get_martini_setup` | On request, return the Martini CLI and OAuth setup steps, read-only check and generation approval rules |
-| `get_catalog_pulse` | Freshness, verification queue, curator agenda and machine surfaces. Request `demand_signals` by name |
+| `get_catalog_pulse` | Freshness, verification queue, curator agenda and machine surfaces. |
 | `list_film_playbooks` | Curated production stack recipes for common AI filmmaking jobs; paged |
 | `get_film_playbook` | Full playbook with primary servers, setup order, auth requirements, steps, constraints, fallbacks. Pass `client` (`claude_code`, `claude_desktop`, `cursor`) for only a copy-paste install of the whole stack |
 | `list_film_recommendations` | Intent-routed MCP shortlists for common filmmaking jobs; paged |
@@ -107,12 +107,25 @@ from search, recommendations and stack plans unless `include_inactive: true`.
 capabilities, categories, servers) and a `hint`; an unknown `category` or
 `capability` is an error carrying `valid_categories` / `did_you_mean`.
 
+## Upgrading from 1.x
+
+Refresh the tool schemas with `tools/list`. The tool names are unchanged.
+For `get_catalog_pulse` use `all`, `summary`, `curator_agenda`,
+`verification_queue` or `machine_surfaces`. Read freshness from the summary.
+The public feed has `catalog_version: 1`. The CLI uses its bundled copy if
+the live feed has an older format.
+
+Recommendations describe the matching tools and constraints. After choosing
+a tool, request `get_install_config` for that listing and client. Clients
+that displayed optional vendor-specific setup fields on generic results
+should request setup explicitly.
+
 ## How it works
 
 Zero dependencies. Fetches the live registry from
 `https://mcp.film/api/registry.min.json` and production playbooks from
 `https://mcp.film/api/playbooks.json`, plus recommendation routes from
-`https://mcp.film/api/recommendations.json` and the operating pulse from
+`https://mcp.film/api/recommendations.json` and the catalog pulse from
 `https://mcp.film/api/pulse.json` (5s timeout each), then falls back to bundled
 snapshots offline. Live data is cached for an hour and refreshed in the
 background (`MCP_FILM_CACHE_TTL_MS`); `MCP_FILM_OFFLINE=1` serves the snapshots
