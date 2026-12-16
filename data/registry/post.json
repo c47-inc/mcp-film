@@ -1826,7 +1826,7 @@
     "category": "editing-post",
     "featured": false,
     "tagline": "Deterministic video from one JSON template — same input, same frames, rendered locally.",
-    "description": "LeClap exposes its ffmpeg-video-composer engine over MCP: the agent asks for the template JSON Schema, authors a descriptor of sections, filters, music and text overlays, validates it for free, then renders it to an MP4 on the machine. Nothing is sampled and nothing is uploaded, so the same template produces the same frames on every run — the opposite trade to a generative model, and the right one for titles, lower thirds, and any card you will need to re-render at 3am with one word changed. An opt-in bridge renders compositions from your own Remotion project into a clip the deterministic engine then composites.",
+    "description": "LeClap exposes its ffmpeg-video-composer engine over MCP: the agent asks for the template JSON Schema, authors a descriptor of sections, filters, music and text overlays, validates it for free, then renders it to an MP4 on the machine. Nothing is sampled and nothing is uploaded, so the same template produces the same frames on every run — the opposite trade to a generative model, and the right one for titles, lower thirds, and any card you will need to re-render at 3am with one word changed. Newer tools read a reference clip's palette and cut rhythm back as rules, and measure a music bed's beats so cuts land on them.",
     "capabilities": [
       "template-video",
       "video-assembly",
@@ -1843,8 +1843,9 @@
       "compose_video",
       "render_frames",
       "probe_media",
-      "transcribe_media",
-      "render_remotion_clip"
+      "extract_structure",
+      "analyze_music",
+      "transcribe_media"
     ],
     "install": {
       "claude_code": "claude mcp add leclap -e LECLAP_MCP_MEDIA_DIR=/abs/path/to/media -e LECLAP_MCP_OUTPUT_DIR=/abs/path/to/renders -- npx -y @leclap/mcp",
@@ -1863,14 +1864,14 @@
       "site": "https://leclap.dev"
     },
     "added": "2026-09-04",
-    "verified": "2026-10-16",
+    "verified": "2026-12-16",
     "caveats": [
-      "Moving fast enough to break you: 0.5.0 renamed and merged tools, so tool lists cached from September call dead names.",
+      "Moving fast enough to break you: 0.8.0 removed the Remotion bridge and its flags outright, and earlier releases renamed tools.",
       "npm declares Node 24.11.0 or newer, which bounces Node 22 LTS setups.",
       "The npx path falls back to ffmpeg-static, which has no ffprobe, so put a system ffmpeg on PATH.",
       "Set LECLAP_MCP_MEDIA_DIR deliberately: inputs must resolve inside it, and pointing it at your home directory hands every tool call the run of it."
     ],
-    "notes": "First-party to the LeClap project — the MCP package lives in its monorepo — but that project is one maintainer's open-source work, not a company, so it is listed as community. MIT, 34 stars on the monorepo, npm @leclap/mcp 0.6.0 (12 Oct 2026), commits landing daily as of 14 Oct. Moving fast enough to break you: 0.5.0 folded `patch_template` into `edit_template` and `list_samples`/`get_sample` into `get_samples`, and dropped `ping`, so tool lists cached from September call dead names. The official MCP registry entry (dev.leclap/video) still advertises 0.3.4 — trust npm, not the registry. The README now documents 14 always-on tools, among them `render_frames` for still checks, a `validate_template` that flags text fit, safe-zone and contrast problems without rendering, local whisper.cpp captions via `transcribe_media` (models are not auto-downloaded — run `leclap transcribe --download-model` once or set LECLAP_WHISPER_DOWNLOAD=1), and a 25-sample starter set. npm still declares Node >=24.11.0, an aggressive floor that bounces any Node 22 LTS setup. The npx path falls back to `ffmpeg-static`, which has no ffprobe — transitions, music, whole-video overlays and `probe_media` need one — so put a system ffmpeg on PATH. The media and output dirs now default to ~/.leclap/media and ~/.leclap/renders; set LECLAP_MCP_MEDIA_DIR deliberately anyway, since local inputs must resolve inside it and pointing it at your home directory hands every tool call the run of it. `render_remotion_clip` runs your project's own JavaScript under headless Chromium and is off unless you pass --allow-remotion with a trusted entry; Remotion's own licence applies. `open_in_builder` produces a leclap.dev link with the template carried in the URL fragment, not uploaded. Determinism is per platform, not across them — Node and browser encode with libx264, Android with libopenh264, iOS with h264_videotoolbox. Renders are 10-minute-capped by default."
+    "notes": "First-party to the LeClap project — the MCP package lives in its monorepo — but that project is one maintainer's open-source work, not a company, so it is listed as community. Re-checked 16 Dec 2026: MIT, 36 stars on the monorepo, npm @leclap/mcp 0.10.1 (9 Dec 2026), commits still landing daily. Moving fast enough to break you: 0.8.0 (2 Dec) removed the Remotion backend entirely — `render_remotion_clip`, `get_effect_schema` and `render_preview` are gone, and `--allow-remotion` and its sibling flags now exit with code 2, so configs written in the autumn fail to start; a template with an `effect` section is refused, and the README says to animate looks with an HTML layer instead. 0.5.0 had already folded `patch_template` into `edit_template` and the sample tools into `get_samples`. Fifteen tools are always registered, among them `render_frames` for still checks, a `validate_template` that flags text fit, safe-zone and contrast problems without rendering, `extract_style` and `extract_structure` for lifting palette and cut rhythm from a reference clip, `analyze_music` for beat grids, and local whisper.cpp captions via `transcribe_media` (models are not auto-downloaded — run `leclap transcribe --download-model` once or set LECLAP_WHISPER_DOWNLOAD=1). `--allow-network` adds `extract_brand`, which pulls a website's colours, fonts and logo; `--allow-capture` adds `record_capture`, which drives a local Chromium against localhost for before/after screen evidence. The official MCP registry entry (dev.leclap/video) now tracks npm. npm still declares Node >=24.11.0, an aggressive floor that bounces any Node 22 LTS setup. The npx path falls back to `ffmpeg-static`, which has no ffprobe — transitions, music, whole-video overlays and `probe_media` need one — so put a system ffmpeg on PATH. The media and output dirs default to ~/.leclap/media and ~/.leclap/renders; set LECLAP_MCP_MEDIA_DIR deliberately anyway, since local inputs must resolve inside it and pointing it at your home directory hands every tool call the run of it. `open_in_builder` produces a leclap.dev link with the template carried in the URL fragment, not uploaded. Determinism is per platform, not across them — Node and browser encode with libx264, Android with libopenh264, iOS with h264_videotoolbox. Renders are 10-minute-capped by default."
   },
   {
     "slug": "claude-real-video",
