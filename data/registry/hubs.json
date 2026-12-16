@@ -7,7 +7,7 @@
     "category": "model-hub",
     "featured": false,
     "tagline": "Hedra's own hosted MCP: one OAuth URL onto its whole image, video and audio catalogue.",
-    "description": "Hedra shipped a first-party remote MCP alongside its CLI on 2026-08-31, which quietly turns a talking-avatar vendor into an inference hub an agent can address directly. One endpoint reaches the platform roster — Veo 3.1, Sora 2 Pro, Kling 2.6 Pro, Seedance 2.5, Hailuo 2.3, Luma Ray 3.2 and Hedra's own Character 3 for video; Nano Banana Pro, GPT Image 2, Seedream 4.5 and Flux.2 [max] for stills; ElevenLabs voice, music and SFX for sound. Hedra also advertises visual understanding on the same connection, so a filmmaker-agent can look at the frame it just rendered before deciding the next shot.",
+    "description": "Hedra shipped a first-party remote MCP alongside its CLI on 2026-08-31, and has since repositioned from a talking-avatar app to an inference platform ('post-training and inference for real-world AI'). One OAuth URL reaches whatever tools your Hedra account exposes; the v3 API catalogue behind it runs to roughly a hundred models — Veo 3.1, Sora 2 Pro, Kling O3 and V3, Seedance 2.5, LTX-2.5, Luma Ray 3.2, Wan 3.0 and Gemini Omni for video; GPT Image 2.5, Nano Banana Pro, Seedream 5.0 and Flux.2 for stills; ElevenLabs V3, Music and Sound Effects for sound; Omnihuman 1.5 for avatars; Topaz upscalers for finishing. The docs now name list_models, get_model and estimate, so a filmmaker-agent can inspect a model's inputs and cost before committing a shot.",
     "capabilities": [
       "text-to-video",
       "image-to-video",
@@ -16,9 +16,15 @@
       "tts",
       "music-generation",
       "sound-effects",
+      "upscaling",
+      "cost-estimation",
       "visual-understanding"
     ],
-    "tools_sample": null,
+    "tools_sample": [
+      "list_models",
+      "get_model",
+      "estimate"
+    ],
     "install": {
       "claude_code": "claude mcp add --transport http hedra https://mcp.hedra.com",
       "remote_url": "https://mcp.hedra.com",
@@ -27,23 +33,23 @@
     "auth": {
       "type": "oauth",
       "env_var": null,
-      "key_url": "Browser OAuth against https://auth.hedra.com — S256 PKCE with an open registration_endpoint, so there is no key to paste. The separate CLI takes HEDRA_API_KEY from https://www.hedra.com/develop/api-keys."
+      "key_url": "Browser OAuth against https://auth.hedra.com — S256 PKCE with an open registration_endpoint (as of Oct 2026), so there is no key to paste; the workspace and billing mode are chosen in Hedra's MCP settings. The separate CLI (npm @hedra/cli, `hedra-cli auth login`) and REST API take an API key from https://www.hedra.com/develop/api-keys."
     },
     "pricing": "credits",
     "links": {
       "repo": null,
-      "docs": "https://www.hedra.com/mcp",
+      "docs": "https://www.hedra.com/docs/pages/developer/v3/mcp",
       "site": "https://www.hedra.com"
     },
     "added": "2026-09-09",
-    "verified": "2026-10-23",
+    "verified": "2026-12-16",
     "caveats": [
-      "No tool list is published anywhere and the server is closed source, so call tools/list and find out.",
-      "The only OAuth scopes are identity scopes, so the agent's reach is whatever your Hedra account can do, with no narrower grant available.",
-      "The roster still lists Sora 2 Pro after OpenAI's shutdown; treat that line as unconfirmed until a job actually comes back.",
-      "For Character-3 tools driven by a plain API key, the community hedra server does that and this one does not document it."
+      "Docs name only list_models, get_model and estimate; the rest is whatever tools/list returns, and Hedra says the API catalogue and MCP inventory differ.",
+      "The only OAuth scopes seen are identity scopes, so the agent's reach is whatever your Hedra account can do, with no narrower grant available.",
+      "The v3 catalogue still lists Sora 2 Pro after OpenAI's shutdown; treat that line as unconfirmed until a job actually comes back.",
+      "Hedra's own Character-3 is absent from the v3 catalogue; avatars go through Omnihuman 1.5, and the community hedra server still drives Character-3 with a key."
     ],
-    "notes": "Re-checked 23 Oct 2026 from Hedra's own pages. The connect line above is still verbatim on hedra.com/mcp, which now also gives Codex, Cursor and Hermes snippets, and the OAuth chain checks out: mcp.hedra.com/.well-known/oauth-protected-resource names https://auth.hedra.com as the authorization server with bearer-header auth, and that server publishes authorization_code, refresh_token and device_code grants, S256 PKCE and a registration_endpoint, so Dynamic Client Registration works and no pre-shared credential is needed. Two caveats. First, the only scopes advertised are openid, profile, email and offline_access — nothing generation-specific — so the token is an identity token and your reach is whatever your Hedra account can already do, with no way to hand an agent a narrower grant. Second, no tool list is published anywhere: the setup page gives a URL and nothing else, the server is closed source with no repo, and hedra-labs' public repos cover only the CLI and SDKs. Call tools/list and find out. Billing is 'your Hedra subscription or pay as you go' against the same credits as the app, and the roster is Hedra's to churn. It has widened since September — Vidu Q3, Wan 2.7, LTX-2.3 and Gemini Omni Flash on video, Ideogram V4, Recraft V3, Reve 2.1 and Qwen Image 2.0 on stills — and it still lists Sora 2 Pro a month after OpenAI's 2026-09-24 shutdown of the sora-2 API, so treat that line as unconfirmed until a job actually comes back. For named Character-3 tools driven by a plain API key instead of OAuth, the community `hedra` server still does that and this one does not document it."
+    "notes": "Re-checked 16 Dec 2026 from hedra.com/mcp, the developer docs and the GitHub org. The connect line above is still verbatim on both pages, with Codex (`codex mcp add hedra --url https://mcp.hedra.com`), Cursor, ChatGPT (Settings → Apps, developer mode on some plans) and Hermes snippets; the docs warn that a connector saved with api.hedra.com or a curl command gets 404 — the MCP is https://mcp.hedra.com alone. The MCP page itself no longer lists models; its sample prompt is about synthetic data for perception research, and the company now sells GPU sandboxes, model training and sovereign deployment alongside media generation. Billing: 'use your Hedra subscription or pay as you go according to the selected MCP billing mode', chosen with the workspace in MCP settings, while the CLI and REST API draw on a separate prepaid v3 API wallet and Studio credits are separate again. The docs now name three tools — list_models and get_model for discovery, estimate for a cost quote on a supported job — and say image, video, speech, music and sound-effect tools remain available, but that not every catalogue model or REST endpoint has an MCP tool: call tools/list and check. The server is still closed source (hedra-labs' public repos are the SDKs, CLI, docs and starter), and the OAuth metadata checked in October advertised only openid, profile, email and offline_access. The v3 API reference lists about 97 models, wider than in October: Veo 2/3/3.1, Sora 2 Pro, Kling 1.6 through O3 and V3 (motion control, reference, edit), Seedance 1.5–2.5, LTX-2.3 and 2.5, Luma Ray 3.2, Wan 2.7 and 3.0, Vidu Q3, Gemini Omni Flash, Grok Video, PixVerse V6, Hailuo 2.3, MiniMax H3; GPT Image 1.5–2.5, Nano Banana 1/2/Pro, Seedream 4.0–5.0, Flux 1.1 through Flux.2 and FLUX.3, Ideogram V4, Recraft V3, Reve 2.1, Qwen Image 2.0, Krea 2; ElevenLabs V3, Multilingual V2, Music, Sound Effects, Voice Clone and audio isolation, MiniMax Speech 2.5; Omnihuman 1.5; Topaz image and video upscalers; and chat models (DeepSeek V4, GLM-5.3) for vision and reasoning. Hedra's own Character-3 does not appear in it. It still lists Sora 2 Pro months after OpenAI's 2026-09-24 shutdown of the sora-2 API, so treat that line as unconfirmed until a job actually comes back. The CLI is now `npm install --global @hedra/cli` (`hedra-cli models list` works without credentials; `hedra-cli auth login` for the rest) and API keys come from hedra.com/develop/api-keys as HEDRA_API_KEY. For named Character-3 tools driven by a plain API key instead of OAuth, the community `hedra` server still does that and this one does not document it."
   },
   {
     "slug": "inference-sh",
@@ -101,13 +107,13 @@
       "site": "https://inference.sh"
     },
     "added": "2026-08-26",
-    "verified": "2026-11-30",
+    "verified": "2026-12-16",
     "caveats": [
       "A thin generic wrapper: the model is a string argument to app_run, and there is no schema tool to check parameters before spending.",
-      "Per-run rates are steep at the top end, with video quoted from $0.05 to $17 per second.",
+      "Per-run prices vary widely: video runs from about $0.02 to $0.91 per second by model and resolution, and self-hosted apps bill GPU time per millisecond.",
       "Hosted only with no source repo; for a broader catalogue with a documented schema tool, fal is the safer default."
     ],
-    "notes": "Hosted only — no source repo for the server, and the inference-sh GitHub org publishes SDKs and example apps but nothing MCP. Registered in the official MCP Registry as ac.inference.sh/mcp, v2.0.1, published 27 Jul 2026 and marked active. The docs give a JSON client config rather than a CLI line; the claude_code command here is the standard header-remote translation of it. Auth is a bearer inf_ key (from workspace settings or `belt login`); the docs now also document OAuth through the server's discovery metadata, so OAuth-capable clients can sign in instead of pasting a key. Read the tool names before planning around them: this is a thin generic wrapper, so the model you want is a string argument to app_run, not its own tool, and there is no schema tool to check parameters before spending. Pricing is a subscription-plus-credits hybrid — free Starter tier, $20/mo Pro including $20 of credits — and per-run rates are steep at the top end, with video quoted from $0.05 to $17 per second. New to this directory and not yet exercised end to end here; for a broader catalogue with a documented schema tool, `fal` remains the safer default. Re-checked 7 Oct 2026: endpoint, bearer-key config and plan prices (Starter free, Pro $20, Team $200, each including matching credits) unchanged; the docs now also list knowledge_*, skill_* and mcp_* management tools alongside the app tools. Re-checked 30 Nov 2026: endpoint alive (anonymous initialize returns 401), MCP Registry still lists v2.0.1 as latest and active, plan prices unchanged; the docs now count 37 tools, adding workspace-panel and artifact_* publishing/comment tools, and document OAuth alongside the key."
+    "notes": "Hosted only — no source repo for the server, and the inference-sh GitHub org publishes SDKs and example apps but nothing MCP. Registered in the official MCP Registry as ac.inference.sh/mcp, v2.0.1, published 27 Jul 2026 and marked active. The docs give a JSON client config rather than a CLI line; the claude_code command here is the standard header-remote translation of it. Auth is a bearer inf_ key (from workspace settings or `belt login`); the docs also document OAuth through discovery metadata at /.well-known/oauth-authorization-server on the API host, so OAuth-capable clients can sign in instead of pasting a key. Read the tool names before planning around them: this is a thin generic wrapper, so the model you want is a string argument to app_run (namespace/name or namespace/name@version), not its own tool, and there is no schema tool to check parameters before spending. Pricing is a subscription-plus-credits hybrid — free Starter tier, $20/mo Pro including $20 of credits, $200/mo Team including $200 — with per-run app prices on top. New to this directory and not yet exercised end to end here; for a broader catalogue with a documented schema tool, `fal` remains the safer default. Re-checked 16 Dec 2026 against inference.sh/docs/connectors/mcp-server, the pricing page and the MCP Registry: endpoint https://api.inference.sh/mcp, bearer-key config and plan prices unchanged; the Registry still lists v2.0.1 as latest and active. The docs count 37 tools in six groups — Apps (app_list, app_get, app_run, task_get, task_list, task_logs, task_cancel), Workspace (open_workspace, open_thread_panel, MCP Apps entry points), Knowledge, Skills, Artifacts (artifact_publish and friends) and MCP Proxy (mcp_list, mcp_search, mcp_get, mcp_tools, mcp_run, mcp_connect, mcp_disconnect). The protocol section is unusually explicit: Streamable HTTP, protocol versions 2026-07-28 back to 2024-11-05, stateless server/discover on the newest version (with a deliberate initialize fallback for Anthropic's chat clients so MCP App cards render), the tasks extension, progress notifications, and cancellation that also cancels the platform task. app_run's wait defaults to false for hosts that render task cards and true otherwise; task_get with wait: true holds for up to 45 seconds. The earlier '$0.05 to $17 per second' video range no longer matches the price list, which tops out below a dollar a second (Veo 3.1 from about $0.02/s at 360p to $0.21/s at 4K plus token charges; MiniMax H3 Max up to $0.32/s at 2K; Wan 2.7 $0.10–0.15/s) while self-hosted apps bill GPU time per millisecond."
   },
   {
     "slug": "fal",
@@ -154,22 +160,22 @@
     "auth": {
       "type": "oauth",
       "env_var": null,
-      "key_url": "Browser sign-in to your fal account (run /mcp in Claude Code after adding); no API key or Authorization header needed. Pick the billing account under 'Use for MCP' in fal account settings"
+      "key_url": "Browser sign-in to your fal account (run /mcp in Claude Code after adding); no API key or Authorization header needed. Choose which account's credits it spends under MCP & connectors → Active MCP account, or 'Use for MCP' on an account row in Account settings"
     },
     "pricing": "credits",
     "links": {
       "repo": null,
-      "docs": "https://fal.ai/docs/model-apis/mcp",
+      "docs": "https://fal.ai/docs/documentation/setting-up/mcp",
       "site": "https://fal.ai"
     },
     "added": "2026-06-11",
-    "verified": "2026-11-24",
+    "verified": "2026-12-16",
     "caveats": [
       "Endpoint moved to mcp.fal.ai/mcp-relay with browser OAuth in Nov 2026; the old key-in-header setup is no longer documented.",
       "No documented headless or CI route: every client needs an interactive sign-in. Scripts should use the SDK or genmedia CLI with a key.",
-      "The MCP itself is free, but every model run bills standard fal credits."
+      "The MCP itself is free, but every model run bills standard fal credits, and get_pricing can be throttled (honour retry_after_seconds)."
     ],
-    "notes": "Re-checked 24 Nov 2026, and the connection story changed: fal's docs now point every client at https://mcp.fal.ai/mcp-relay over Streamable HTTP with OAuth browser sign-in — 'You don't need to create an API key or add an authorization header.' Claude Code is a documented client (add the server, then authenticate with /mcp), as are the Claude connector (Team/Enterprise owners add it under Organization settings → Connectors), ChatGPT, Codex CLI, Cursor, VS Code, Gemini CLI, opencode and others. The old https://mcp.fal.ai/mcp still answers, now advertising OAuth metadata, but the docs no longer mention it or the Bearer-key route, so do not build on the header setup this entry used to list. There is no documented headless or CI option; for unattended pipelines use the fal SDK or the genmedia CLI with an API key. The MCP itself is free; you pay standard fal per-run pricing and share your account's normal concurrency limits. Eleven tools, unchanged since August. A separate docs-only server lives at https://fal.ai/docs/mcp and cannot generate media. Arguably the best single 'everything' server for a generative film pipeline, and the practical MCP route to models with no first-party server (LTX-2, Stable Audio, CassetteAI, Beatoven)."
+    "notes": "Re-checked 16 Dec 2026 against fal's docs (the page moved to fal.ai/docs/documentation/setting-up/mcp; the old /docs/model-apis/mcp URL redirects). Every client still connects to https://mcp.fal.ai/mcp-relay over Streamable HTTP with OAuth browser sign-in — 'You don't need to create an API key or add an authorization header.' The Claude Code line above is verbatim from the docs; Codex is `codex mcp add fal --url https://mcp.fal.ai/mcp-relay`, and the Claude app adds it as a custom connector. New since November: a one-command installer (`curl -fsSL https://fal.ai/mcp/install.sh | bash`, PowerShell on Windows) writes the server into Claude Code, Codex CLI, Cursor, VS Code, Devin Desktop, Gemini CLI, Grok Build and opencode without writing a key — you still sign in once per agent — and an 'Active MCP account' setting (MCP & connectors) chooses which personal or team account pays for new generations across every OAuth connection; existing jobs stay with the account that started them, and API-key connections such as genmedia keep using their key's account. fal now runs three servers: this model-generation relay, a separate Platform MCP for account operations and serverless debugging (fal.ai/docs/documentation/setting-up/platform-mcp), and the docs-only server at https://fal.ai/docs/mcp, which cannot generate media. There is still no documented headless or CI option; for unattended pipelines use the fal SDK or the genmedia CLI with an API key. The MCP itself is free; you pay standard fal per-run pricing and share your account's normal concurrency limits. The eleven tools are unchanged since August (search_models, get_model_schema, get_pricing, search_docs, recommend_model, run_model, submit_job, check_job, get_job_result, cancel_job, upload_file); run_model waits a bounded time and hands back a request id to poll when a job outlasts it. Arguably the best single 'everything' server for a generative film pipeline, and the practical MCP route to models with no first-party server (LTX-2, Stable Audio, CassetteAI, Beatoven)."
   },
   {
     "slug": "krea",
@@ -179,7 +185,7 @@
     "category": "model-hub",
     "featured": false,
     "tagline": "Official hosted MCP for Krea image/video models, schemas, uploads, and job widgets.",
-    "description": "Krea's official Streamable HTTP MCP lets agents discover available image and video models, inspect live input schemas, quote a job's cost before submitting it, generate, upload local assets, poll results, and cancel mistakes; agent tools can also hand a brief to Krea Agent in the background. For filmmakers it is a clean direct route into Krea's creative API and model shelf without hard-coding endpoints that drift. The MCP Apps widget can show an inline generation tile, auto-poll job progress, retry, cancel, and compare enhancement results in clients that support it.",
+    "description": "Krea's official Streamable HTTP MCP lets agents discover available image, video, enhance, 3D and audio models, inspect live input schemas, quote a job's cost before submitting it, generate through typed tools (generate_image, generate_video, enhance_video, generate_3d, generate_audio, remove_background), upload local assets, poll results and cancel mistakes; bot and agent tools can also hand a brief to Krea's background agents. For filmmakers it is a clean direct route into Krea's creative API and model shelf without hard-coding endpoints that drift. The MCP Apps widget can show an inline generation tile, auto-poll job progress, retry, cancel and compare enhancement results in clients that support it.",
     "capabilities": [
       "model-search",
       "schema-inspection",
@@ -187,6 +193,10 @@
       "image-to-image",
       "text-to-video",
       "image-to-video",
+      "upscaling",
+      "3d-generation",
+      "audio-generation",
+      "background-removal",
       "file-upload",
       "async-jobs",
       "job-cancel",
@@ -198,15 +208,18 @@
     "tools_sample": [
       "list_models",
       "get_model_schema",
-      "generate",
+      "generate_image",
+      "generate_video",
+      "enhance_image",
+      "enhance_video",
+      "generate_3d",
+      "generate_audio",
+      "remove_background",
       "execute_node_app",
       "get_job",
       "cancel_job",
       "get_upload_url",
-      "upload_asset",
-      "send_agent_message",
-      "get_agent_session",
-      "wait_for_agent_session"
+      "upload_asset"
     ],
     "install": {
       "claude_code": "claude mcp add --transport http krea-ai https://api.krea.ai/mcp",
@@ -216,7 +229,7 @@
     "auth": {
       "type": "oauth",
       "env_var": null,
-      "key_url": "OAuth browser flow; API-token fallback from https://www.krea.ai/app/api/tokens sent as Authorization: Bearer."
+      "key_url": "OAuth browser flow with a workspace picker at consent; API-token fallback from https://www.krea.ai/app/api/keys (any workspace member can create a personal token) sent as Authorization: Bearer."
     },
     "pricing": "credits",
     "links": {
@@ -225,13 +238,13 @@
       "site": "https://www.krea.ai"
     },
     "added": "2026-06-29",
-    "verified": "2026-10-27",
+    "verified": "2026-12-16",
     "caveats": [
-      "Provider models vanish and sunset paths return 410: gpt-image died Oct 23 after Veo 3 and old Kling, and old Krea 3 thinking modes die Oct 30.",
-      "API-token auth bills a separate API balance, but the agent tools bill compute units either way; generate with preflight=true quotes first.",
-      "ChatGPT connects to a separate endpoint, https://api.krea.ai/openai-mcp; every other client uses /mcp."
+      "MCP model IDs drop the REST category prefix (krea/krea-3, not image/krea/krea-3), and the shelf is runtime-only: call list_models and get_model_schema first.",
+      "Provider models vanish and sunset paths return 410: Wan 2.1 died Dec 3 and Topaz Starlight Fast 1 / Astra 1 on Nov 16; Meshy 7 goes Jan 31 2027.",
+      "OAuth bills compute units on the workspace chosen at consent; API tokens bill the separate API balance, except bot and agent tools. Quote first with preflight."
     ],
-    "notes": "Re-checked 27 Oct 2026: https://api.krea.ai/mcp still answers an anonymous initialize with 401, and its OAuth metadata names www.krea.ai as the authorization server. The 401 body itself sends ChatGPT users to a second endpoint, https://api.krea.ai/openai-mcp (also answering 401), while Claude, Claude Code, Codex, Cursor, OpenClaw and Hermes use /mcp. The docs' tool table still lists the same seven tools, and the page now also names upload_asset and three agent tools (send_agent_message, get_agent_session, wait_for_agent_session) that run Krea Agent in the background, added Oct 20. October added more: preflight on generate and execute_node_app (Oct 19), which returns a compute-unit quote and your available balance without creating a job; a plan-and-balance tool (Oct 16, unnamed in the changelog); and listing and switching workspaces plus finding Nodes workflows (Oct 26). OAuth bills compute units on the workspace picked at consent, and uploads land there too; API-token auth bills a separate workspace API balance, except the agent tools, which spend compute units either way. Cancelled jobs are not billed. Since Oct 27 any workspace member can create a personal API token at krea.ai/app/api/tokens; service tokens stay owner/admin-only, though the MCP page still says only owners and admins can create tokens. Provider models disappear often and a sunset endpoint returns a terminal 410: video/openai/sora-2 and video/bytedance/seedance-1.0-lite went Apr 27 2026, image/bytedance/seedream-3 on May 13, Veo 2 and Veo 3 on Aug 28 (Veo 3.1 and 3.1 Lite remain), the Reve image models on Aug 31, Kling 1.0 to 2.1 on Sep 15, and image/openai/gpt-image on Oct 23 (move to image/openai/gpt-image-2). The legacy Krea 3 thinking_mode values instant, medium and max are rejected after Oct 30; send fast, high and ultra. The deprecations page now carries gpt-image and the Krea 3 rename but still omits the Veo, Reve and Kling sunsets, which are only in the changelog. Deprecated endpoints send Deprecation: true and a Sunset header before they die. Have the agent call list_models/get_model_schema first. Krea publishes no static model list and surfaces deprecation metadata there, so the shelf is only knowable at runtime. Krea 3 (image/krea/krea-3) is Krea's newest image model and has been the app default since Oct 16. get_upload_url returns presigned upload URLs valid for three hours. The Krea CLI (npm @krea-ai/cli 0.1.7, `krea auth login`) is a separate terminal route, not the MCP. Docs moved from docs.krea.ai to www.krea.ai/docs."
+    "notes": "Re-checked 16 Dec 2026 against www.krea.ai/docs/developers/mcp and the deprecations page. The connect line above is verbatim from the docs; the server is https://api.krea.ai/mcp over Streamable HTTP, and a client that cannot do OAuth sends an API token as Authorization: Bearer (JSON config given for Cursor and Claude Desktop). The OAuth consent screen now has a workspace picker: the workspace you choose is bound to the session and takes the compute-unit charges and the uploads; sessions from before the picker fall back to the account default, and switching means disconnecting and reconnecting. Tokens moved to krea.ai/app/api/keys, and any workspace member can create a personal API token (service tokens stay owner/admin-only) — the docs no longer say only owners and admins can. API-token usage bills the workspace's API balance; the agent tools (send_agent_message, get_agent_session, wait_for_agent_session, list_custom_agents) spend compute units even with a token. The tool list has changed shape since October: the single generate tool is gone from the docs in favour of typed generation and enhancement tools (generate_image, generate_video, enhance_image, enhance_video, generate_3d, generate_audio, remove_background), alongside list_models, get_model_schema, execute_node_app, get_job, cancel_job, get_upload_url and upload_asset; accounts with Krea Bots also get list_bots, hatch_bot, send_to_bot, wait_for_bot, get_bot_chat and stop_bot, billed in compute units. The generation and enhancement tools accept preflight: true, which returns a compute-unit quote and (when the organisation shows it, and never for API-key sessions) the available balance without creating a job; cancelled jobs are not billed. MCP model IDs omit the REST category prefix, so pass krea/krea-3 or google/veo-3.1, not image/krea/krea-3. Deprecated models carry a deprecation object in list_models, deprecated endpoints send Deprecation: true and a Sunset header, and after the date they return 410 with a replacement and migration URL. The deprecations page now lists Wan 2.1 (sunset 3 Dec 2026), Topaz Starlight Fast 1 and Astra 1 (16 Nov 2026), the legacy Krea 3 thinking_mode values instant/medium/max (30 Oct; send fast, high and ultra), gpt-image (23 Oct; use gpt-image-2), Kling 1.x, Veo 2 start-image, Seedance 1.0 Lite and Sora 2, and schedules Meshy 7 for 31 Jan 2027 (requests already run on Meshy 7.5). The Veo 2/3, Reve and Kling 1.0–2.1 sunsets from Aug–Sep 2026 are still absent from that page. In October the 401 body also pointed ChatGPT at a second endpoint, https://api.krea.ai/openai-mcp; the current docs do not mention it, so treat /mcp as the one documented address. get_upload_url returns a presigned URL valid for three hours that can be reused for several files. The Krea CLI (npm @krea-ai/cli, `krea auth login`) is a separate terminal route, not the MCP."
   },
   {
     "slug": "replicate",
@@ -250,7 +263,11 @@
       "predictions",
       "upscaling"
     ],
-    "tools_sample": null,
+    "tools_sample": [
+      "search_models",
+      "create_predictions",
+      "list_hardware"
+    ],
     "install": {
       "claude_code": "claude mcp add replicate https://mcp.replicate.com/sse --transport sse --scope user",
       "remote_url": "https://mcp.replicate.com/sse",
@@ -268,13 +285,13 @@
       "site": "https://mcp.replicate.com"
     },
     "added": "2026-06-11",
-    "verified": "2026-11-26",
+    "verified": "2026-12-16",
     "caveats": [
-      "npm latest is a year-old 0.9.0 while real work ships on 2.0.0-alpha, and the docs' unpinned snippets install the old build; prefer the remote.",
+      "npm latest is still the June-2025 0.9.0 while real work ships on 2.0.0-alpha, and the docs' unpinned snippets install the old build; prefer the remote.",
       "Code mode needs Deno and runs locally only.",
-      "Tool names are generated from the HTTP API surface rather than a fixed published list."
+      "Tools are generated from the HTTP API surface (search_models, create_predictions, list_hardware...) rather than a fixed published list."
     ],
-    "notes": "Rechecked Nov 26 2026: both remote paths are live and OAuth-gated — /sse and /mcp answer 401, and /.well-known/oauth-protected-resource points the client at https://mcp.replicate.com/. The docs no longer print either path: they name the bare host as the recommended option, and give copy-paste config only for the stdio npm package, with `claude mcp add 'replicate-code-mode' --scope user --transport stdio -- npx -y replicate-mcp@alpha --tools=code` as the one Claude Code command on the page (code mode also needs Deno, and runs locally only — Replicate says remote sandboxing is under development). Caveat: `latest` on npm is still 0.9.0 while all real work ships on the alpha track, still 2.0.0-alpha.74, and the docs' own Claude Desktop, Cursor and VS Code snippets use the unpinned `npx -y replicate-mcp`, so copying them installs a year-old build. The code-mode demo repo the docs still link (github.com/replicate/replicate-mcp-code-mode) now returns 404, and the npm package names no source repo, so there is no public code to audit; the alpha track has not moved since 2.0.0-alpha.74 (Dec 18 2025). Prefer the remote server. Also a strong route to upscalers (Real-ESRGAN, Topaz-style models) with no first-party MCP. Tool names are generated from the HTTP API surface (models.search, predictions.create) rather than a fixed published list."
+    "notes": "Re-checked 16 Dec 2026. The reference page (replicate.com/docs/reference/mcp) names the remote server as the recommended option and sends you to mcp.replicate.com for setup; that page prints https://mcp.replicate.com/sse for Claude.ai, Claude Desktop and Cursor (via mcp-remote), and the Claude Code line above verbatim, followed by /mcp to authenticate — you paste a Replicate API token into the web flow and the server stores it on your behalf. The docs page itself gives copy-paste config only for the stdio npm package, with `claude mcp add 'replicate-code-mode' --scope user --transport stdio -- npx -y replicate-mcp@alpha --tools=code` as its one Claude Code command (code mode needs Deno, runs locally only, and Replicate says remote sandboxing is under development). The hosted page's own Codex example shows the real tool names — search_models, create_predictions, list_hardware — so the tool surface is the HTTP API in snake_case, not a hand-picked list. Caveat: `latest` on npm is still 0.9.0 (9 Jun 2025) while the alpha track sits at 2.0.0-alpha.74 (18 Dec 2025) with nothing published since; the docs' Claude Desktop, Cursor and VS Code snippets and the hosted page's Codex line use unpinned `replicate-mcp` / `@latest`, so copying them installs the old build. The code-mode demo repo the docs link (github.com/replicate/replicate-mcp-code-mode) still returns 404, and the npm package names no source repo, so there is no public code to audit. Prefer the remote server. Also a strong route to upscalers (Real-ESRGAN, Topaz-style models) with no first-party MCP."
   },
   {
     "slug": "runapi",
@@ -388,13 +405,13 @@
       "site": "https://runware.ai"
     },
     "added": "2026-06-29",
-    "verified": "2026-11-28",
+    "verified": "2026-12-16",
     "caveats": [
-      "Stdio only with no hosted remote, and the older Runware/MCP-Runware repo is archived and should not be used.",
+      "Stdio only with no hosted remote; the older Runware/MCP-Runware repo is gone (404), so build only on Runware/mcp.",
       "Zero GitHub stars and a single maintainer pipeline, so watch npm publishes rather than repo activity.",
       "Check model_schema before trusting the tool descriptions on newer Runware models."
     ],
-    "notes": "MIT, npm @runware/mcp 1.4.0 published Nov 8 2026, Node >=18, zero stars. The npm stall we flagged in October is over: after 1.3.4 (Jul 31) the project moved to OIDC trusted publishing and shipped 1.3.6/1.3.7 (Oct 13, which also dropped account and model-search parameters the API no longer accepted), 1.3.8 and 1.3.9 (dependency bumps), then 1.4.0, which adds server instructions and idempotency hints to the tools. 1.3.5 was never published to npm. Commits continue on main after 1.4.0: on Nov 23, list_models started showing a starting price from rates, but that is unreleased as of 28 Nov. The twelve-tool list is unchanged. The README says parameters are validated against each model's schema before submission. It still documents only stdio configs for Claude Desktop, Cursor and Codex. There is no `claude mcp add` one-liner (the command above is the equivalent) and no hosted remote. The canonical repo is github.com/Runware/mcp. The older Runware/MCP-Runware was archived Oct 2025 and should not be used. Check model_schema before trusting the tool descriptions on newer Runware models."
+    "notes": "Re-checked 16 Dec 2026 from github.com/Runware/mcp, npm and the MCP Registry. MIT, npm @runware/mcp 1.5.2 published 9 Dec 2026, Node >=18, still zero stars. Releases keep coming on the OIDC trusted-publishing pipeline: 1.4.0 (8 Nov) added server instructions and idempotency hints; 1.5.0 and 1.5.1 (2 Dec) bumped @runware/sdk to 2.1.0 and fixed the version the server reports to clients, and ship the list_models starting price (from rates) that was unreleased at the November check; 1.5.2 (9 Dec) moved to @runware/sdk 3.0.1. Since 7 Dec the CI also publishes to the official MCP Registry, where io.github.Runware/mcp 1.5.2 is listed as latest and active. The twelve-tool list is unchanged (run, model_schema, list_models, model_details, model_examples, model_pricing, list_capabilities, model_search, media_storage, model_upload, account, get_task_details), and the README says parameters are validated against each model's schema before submission. It still documents only stdio configs for Claude Desktop, Cursor and Codex; there is no `claude mcp add` one-liner in the docs (the command above is the equivalent) and no hosted remote. The older Runware/MCP-Runware repo, archived in Oct 2025, now returns 404 and should not be referenced. Check model_schema before trusting the tool descriptions on newer Runware models."
   },
   {
     "slug": "kie-ai",
@@ -1249,8 +1266,8 @@
     "official": true,
     "category": "model-hub",
     "featured": false,
-    "tagline": "WaveSpeed's live image, video, audio and 3D catalogue behind seven tools, hosted or via npx.",
-    "description": "WaveSpeed's own server reads its model catalogue from the live API instead of a pinned list, so an agent searches with list_models, reads a model's real input schema with get_model_schema, quotes the job with get_price, then fires run_model. For a filmmaker-agent that is one bill and one verb across many upstream image and video models, with an explicit price check before an expensive shot and resumable polling for renders that outlast a single tool call.",
+    "tagline": "WaveSpeed's live image, video, audio and 3D catalogue, hosted with OAuth or via npx, with a price quote before each run.",
+    "description": "WaveSpeed's own server reads its model catalogue from the live API instead of a pinned list, so an agent searches with list_models, reads a model's real input schema with get_model_schema, quotes the job with get_price, then fires run_model — or one of the generate_image / generate_video shortcut tools, which can return the price and exact request without submitting. For a filmmaker-agent that is one bill and one verb across many upstream image and video models, with an explicit price check before an expensive shot and resumable polling through get_prediction for renders that outlast a single tool call.",
     "capabilities": [
       "multi-model-generation",
       "text-to-image",
@@ -1265,20 +1282,27 @@
       "list_models",
       "get_model_schema",
       "run_model",
+      "generate_image",
+      "generate_video",
+      "edit_video",
+      "extend_video",
       "get_price",
       "get_balance",
+      "get_prediction",
+      "list_predictions",
       "upload_file",
-      "get_prediction"
+      "create_upload",
+      "get_usage"
     ],
     "install": {
       "claude_code": "claude mcp add --transport http wavespeed https://api.wavespeed.ai/mcp",
       "remote_url": "https://api.wavespeed.ai/mcp",
-      "stdio_command": "npx -y @wavespeed/mcp"
+      "stdio_command": "npx -y @wavespeed/mcp@latest"
     },
     "auth": {
       "type": "oauth",
       "env_var": "WAVESPEED_API_KEY",
-      "key_url": "https://wavespeed.ai/accesskey — the hosted server signs in through the browser and mints a key named 'MCP · <app>'; the npx server and header-only clients take WAVESPEED_API_KEY or an Authorization: Bearer header"
+      "key_url": "https://wavespeed.ai/accesskey — the hosted server signs in through the browser and mints a key named 'MCP · <app>'; for CI, containers and header-only clients send Authorization: Bearer <key> (Claude Code: add --header); the npx server reads WAVESPEED_API_KEY or the `wavespeed login` session"
     },
     "pricing": "credits",
     "links": {
@@ -1287,14 +1311,14 @@
       "site": "https://wavespeed.ai"
     },
     "added": "2026-10-19",
-    "verified": "2026-10-19",
+    "verified": "2026-12-16",
     "caveats": [
-      "The hosted server cannot read local files, so pass public URLs or use create_upload; @path uploads work only in the npx version.",
-      "The quote is an estimate, and the amount actually charged is what counts.",
-      "Hosted run_model waits at most 100 seconds before handing back a prediction id to poll with get_prediction.",
-      "Young (the package has existed since Aug 2026) and moving fast; a separate community WavespeedMCP package exists."
+      "The hosted server cannot read local files: pass public URLs or use create_upload (ChatGPT: upload_attachment). @path uploads work only in the npx version.",
+      "get_price is an estimate and the actual charge is authoritative; quote with the same inputs you will run, since duration and resolution move the price.",
+      "run_model now returns a prediction id at once (done: false) unless you pass wait_seconds; poll with get_prediction and never resubmit a run that is still going.",
+      "Moving fast: @wavespeed/mcp went from 1.0.11 in October to 1.3.12 on 15 Dec, six releases in the week before this check."
     ],
-    "notes": "Verified 19 Oct 2026 from the repo, npm and wavespeed.ai/docs/mcp. MIT, 34 stars, repo pushed and npm @wavespeed/mcp 1.0.11 published that same day; the package has existed only since 19 Aug 2026, so it is young and moving fast. api.wavespeed.ai/mcp answers 405 to a plain GET, as a streamable-HTTP endpoint should. The good: get_price discloses which inputs its quote ignored (unpriced_inputs) instead of passing off a floor as the price, and run_model rejects input keys the model does not accept before you are charged. The caveats: the vendor says the quote is an estimate and the amount actually charged is what counts; the hosted server cannot read local files, so pass public URLs or use its create_upload flow, while @path uploads work only in the npx version; and on the hosted server run_model waits at most 100 seconds (1,800 locally) before handing back a prediction id to poll with get_prediction. Deleting the 'MCP · <app>' key disconnects a client. A separate community Python package called WavespeedMCP exists; this entry is the vendor's own. The lane is crowded — compare fal, replicate, runware and atlas-cloud on catalogue and price."
+    "notes": "Re-checked 16 Dec 2026 from wavespeed.ai/docs/mcp, the repo and npm. MIT, 40 stars, repo pushed 15 Dec; @wavespeed/mcp 1.3.12 published the same day (the package has existed since 19 Aug 2026, and shipped 1.3.7 through 1.3.12 between 9 and 15 Dec). Two ways in, same tools: the hosted https://api.wavespeed.ai/mcp (OAuth in the browser, or an Authorization: Bearer header for CI, containers and header-only clients), or `npx -y @wavespeed/mcp@latest` locally with WAVESPEED_API_KEY or the WaveSpeed CLI's `wavespeed login`. The docs insist on @latest so npx does not run a stale global install. Claude Code can also take it as a plugin (`claude plugin marketplace add WaveSpeedAI/claude-plugins`, then `claude plugin install wavespeed@wavespeed`), and there are Codex and OpenCode plugins, plus setup for Antigravity, Cursor, VS Code, Grok Bot, ChatGPT and mcp-remote for command-only clients. OAuth creates an API key named 'MCP · <app>' on your account; deleting it disconnects that client. The tool set has grown from seven to sixteen: list_models, get_model_schema, run_model, five /chat-style shortcuts (generate_image, edit_image, generate_video, edit_video, extend_video — these take estimate_only: true to return the price and exact request without charging, and default to Seedream 5.5 and HappyWan), get_price, get_balance, get_prediction, list_predictions, list_billings and get_usage (both need a key with Billing access), delete_predictions (needs confirm: true), upload_file (local only), and create_upload plus upload_attachment on the hosted server. The docs' own tool table still omits the five shortcuts; the README lists them. Behaviour change since October: run_model submits and returns the prediction id right away with done: false, and the assistant polls get_prediction with wait_seconds (max 1800); pass wait_seconds to run_model for quick models. Clients on MCP protocol 2026-07-28 with the tasks extension (Claude Code, for one) get the run back as an MCP task instead. Unknown input names are rejected before submission, because the API would otherwise ignore them and still charge. get_price returns an estimate; the vendor says the amount actually charged is what counts, and a quote made without duration or resolution inputs can be lower than the real charge. A separate community Python package called WavespeedMCP exists; this entry is the vendor's own. The lane is crowded — compare fal, replicate, runware and atlas-cloud on catalogue and price."
   },
   {
     "slug": "popnow",

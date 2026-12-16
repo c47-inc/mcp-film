@@ -555,4 +555,161 @@ assert.match(checks["davinci-resolve"].steps.map((s) => s.text).join(" "), /trim
 assert.equal(checks.martini.level, "connection_tested");
 assert.ok(checks.martini.steps.some((s) => s.command?.includes(shell.agent_steps[4].run)));
 console.log(`✓ setup evidence agrees across the directory and tools (${Object.keys(checks).length} records)`);
+
+// ---- 10. Filter correctness: symmetric stems, retired listings out of the capability tools,
+//          boolean arguments as agents send them, and hints that name what emptied a result.
+const allSlugs = async (tool, args, key = "servers") => {
+  const out = [];
+  for (let offset = 0; ; ) {
+    const p = await call(tool, { ...args, limit: 100, offset });
+    out.push(...p[key].map((s) => s.slug));
+    if (p.next_offset === null) break;
+    offset = p.next_offset;
+  }
+  return out;
+};
+// A singular query finds what its plural finds, and the other way round, on the live data. The old
+// stem skipped five-letter plurals ("shots", "files") and stemmed "frames" past what "frame" became.
+for (const [one, many] of [["shot", "shots"], ["frame", "frames"], ["file", "files"], ["clip", "clips"], ["job", "jobs"], ["story", "stories"], ["voice", "voices"], ["scene", "scenes"], ["image", "images"], ["template", "templates"], ["generate", "generation"], ["animate", "animation"], ["library", "libraries"], ["movie", "movies"], ["clone", "cloning"], ["grade", "grading"]]) {
+  assert.deepEqual(await allSlugs("search_film_mcps", { query: one }), await allSlugs("search_film_mcps", { query: many }), `'${one}' and '${many}' find the same listings`);
+}
+// Synthetic listings prove the direction that used to fail: plural in the text, singular in the query.
+const stemFixture = makeCallTool({ ...loaders, loadRegistry: async () => ({
+  ...registry,
+  servers: [
+    synth("synth-plural", undefined, { tagline: "Pulls frames and shots out of dailies.", description: "Zzsynth extracts frames, scenes and jobs from footage files.", capabilities: [], tools_sample: [] }),
+    synth("synth-story", undefined, { tagline: "Zzsynth storyboard tool.", description: "Draws storyboards from a story outline.", capabilities: [], tools_sample: [] }),
+    synth("synth-gerunds", undefined, { tagline: "Zzsynth cloning and grading.", description: "Local edits.", capabilities: [], tools_sample: [] }),
+    synth("synth-gradient", undefined, { tagline: "Zzsynth draws gradients.", description: "Local edits.", capabilities: [], tools_sample: [] }),
+    synth("synth-anime", undefined, { tagline: "Zzsynth anime styler.", description: "Applies an anime look to animation renders.", capabilities: [], tools_sample: [] }),
+    ...registry.servers,
+  ],
+}) }, "test");
+const stemHits = async (query) => (await stemFixture("search_film_mcps", { query, limit: 100 })).servers.map((s) => s.slug).filter((slug) => slug.startsWith("synth-"));
+for (const q of ["frame", "shot", "scene", "job", "file"]) assert.ok((await stemHits(`zzsynth ${q}`)).includes("synth-plural"), `singular '${q}' finds the plural text`);
+for (const q of ["frames", "shots", "scenes", "jobs", "files"]) assert.ok((await stemHits(`zzsynth ${q}`)).includes("synth-plural"), `plural '${q}' still finds it`);
+assert.ok((await stemHits("zzsynth story")).includes("synth-story"), "'story' finds a storyboard tool (prefix)");
+assert.ok((await stemHits("zzsynth stories")).includes("synth-story"), "'stories' finds 'story'");
+assert.ok(!(await stemHits("zzsynth store")).includes("synth-story"), "'store' does not reach 'story' or 'storyboard'");
+assert.ok(!(await stemHits("zzsynth anime")).includes("synth-plural"), "'anime' does not widen to every animation listing");
+assert.deepEqual(await stemHits("zzsynth anime"), ["synth-anime"]);
+for (const query of ["grade", "grading", "clone", "cloning"]) {
+  const matches = await stemHits(`zzsynth ${query}`);
+  assert.ok(matches.includes("synth-gerunds"), query);
+  assert.ok(!matches.includes("synth-gradient"), "grading must not widen to gradient");
+}
+// Short tags survive the stem; query_tokens echo the words as typed (after alias folding), not the stems.
+for (const q of ["tts", "sfx", "3d", "ue5", "c4d"]) assert.deepEqual((await call("search_film_mcps", { query: q })).query_tokens, [q], q);
+assert.deepEqual((await call("search_film_mcps", { query: "upscaling frames" })).query_tokens, ["upscaling", "frames"]);
+assert.deepEqual((await call("search_film_mcps", { query: "Stories of generation" })).query_tokens, ["stories", "generation"]);
+
+// Retired listings leave get_film_capability and list_film_capabilities unless include_inactive is set,
+// the same rule search_film_mcps already applied; the counts the two tools report agree.
+const martiniTag = (await statusCall("get_film_mcp", { slug: "martini" })).capabilities[0];
+const cluster = await statusCall("get_film_capability", { capability: martiniTag, limit: 100 });
+const clusterSlugs = cluster.servers.map((s) => s.slug);
+assert.ok(clusterSlugs.includes("synth-live") && clusterSlugs.includes("martini"));
+assert.ok(!clusterSlugs.some((s) => ["synth-dead", "synth-archived", "synth-deprecated"].includes(s)), "retired listings are not in the cluster by default");
+assert.ok(cluster.inactive >= 3, `inactive count ${cluster.inactive}`);
+assert.deepEqual(cluster.filters, { official_only: false, remote_only: false, include_inactive: false });
+const clusterAll = await statusCall("get_film_capability", { capability: martiniTag, include_inactive: true, limit: 100 });
+assert.equal(clusterAll.total, cluster.total + cluster.inactive);
+assert.deepEqual(["synth-archived", "synth-dead", "synth-deprecated"].map((slug) => clusterAll.servers.find((s) => s.slug === slug)?.status), ["archived", "dead", "deprecated"], "retired listings return with their status");
+assert.ok(clusterAll.servers.every((s, i, arr) => i === 0 || Boolean(arr[i - 1].status) <= Boolean(s.status)), "active before inactive");
+const indexed = async (args) => { for (let offset = 0; ; ) { const p = await statusCall("list_film_capabilities", { min_count: 1, limit: 100, offset, ...args }); const hit = p.capabilities.find((c) => c.capability === martiniTag); if (hit) return hit; if (p.next_offset === null) return null; offset = p.next_offset; } };
+assert.equal((await indexed({})).count, cluster.total, "list count equals the cluster the agent gets");
+assert.equal((await indexed({ include_inactive: true })).count, clusterAll.total);
+assert.equal((await indexed({})).inactive, cluster.inactive);
+assert.equal((await statusCall("list_film_capabilities", { include_inactive: true })).include_inactive, true);
+// A tag that only retired listings carry still resolves, and every tool says why it is empty.
+const retiredOnly = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: [synth("synth-gone", "dead", { capabilities: ["zz-retired-only"] }), ...registry.servers] }) }, "test");
+const gone = await retiredOnly("get_film_capability", { capability: "zz-retired-only" });
+assert.equal(gone.total, 0);
+assert.equal(gone.inactive, 1);
+assert.match(gone.hint, /include_inactive/);
+assert.equal((await retiredOnly("get_film_capability", { capability: "zz-retired-only", include_inactive: true })).total, 1);
+const goneSearch = await retiredOnly("search_film_mcps", { capability: "zz-retired-only" });
+assert.equal(goneSearch.total, 0);
+assert.equal(goneSearch.inactive_matches, 1);
+assert.match(goneSearch.hint, /No active listing passes every filter.*1 retired listing .*include_inactive/);
+assert.equal((await retiredOnly("search_film_mcps", { capability: "zz-retired-only", include_inactive: true })).total, 1);
+const listsTag = async (fn, tag, args) => { for (let offset = 0; ; ) { const p = await fn("list_film_capabilities", { min_count: 1, limit: 100, offset, ...args }); if (p.capabilities.some((c) => c.capability === tag)) return true; if (p.next_offset === null) return false; offset = p.next_offset; } };
+assert.equal(await listsTag(retiredOnly, "zz-retired-only", {}), false, "a retired-only tag is not listed by default");
+assert.equal(await listsTag(retiredOnly, "zz-retired-only", { include_inactive: true }), true, "include_inactive lists the retired-only tag");
+// Recommend including retired listings only when at least one passes every other filter.
+const mixedCapability = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: [
+  synth("synth-local", undefined, { capabilities: ["zz-filtered"], install: {}, official: false }),
+  synth("synth-remote", "dead", { capabilities: ["zz-filtered"], install: { remote_url: "https://example.org/mcp" }, official: false }),
+  synth("synth-official", "deprecated", { capabilities: ["zz-filtered"], install: {}, official: true }),
+] }) }, "test");
+const filteredTag = (filters) => mixedCapability("get_film_capability", { capability: "zz-filtered", ...filters });
+for (const filters of [{ remote_only: true }, { official_only: true }]) {
+  assert.match((await filteredTag(filters)).hint, /include_inactive/);
+  assert.equal((await filteredTag({ ...filters, include_inactive: true })).total, 1);
+}
+const neither = await filteredTag({ remote_only: true, official_only: true });
+assert.equal(neither.total, 0);
+assert.doesNotMatch(neither.hint ?? "", /include_inactive/);
+assert.match(neither.hint, /fewer filters/i);
+// On the live data: no retired listing in any default cluster; the url rule still follows the whole cluster.
+const retiredReal = registry.servers.filter((s) => s.status);
+for (const s of retiredReal) {
+  for (const tag of s.capabilities ?? []) {
+    const c = await call("get_film_capability", { capability: tag, limit: 100 });
+    assert.ok(!c.servers.some((x) => x.slug === s.slug), `${s.slug} (${s.status}) is not in the ${tag} cluster`);
+    assert.ok(c.inactive >= 1, `${tag} reports its retired listing`);
+    if (c.url) assert.ok(fs.existsSync(new URL(`../dist/capabilities/${c.capability}/index.html`, import.meta.url)), `${c.capability} page exists`);
+  }
+}
+if (retiredReal.length) {
+  const t2vActive = await call("get_film_capability", { capability: "text-to-video", limit: 100 });
+  assert.equal(t2vActive.total, (await call("search_film_mcps", { capability: "text-to-video", limit: 100 })).total, "capability cluster and search agree on the active count");
+}
+
+// Boolean arguments: "false" means false, "true" means true; the old code took any string as true.
+const activeTotal = (await call("search_film_mcps", {})).total;
+assert.equal((await call("search_film_mcps", { include_inactive: "false" })).total, activeTotal);
+assert.equal((await call("search_film_mcps", { include_inactive: "true" })).total, registry.servers.length);
+assert.equal((await call("search_film_mcps", { official_only: "false" })).total, activeTotal);
+assert.equal((await call("search_film_mcps", { official_only: "true" })).total, (await call("search_film_mcps", { official_only: true })).total);
+assert.equal((await call("search_film_mcps", { remote_only: "no", answering_only: "0" })).total, activeTotal);
+assert.equal((await call("get_film_capability", { capability: "text-to-video", remote_only: "false" })).total, (await call("get_film_capability", { capability: "text-to-video" })).total);
+assert.deepEqual((await call("get_film_capability", { capability: "text-to-video", official_only: "true" })).filters, { official_only: true, remote_only: false, include_inactive: false });
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", hosted_only: "false" })).hosted_only, false);
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { hosted_only: "true" } })).hosted_only, true);
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { has_shell: "false" } })).hosted_only, true, "has_shell: \"false\" implies hosted_only");
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { free_only: "no" } })).constraints, undefined);
+assert.equal((await call("get_martini_setup", { has_shell: "true" })).has_shell, true);
+assert.equal((await call("get_martini_setup", { can_open_browser: "false" })).can_open_browser, false);
+assert.equal((await call("plan_film_stack", { include_inactive: "false" })).plan.flatMap((p) => p.picks).some((p) => p.status), false);
+assert.equal((await call("list_film_capabilities", { min_count: "abc" })).min_count, 2, "an unusable min_count falls back to the default");
+
+// Zero results say what emptied them: the words, the filters, or the status rule.
+const wordsOnly = await call("search_film_mcps", { query: "zzqx plugh" });
+assert.match(wordsOnly.hint, /^No entry matched every query token\. Try fewer words, a capability tag/);
+const wordsInFilters = await call("search_film_mcps", { query: "zzqx", category: registry.categories[0].id, official_only: true });
+assert.match(wordsInFilters.hint, /within these filters.*fewer words or filters/);
+const filtersOnly = await call("search_film_mcps", { category: registry.categories[0].id, official_only: true, remote_only: true, answering_only: true, capability: "zz-nope" });
+assert.match(filtersOnly.error ?? "", /No capability tag/);
+const soraLike = retiredReal[0];
+if (soraLike) {
+  const byName = await call("search_film_mcps", { query: soraLike.slug, category: soraLike.category, capability: (soraLike.capabilities ?? [])[0] });
+  if (byName.total === 0) {
+    assert.ok(byName.inactive_matches >= 1, `${soraLike.slug}: retired match reported`);
+    assert.match(byName.hint, /retired listing/);
+  }
+  assert.equal((await call("search_film_mcps", { query: soraLike.slug, category: soraLike.category, include_inactive: true })).inactive_matches, undefined, "no retired note once they are included");
+}
+
+// Paging the capability cluster is stable and never invents a next page.
+const t2vAll = await call("get_film_capability", { capability: "text-to-video", limit: 100 });
+const t2vPage = await call("get_film_capability", { capability: "text-to-video", limit: 5, offset: 10 });
+assert.deepEqual(t2vPage.servers.map((s) => s.slug), t2vAll.servers.slice(10, 15).map((s) => s.slug));
+assert.equal(t2vPage.next_offset, 15);
+const t2vBeyond = await call("get_film_capability", { capability: "text-to-video", offset: t2vAll.total + 5 });
+assert.equal(t2vBeyond.count, 0);
+assert.equal(t2vBeyond.next_offset, null);
+assert.equal(t2vBeyond.truncated, false);
+assert.equal(t2vBeyond.total, t2vAll.total);
+console.log(`M10: ${JSON.stringify({ cluster: [cluster.total, cluster.inactive], retired_real: retiredReal.map((s) => s.slug), gone_hint: gone.hint })}`);
 console.log("✓ mcp server checks passed");

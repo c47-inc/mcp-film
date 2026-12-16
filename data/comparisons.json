@@ -12,18 +12,6 @@
     "reviewed": "2026-12-07"
   },
   {
-    "id": "luma-official-vs-community",
-    "title": "Luma MCP: official vs community",
-    "summary": "Luma's own two-tool server against the wider community server — both frozen since April 2025, both on the legacy Dream Machine API.",
-    "slugs": ["luma-official", "luma"],
-    "verdict": "Neither reaches Luma's current models: both speak only the Dream Machine API, and no MCP supports the Agents API (ray-3.2, uni-1). Between the two, the official server is narrower — create_video with first- and last-frame references, create_image with style and character references — and its documented install only writes Claude Desktop's config. The community server has the wider surface (extension, interpolation, upscaling, credit checks) but no licence file. Both have been frozen since April 2025. For ray-3.2 today, both listings point to the fal, Replicate or Runway hub MCPs instead.",
-    "choose_if": {
-      "luma-official": "You want vendor-published, MIT-licensed code and need keyframe, style or character references on Dream Machine.",
-      "luma": "You need extension, interpolation, upscaling or credit checks on Dream Machine and can live with an unlicensed, unmaintained repo run from a clone."
-    },
-    "reviewed": "2026-10-27"
-  },
-  {
     "id": "elevenlabs-vs-cartesia",
     "title": "ElevenLabs MCP vs Cartesia MCP",
     "summary": "Two official hosted voice MCPs over OAuth: ElevenLabs' one-stop audio platform against Cartesia's Sonic voice stack.",
@@ -38,14 +26,14 @@
   {
     "id": "fal-vs-replicate",
     "title": "fal MCP vs Replicate MCP",
-    "summary": "Two official hosted model hubs, both now behind browser OAuth: fal's stateless relay against Replicate's remote.",
+    "summary": "Compare model discovery, pricing lookups and predictions on the hosted fal and Replicate MCP servers.",
     "slugs": ["fal", "replicate"],
-    "verdict": "Both put many video, image and audio models behind one connection. fal is hosted and stateless with eleven published tools — model search, schemas, pricing, runs, async jobs, uploads — and since Nov 2026 every client, Claude Code included, connects to https://mcp.fal.ai/mcp-relay by browser OAuth, with no documented key-in-header or headless route; every model call bills at fal's per-run pricing. Replicate's remote also runs an OAuth flow and stores the token for you, but its tool names are generated from the HTTP API rather than published, and the npm package's latest tag is a year-old build, so prefer the remote. fal's listing names audio models (Stable Audio, CassetteAI, Beatoven); Replicate's points to upscalers such as Real-ESRGAN.",
+    "verdict": "Both hosted servers use browser sign-in. On fal you can check the input schema and pricing for a model before starting a job. Replicate documents tools including search_models, create_predictions and list_hardware. If you have already chosen a model, check that the exact version and inputs you need are available on the platform you connect.",
     "choose_if": {
-      "fal": "You want published tools with pricing and schema lookups before you spend, or audio models alongside video.",
-      "replicate": "The model you need lives on Replicate and you can work from generated tool names."
+      "fal": "You want to inspect the model schema and pricing in the same session before submitting a job.",
+      "replicate": "You use Replicate models and want to search the catalogue, start predictions or list hardware."
     },
-    "reviewed": "2026-11-26"
+    "reviewed": "2026-12-16"
   },
   {
     "id": "topaz-vs-magnific-vs-avclabs",

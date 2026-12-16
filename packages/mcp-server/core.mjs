@@ -27,7 +27,7 @@ export const SERVER_INSTRUCTIONS = [
   "Start with recommend_film_mcps(brief): ranked routes plus the first servers to connect.",
   "Use search_film_mcps only with a query or a category/capability filter; results are paged (limit 20) and compact. get_film_mcp returns one full entry.",
   "get_install_config needs a client id from list_client_profiles.",
-  "Dead or archived listings are hidden unless include_inactive is true.",
+  "Dead, archived and deprecated listings are hidden unless include_inactive is true.",
 ].join(" ");
 
 // Same icon as the registry entry's server.json (public/icon-512.png, from favicon.svg).
@@ -75,6 +75,17 @@ function paged(list, args, fallback = DEFAULT_LIMIT) {
 const INACTIVE = new Set(["dead", "archived", "deprecated"]);
 const isActive = (s) => !INACTIVE.has(s?.status);
 const withStatus = (out, s) => (s?.status ? { ...out, status: s.status } : out);
+
+// Boolean tool arguments as agents send them: true/false, but also "true"/"false", "yes"/"no",
+// "1"/"0". Before this, include_inactive: "false" opted *in* and official_only: "false" filtered.
+// null/undefined stay unset; any other value keeps its JavaScript truthiness.
+const FLAG_WORDS = new Map([["true", true], ["yes", true], ["1", true], ["on", true], ["false", false], ["no", false], ["0", false], ["off", false], ["", false]]);
+function flag(v) {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== "string") return Boolean(v);
+  const k = v.trim().toLowerCase();
+  return FLAG_WORDS.has(k) ? FLAG_WORDS.get(k) : true;
+}
 
 // Notes mix the caveat that bites with the curator's verification log
 // ("re-checked 21 Sep 2026", "653 stars"). The compact caveat is the explicit
@@ -166,7 +177,7 @@ const compactRecommendation = (r, bySlug, { lean = false } = {}) => ({
   playbook: r.playbook,
 });
 
-function capabilityIndex(servers, reg) {
+function capabilityIndex(servers, reg, { includeInactive = false } = {}) {
   const groups = new Map();
   const aliases = new Map();
   for (const s of servers) {
@@ -179,16 +190,22 @@ function capabilityIndex(servers, reg) {
       if (canonical !== tag) (aliases.get(canonical) ?? aliases.set(canonical, new Set()).get(canonical)).add(tag);
     }
   }
+  // Same order as the site's browse grids: active first, official, hosted, then name.
   const sortServers = (list) =>
     [...list].sort((a, b) =>
-      Number(Boolean(b.official)) - Number(Boolean(a.official))
+      Number(!isActive(a)) - Number(!isActive(b))
+      || Number(Boolean(b.official)) - Number(Boolean(a.official))
       || Number(Boolean(b.install?.remote_url)) - Number(Boolean(a.install?.remote_url))
       || a.name.localeCompare(b.name)
     );
   return [...groups.entries()]
     .map(([capability, list]) => {
-      const sorted = sortServers(list);
-      const published = sorted.length >= 2;
+      // The page exists when the whole cluster has two listings (the site's rule). The count
+      // and the servers are the ones an agent can act on: retired listings only on request.
+      const whole = sortServers(list);
+      const published = whole.length >= 2;
+      const sorted = includeInactive ? whole : whole.filter(isActive);
+      const inactive = whole.filter((s) => !isActive(s)).length;
       return {
         capability,
         ...(aliases.has(capability) ? { aliases: [...aliases.get(capability)].sort() } : {}),
@@ -196,6 +213,7 @@ function capabilityIndex(servers, reg) {
         count: sorted.length,
         official: sorted.filter((s) => s.official).length,
         remote: sorted.filter((s) => s.install?.remote_url).length,
+        ...(inactive ? { inactive } : {}),
         servers: sorted.map(compact),
       };
     })
@@ -269,19 +287,40 @@ function aliasRules(reg) {
   return rules;
 }
 
-// A light stem so "captions" meets "captioning" and "voices" meets "voice".
-const stem = (w) => (w.length > 5 && /(ing|ed|er|es|s)$/.test(w) ? w.replace(/(ing|ed|er|es|s)$/, "") : w);
+// A light stem, applied to query and haystack alike, so a word meets its own plural and verb
+// forms from either side: "shot"/"shots" → shot, "frame"/"frames" → frame, "story"/"stories"
+// → story, "movie"/"movies" → movy, "generate"/"generation"/"generating" → generat. The old
+// one-suffix rule skipped five-letter plurals ("shots", "files", "clips") and stemmed "frames"
+// to "fram" but "frame" to itself, so a singular query missed listings that only used the
+// plural. Never below three characters: "tts", "sfx", "3d" and "ue5" survive untouched.
+function stem(w) {
+  let s = w;
+  if (s.length > 4 && /ies$/.test(s)) s = `${s.slice(0, -3)}y`;
+  else if (s.length > 4 && /(ss|x|z|ch|sh)es$/.test(s)) s = s.slice(0, -2);
+  else if (s.length > 3 && /[^sui]s$/.test(s)) s = s.slice(0, -1);
+  // Keep the final e for these terms so grading finds grade without also matching gradient.
+  if (/^(?:grad|clon)(?:e|ed|er|ing)$/.test(s)) return s.replace(/(?:ed|er|ing)$/, "e");
+  let stripped = false;
+  if (s.length > 5 && /ing$/.test(s)) { s = s.slice(0, -3); stripped = true; }
+  if (s.length > 4 && /ed$/.test(s)) { s = s.slice(0, -2); stripped = true; }
+  if (stripped && s.length > 3 && /([^aeiouylsz])\1$/.test(s)) s = s.slice(0, -1); // dubbing → dubb → dub
+  if (s.length > 5 && /er$/.test(s)) s = s.slice(0, -2);
+  if (s.length > 6 && /ation$/.test(s)) s = s.slice(0, -3);
+  if (s.length > 4 && /ie$/.test(s)) s = `${s.slice(0, -2)}y`;
+  else if (s.length > 5 && /e$/.test(s)) s = s.slice(0, -1); // six letters up: "anime" and "store" keep their e, so they do not prefix "animation" and "story"
+  return s;
+}
 
 // A query collapses an alias phrase to its canonical token only; a haystack
 // keeps the original words too, so "voice cloning" (phrase) finds a subset of
 // what "cloning voice" (any order) finds, never something different.
-function tokenize(text, reg, { stopwords = false, expand = false } = {}) {
+function tokenize(text, reg, { stopwords = false, expand = false, stems = true } = {}) {
   let t = String(text ?? "").toLowerCase();
   for (const [re, replacement] of aliasRules(reg)) t = t.replace(re, expand ? `${replacement}$& ` : replacement);
   const out = [];
   for (const w of t.match(/[a-z0-9]+/g) ?? []) {
     if (stopwords && SEARCH_STOPWORDS.has(w)) continue;
-    out.push(stem(w));
+    out.push(stems ? stem(w) : w);
   }
   return out;
 }
@@ -591,7 +630,13 @@ function resolveConstraints(args, brief) {
   const given = args.constraints && typeof args.constraints === "object" ? args.constraints : {};
   const detected = detectConstraints(brief);
   const c = { ...detected, ...given };
-  if (args.hosted_only) c.hosted_only = true;
+  for (const key of ["local_only", "no_upload", "hosted_only", "has_shell", "free_only"]) {
+    if (!(key in c)) continue;
+    const v = flag(c[key]);
+    if (v === undefined) delete c[key];
+    else c[key] = v;
+  }
+  if (flag(args.hosted_only)) c.hosted_only = true;
   if (c.has_shell === false) c.hosted_only = true;
   if (typeof c.os === "string") c.os = c.os.trim().toLowerCase();
   else delete c.os;
@@ -684,7 +729,8 @@ export const TOOLS = [
       type: "object",
       properties: {
         query: { type: "string", description: "Optional substring filter, e.g. 'video', 'voice', or 'timeline'." },
-        min_count: { type: "number", description: "Only include capability tags with at least this many servers. Default 2 (tags with a published page)." },
+        min_count: { type: "number", description: "Show tags with at least this many matching servers. The default is 2 active servers." },
+        include_inactive: { type: "boolean", description: "Also count listings whose status is dead, archived or deprecated. Default false." },
         limit: { type: "number", description: "Page size, 1-100. Default 50." },
         offset: { type: "number", description: "Start index for paging; use next_offset from the previous call." },
       },
@@ -702,6 +748,7 @@ export const TOOLS = [
         capability: { type: "string", description: "Exact capability tag." },
         official_only: { type: "boolean", description: "Only vendor-maintained servers." },
         remote_only: { type: "boolean", description: "Only hosted remote MCPs." },
+        include_inactive: { type: "boolean", description: "Also return listings whose status is dead, archived or deprecated. Default false." },
         limit: { type: "number", description: "Page size, 1-100. Default 20." },
         offset: { type: "number", description: "Start index for paging; use next_offset from the previous call." },
       },
@@ -973,8 +1020,8 @@ const MARTINI_COST = {
 
 export function martiniSetup(args = {}) {
   const client = MARTINI_CONNECT[args.client] ? args.client : "other";
-  const hasShell = args.has_shell === true;
-  const canOpenBrowser = args.can_open_browser === true;
+  const hasShell = flag(args.has_shell) === true;
+  const canOpenBrowser = flag(args.can_open_browser) === true;
   const connect = MARTINI_CONNECT[client];
 
   const human = [
@@ -1111,7 +1158,9 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
           ...(didYouMean(args.category, reg) ? { did_you_mean: didYouMean(args.category, reg) } : {}),
         };
       }
-      const index = capabilityIndex(servers, reg);
+      // Resolve against every tag in the registry, so a tag that only retired listings still
+      // carry resolves (and the empty result below says why) instead of failing as unknown.
+      const index = capabilityIndex(servers, reg, { includeInactive: true });
       let capability = null;
       if (args.capability) {
         capability = resolveCapability(args.capability, index, reg)?.capability ?? null;
@@ -1124,24 +1173,35 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         }
       }
       const catName = new Map((reg.categories ?? []).map((c) => [c.id, c.name]));
-      const hits = servers.filter((s) => {
-        if (!args.include_inactive && !isActive(s)) return false;
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const filters = { official_only: Boolean(flag(args.official_only)), remote_only: Boolean(flag(args.remote_only)), answering_only: Boolean(flag(args.answering_only)) };
+      const passes = (s) => {
         if (args.category && s.category !== args.category) return false;
         if (capability && !canonicalTags(s, reg).includes(capability)) return false;
-        if (args.official_only && !s.official) return false;
-        if (args.remote_only && !s.install?.remote_url) return false;
-        if (args.answering_only && s.evidence !== "endpoint_answered") return false;
+        if (filters.official_only && !s.official) return false;
+        if (filters.remote_only && !s.install?.remote_url) return false;
+        if (filters.answering_only && s.evidence !== "endpoint_answered") return false;
         if (qTokens.length) return matchesAll(qTokens, serverHaystack(s, reg, catName.get(s.category)));
         return true;
-      });
+      };
+      const hits = servers.filter((s) => (includeInactive || isActive(s)) && passes(s));
       const { page, meta } = paged(hits, args);
       const out = { ...meta, source: reg._source };
-      if (query) out.query_tokens = qTokens;
+      if (query) out.query_tokens = tokenize(query, reg, { stopwords: true, stems: false });
       if (capability && capability !== args.capability) out.capability = { requested: args.capability, resolved: capability };
       if (!hits.length) {
         const near = didYouMean(query || capability || args.category, reg, { capabilities: index.map((c) => c.capability) });
         if (near) out.did_you_mean = near;
-        out.hint = "No entry matched every query token. Try fewer words, a capability tag from list_film_capabilities, or recommend_film_mcps with the brief.";
+        const filtered = Boolean(args.category || capability || filters.official_only || filters.remote_only || filters.answering_only);
+        // Say what actually emptied the result: the words, the filters, or the status rule.
+        out.hint = qTokens.length
+          ? `No entry matched every query token${filtered ? " within these filters" : ""}. Try fewer words${filtered ? " or filters" : ""}, a capability tag from list_film_capabilities, or recommend_film_mcps with the brief.`
+          : `No ${includeInactive ? "" : "active "}listing passes every filter. Try fewer filters, or list_film_capabilities to browse tags.`;
+        const retired = includeInactive ? 0 : servers.filter((s) => !isActive(s) && passes(s)).length;
+        if (retired) {
+          out.inactive_matches = retired;
+          out.hint += ` ${retired} retired listing${retired === 1 ? "" : "s"} (dead, archived or deprecated) would match; pass include_inactive to see ${retired === 1 ? "it" : "them"}.`;
+        }
       }
       out.servers = page.map(compact);
       return out;
@@ -1159,8 +1219,10 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
 
     if (name === "list_film_capabilities") {
       const q = String(args.query ?? "").toLowerCase();
-      const min = Number(args.min_count ?? 2);
-      let capabilities = capabilityIndex(servers, reg).filter((c) => c.count >= min);
+      const given = args.min_count === undefined || args.min_count === null || args.min_count === "" ? NaN : Number(args.min_count);
+      const min = Number.isFinite(given) ? given : 2; // "abc" or an empty value means the default, not an empty list
+      const includeInactive = Boolean(flag(args.include_inactive));
+      let capabilities = capabilityIndex(servers, reg, { includeInactive }).filter((c) => c.count >= min);
       if (q) {
         const qTokens = tokenize(q, reg, { stopwords: true });
         capabilities = capabilities.filter((c) => c.capability.includes(q) || (qTokens.length && matchesAll(qTokens, tokenIndex([c.capability], reg))));
@@ -1169,13 +1231,15 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
       return {
         ...meta,
         min_count: min,
+        include_inactive: includeInactive,
         source: reg._source,
         capabilities: page.map(({ servers: _servers, ...c }) => c),
       };
     }
 
     if (name === "get_film_capability") {
-      const index = capabilityIndex(servers, reg);
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const index = capabilityIndex(servers, reg, { includeInactive });
       const entry = resolveCapability(args.capability, index, reg);
       if (!entry) {
         const near = didYouMean(args.capability, reg, { capabilities: index.map((c) => c.capability) });
@@ -1184,17 +1248,27 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
           ...(near ? { did_you_mean: near } : {}),
         };
       }
-      let found = entry.servers;
-      if (args.official_only) found = found.filter((s) => s.official);
-      if (args.remote_only) found = found.filter((s) => s.remote);
+      const filters = { official_only: Boolean(flag(args.official_only)), remote_only: Boolean(flag(args.remote_only)), include_inactive: includeInactive };
+      const passes = (s) => (!filters.official_only || s.official) && (!filters.remote_only || s.remote);
+      const found = entry.servers.filter(passes);
       const { page, meta } = paged(found, args);
+      // Check both filters on the same retired listing before recommending the opt-in.
+      let hint;
+      if (!found.length) {
+        const retiredMatch = !includeInactive && entry.inactive && servers.some((s) =>
+          !isActive(s) && canonicalTags(s, reg).includes(entry.capability) && passes(compact(s)));
+        hint = retiredMatch
+          ? "Only retired listings match this capability and the selected filters. Set include_inactive to see them."
+          : "No listing matches this capability and the selected filters. Try fewer filters.";
+      }
       return {
         ...entry,
         ...(entry.capability !== args.capability ? { resolved_from: args.capability } : {}),
         source: reg._source,
         ...meta,
         servers: page,
-        filters: { official_only: Boolean(args.official_only), remote_only: Boolean(args.remote_only) },
+        filters,
+        ...(hint ? { hint } : {}),
       };
     }
 
@@ -1375,7 +1449,8 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
       const constraints = resolveConstraints(args, brief);
       const hostedOnly = Boolean(constraints.hosted_only);
       // Retired listings leave the shortlist before scoring; a route with no live primary leaves too.
-      const live = (slug) => args.include_inactive || isActive(bySlug.get(slug) ?? {});
+      const includeInactive = Boolean(flag(args.include_inactive));
+      const live = (slug) => includeInactive || isActive(bySlug.get(slug) ?? {});
       const liveRoutes = (rec.recommendations ?? []).map((r) => ({
         ...r,
         primary: (r.primary ?? []).filter((p) => live(p.server?.slug)),
@@ -1478,8 +1553,9 @@ export function makeCallTool({ loadRegistry, loadPlaybooks, loadRecommendations,
         }
         return sc;
       };
+      const includeInactive = Boolean(flag(args.include_inactive));
       const plan = STAGES.map(({ stage, categories }) => {
-        const pool = servers.filter((s) => categories.includes(s.category) && (args.include_inactive || isActive(s)));
+        const pool = servers.filter((s) => categories.includes(s.category) && (includeInactive || isActive(s)));
         const picks = pool.sort((a, b) => score(b) - score(a)).slice(0, 3);
         return { stage, picks: picks.map((p) => ({ ...compact(p), why: p.tagline })) };
       });

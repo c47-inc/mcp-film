@@ -732,6 +732,21 @@ for (const c of comparisons) {
   write(`compare/${c.id}/index.html`, T.renderCompare(ctx, c));
   write(`compare/${c.id}.md`, T.renderCompareMd(ctx, c));
 }
+// Both Dream Machine integrations are deprecated. Keep old bookmarks and
+// Markdown readers pointed to the replacement without listing a retired comparison.
+const oldLuma = "luma-official-vs-community";
+if (!comparisonIds.has(oldLuma) && slugs.has("luma-agents")) {
+  const title = "Luma MCP has moved";
+  const description = "The old official and community servers both depend on the deprecated Dream Machine API.";
+  const md = `/compare/${oldLuma}.md`;
+  write(`compare/${oldLuma}/index.html`, T.layout(ctx, {
+    title, description, path: `/compare/${oldLuma}/`, page: "compare", md, robots: "noindex,follow", canonical: false,
+    body: `<section class="hero"><h1>${title}</h1><p class="hero-sub">${description}</p>
+      <p>For new projects, see the <a href="/mcps/luma-agents/">current Luma connector</a>.</p>
+      <p>For an existing installation, check the old <a href="/mcps/luma-official/">Luma server</a> or <a href="/mcps/luma/">community server</a>.</p></section>`,
+  }));
+  write(md.slice(1), `# ${title}\n\n${description} See the [current Luma connector](${site.url}/mcps/luma-agents.md).\n`);
+}
 write("glossary/index.html", T.renderGlossary(ctx));
 write("glossary.md", T.renderGlossaryMd(ctx));
 write("apps/index.html", T.renderAppsIndex(ctx));
