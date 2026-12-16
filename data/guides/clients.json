@@ -6,11 +6,12 @@
     "description": "Connect Claude Code to FilmCraft on Mac, check the demo timeline, preview a cut and export a short MP4 without opening a client project.",
     "answer": "Use Claude Code to direct a local editor through MCP. FilmCraft can open a demo timeline, show you the frames on either side of a cut and export the section you choose as an MP4. For a new shot from a text prompt, Claude on the web or desktop can use a hosted video connector such as Luma AI.",
     "need": "For the local walkthrough, use a Mac with Claude Code, the FilmCraft 0.21.1 command-line tool and an empty working folder.",
+    "caption": "One cut, two frames to check",
     "flow": [
-      { "label": "Claude Code", "detail": "Describe the cut" },
-      { "label": "FilmCraft", "detail": "Open the demo" },
-      { "label": "Preview", "detail": "Check both frames" },
-      { "label": "MP4", "detail": "Play the export" }
+      { "label": "Claude Code", "detail": "Ask for a cut between two shots." },
+      { "label": "FilmCraft", "detail": "Find the cut in the demo timeline." },
+      { "label": "Preview", "detail": "Compare the last frame of one shot with the first of the next." },
+      { "label": "MP4", "detail": "Approve the export, then play across the cut." }
     ],
     "steps": [
       {
@@ -52,11 +53,12 @@
     "description": "Plan a 15-second sequence in ChatGPT, check access to a hosted video tool and approve one test shot before spending credits on a full cut.",
     "answer": "Start by asking ChatGPT for a timed shot list. With a connected video app, ChatGPT can send an approved shot to a hosted generator through MCP. In this example Luma renders the clip, and you trim it to length in an editor.",
     "need": "You can plan the edit in a chat. Rendering this example requires access to the Luma AI plugin, a connected Luma account and enough credits for one shot.",
+    "caption": "Three planned shots, one paid test",
     "flow": [
-      { "label": "Brief", "detail": "15 seconds" },
-      { "label": "Shot list", "detail": "Three timed shots" },
-      { "label": "Approval", "detail": "One priced test" },
-      { "label": "Review", "detail": "Play the clip" }
+      { "label": "Brief", "detail": "A red umbrella opens in the rain." },
+      { "label": "Shot list", "detail": "Folded for 4 s, opening for 6 s, reflected for 5 s." },
+      { "label": "Approval", "detail": "Check the price and approve the middle shot once." },
+      { "label": "Review", "detail": "Play the opening action before buying another take." }
     ],
     "steps": [
       {
@@ -100,11 +102,12 @@
     "description": "Choose a Blender Lab or community bridge, pair the add-on with your MCP client and prove it can read the open scene with a renamed cube.",
     "answer": "Enable an add-on inside Blender and configure your agent’s MCP client to launch its matching server. Use Blender Lab’s official tools to inspect files and linked assets, or the community bridge for scene work and asset imports. Rename a cube in a disposable scene and ask the agent to read back its new name.",
     "need": "Use a local MCP client and a fresh Blender scene on a machine without sensitive data. Both bridges can run Python. The community example uses uvx and Claude Code.",
+    "caption": "A connection test only your scene can answer",
     "flow": [
-      { "label": "Client", "detail": "Launch one server" },
-      { "label": "Add-on", "detail": "Reach Blender" },
-      { "label": "Scene", "detail": "Rename the cube" },
-      { "label": "Readback", "detail": "Verify its name" }
+      { "label": "Client", "detail": "Start one MCP server from your AI app." },
+      { "label": "Add-on", "detail": "Keep the matching add-on running in Blender." },
+      { "label": "Scene", "detail": "Rename the cube. Keep its new name out of the prompt." },
+      { "label": "Readback", "detail": "Compare the reply with the name in the Outliner." }
     ],
     "steps": [
       {
@@ -128,6 +131,17 @@
     ],
     "prompt": "Inspect the open disposable Blender scene using only get_objects_summary for Blender Lab or get_scene_info for the community bridge. List the exact names of the mesh, camera and light returned by Blender. If the scene cannot be reached or the summary tool is unavailable, stop and tell me which check failed. Do not guess object names, run Python, edit the scene, import assets or save files.",
     "check": "The reply must include your renamed cube, camera and light. If it still says Cube, check the open scene and stop any competing bridge. We verified this readback on Blender 5.2.3 LTS with community version 2.6.4 and Blender Lab 1.0.3. The Lab check used an unpacked bundle in background Blender, so it did not test the desktop installer.",
+    "exercise": {
+      "title": "Try a camera move",
+      "text": "Orbit a prop in a test scene. Martini’s Blender walkthrough uses both Blender MCP and Martini MCP to turn a viewport preview into an editable draft. Use a scene you can share. Compare the prop’s position in the first, middle and last frames before approving a paid render.",
+      "links": [
+        { "label": "English", "lang": "en", "url": "https://www.martini.film/skills/blender" },
+        { "label": "日本語", "lang": "ja", "url": "https://www.martini.film/ja/skills/blender" },
+        { "label": "Español", "lang": "es", "url": "https://www.martini.film/es/skills/blender" },
+        { "label": "한국어", "lang": "ko", "url": "https://www.martini.film/ko/skills/blender" },
+        { "label": "العربية", "lang": "ar", "url": "https://www.martini.film/ar/skills/blender" }
+      ]
+    },
     "links": [
       { "path": "/apps/blender/", "label": "Compare Blender integrations" },
       { "path": "/mcps/blender-lab-mcp/", "label": "Blender Lab setup and test scope" },

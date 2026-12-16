@@ -99,6 +99,9 @@ console.log(`M1: ${JSON.stringify({ negotiated: stdioInit.result.protocolVersion
       const source = expected.find((row) => row.id === g.id);
       assert.equal(full.answer, source.answer);
       assert.equal(full.prompt, source.prompt);
+      assert.equal(full.caption, source.caption);
+      assert.deepEqual(full.flow, source.flow);
+      assert.deepEqual(full.exercise, source.exercise);
       assert.deepEqual(full.steps, source.steps);
       for (const url of [full.url, full.markdown, ...full.links.map((l) => l.url), ...full.sources.map((l) => l.url)]) {
         assert.equal(new URL(url).protocol, "https:");

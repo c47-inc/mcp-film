@@ -14,7 +14,43 @@ import { appLinks } from "../src/pages/connect.mjs";
 import { serverFaq } from "../src/pages/server-faq.mjs";
 import { renderCategory } from "../src/pages/category.mjs";
 import { renderHome } from "../src/pages/home.mjs";
+import { guideDoc, validateGuides } from "../src/pages/guides.mjs";
+import { renderGuideDiagram } from "../src/pages/guide-diagram.mjs";
 import { renderRemotes } from "../src/pages/remotes.mjs";
+
+// Widths and mobile offsets must represent the same edit, in every language.
+{
+  const flow = ["0–2 s", "2–6 s", "6–11 s", "11–15 s"].map((label) => ({ label, detail: "A & B" }));
+  const g = { id: "product-launch-video", caption: "<Example>", flow };
+  const html = renderGuideDiagram(g);
+  assert.match(html, /--cols:2fr 4fr 5fr 4fr;--total:15/);
+  assert.deepEqual([...html.matchAll(/--start:(\d+);--dur:(\d+)/g)].map((m) => m.slice(1)),
+    [["0", "2"], ["2", "4"], ["6", "5"], ["11", "4"]]);
+  assert.match(html, /&lt;Example&gt;/);
+  assert.match(html, /A &amp; B/);
+  assert.equal((html.match(/<svg [^>]*aria-hidden="true"/g) ?? []).length, flow.length);
+  for (const label of ["1–6 s", "2–1 s", "2–6 min", "Cut"]) {
+    const broken = flow.with(1, { ...flow[1], label });
+    assert.doesNotMatch(renderGuideDiagram({ ...g, flow: broken }), /gf-timed|--dur:/);
+  }
+}
+
+// Further reading is optional. Only public fields go into agent responses.
+{
+  const [base] = JSON.parse(readFileSync(new URL("../data/guides/basics.json", import.meta.url), "utf8"));
+  const link = { label: "English", url: "https://example.org/lesson", lang: "en" };
+  const exercise = { title: "Review the cut", text: "Check both frames.", links: [link] };
+  const g = { ...base, exercise };
+  assert.deepEqual(validateGuides([g], []), []);
+  for (const bad of [null, { ...exercise, links: [] }, ...[
+    { url: "/lesson" }, { url: "http://example.org/lesson" }, { lang: "en/US" }, { label: "" },
+  ].map((fields) => ({ ...exercise, links: [{ ...link, ...fields }] }))]) {
+    assert.ok(validateGuides([{ ...g, exercise: bad }], []).some((v) => v.includes("exercise")));
+  }
+  const extra = { ...exercise, draft: "fixture", links: [{ ...link, extra: "fixture" }] };
+  const ctx = { site: { url: "https://example.org" }, guides: [{ ...g, exercise: extra }] };
+  assert.deepEqual(guideDoc(ctx).guides[0].exercise, exercise);
+}
 
 // Exercise the actual SDK hook the page emits, including persisted first-touch fields.
 {

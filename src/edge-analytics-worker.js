@@ -1,5 +1,5 @@
 // Cloudflare Pages advanced-mode worker for server-side traffic analytics.
-// Build replaces the __MCPFILM_*__ placeholders with data/site.json values.
+// Build fills the __MCPFILM_*__ placeholders from the site config and catalog.
 
 const DEFAULT_POSTHOG_KEY = "__MCPFILM_POSTHOG_KEY__";
 const DEFAULT_POSTHOG_HOST = "__MCPFILM_POSTHOG_HOST__";
@@ -162,6 +162,20 @@ async function pageResponse(request, env) {
   return response;
 }
 
+// Resolve old capability names before content negotiation. Direct file links keep
+// their format, and clients can still request Markdown from the canonical page.
+const capabilityRoutes = new Map(/* __MCPFILM_CAPABILITY_ROUTES__ */);
+function capabilityRedirectPath(pathname) {
+  const page = pathname.match(/^\/capabilities\/([a-z0-9-]+)(\.md|\/?)$/);
+  if (page) {
+    const target = capabilityRoutes.get(page[1]);
+    return target?.hasPage ? `/capabilities/${target.slug}${page[2] === ".md" ? ".md" : "/"}` : null;
+  }
+  const api = pathname.match(/^\/api\/capabilities\/([a-z0-9-]+)\.json$/);
+  const target = api && capabilityRoutes.get(api[1]);
+  return target ? `/api/capabilities/${target.slug}.json` : null;
+}
+
 function canonicalRedirectResponse(request, env) {
   const url = new URL(request.url);
   const canonicalHost = String(env.CANONICAL_HOST || DEFAULT_CANONICAL_HOST || "mcp.film")
@@ -169,10 +183,12 @@ function canonicalRedirectResponse(request, env) {
     .replace(/\/.*$/, "");
 
   if (!canonicalHost || canonicalHost.startsWith("__MCPFILM_")) return null;
-  if (url.hostname.toLowerCase() !== `www.${canonicalHost}`.toLowerCase()) return null;
-
-  url.hostname = canonicalHost;
-  return Response.redirect(url.toString(), 301);
+  const www = url.hostname.toLowerCase() === `www.${canonicalHost}`.toLowerCase();
+  const path = /^(GET|HEAD)$/.test(request.method) && capabilityRedirectPath(url.pathname);
+  if (!www && !path) return null;
+  if (www) url.hostname = canonicalHost;
+  if (path) url.pathname = path;
+  return Response.redirect(url.href, 301);
 }
 
 function handoffRedirectResponse(request, env) {

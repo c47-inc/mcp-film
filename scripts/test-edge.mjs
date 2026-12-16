@@ -86,6 +86,40 @@ const ctx = { waitUntil: () => {} };
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input) => { throw new Error(`network call in test: ${typeof input === "string" ? input : input.url}`); };
 try {
+  // Every capability alias with a published destination should resolve in one hop.
+  const get = (path, init) => worker.fetch(new Request(new URL(path, "https://mcp.film"), init), siteEnv, ctx);
+  for (const { aliases, url, markdown, json } of JSON.parse(read("dist/api/capabilities.json")).capabilities) {
+    for (const alias of aliases ?? []) {
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(alias)) continue;
+      for (const [path, target] of [
+        [`/capabilities/${alias}`, url], [`/capabilities/${alias}/`, url],
+        [`/capabilities/${alias}.md`, markdown], [`/api/capabilities/${alias}.json`, json],
+      ]) {
+        const res = await get(path);
+        assert.equal(res.status, target ? 301 : 404, path);
+        assert.equal(res.headers.get("location"), target, path);
+        if (target) assert.equal((await get(target)).status, 200, target);
+      }
+    }
+  }
+  const oldPage = "https://www.mcp.film/capabilities/stt?lang=en";
+  const mdHeaders = { headers: { accept: "text/markdown" } };
+  const redirected = await get(oldPage, mdHeaders);
+  assert.equal(redirected.status, 301);
+  assert.equal(redirected.headers.get("location"), "https://mcp.film/capabilities/transcription/?lang=en");
+  const newPage = await get(redirected.headers.get("location"), mdHeaders);
+  assert.equal(await newPage.text(), read("dist/capabilities/transcription.md"));
+  const oldFile = await get("/capabilities/stt.md", { method: "HEAD" });
+  assert.equal(oldFile.status, 301);
+  const newFile = await get(oldFile.headers.get("location"));
+  assert.equal(newFile.headers.get("link"), '<https://mcp.film/capabilities/transcription/>; rel="canonical"');
+  const oldApi = await get("/api/capabilities/stt.json");
+  assert.equal((await (await get(oldApi.headers.get("location"))).json()).capability, "transcription");
+  for (const path of ["/capabilities/not-a-real-tag/", "/api/capabilities/stt.md", "/capabilities/stt.json", "/capabilities/stt/extra/"]) {
+    assert.equal((await get(path)).status, 404, path);
+  }
+  assert.equal((await get("/capabilities/stt/", { method: "POST" })).status, 404);
+
   for (const [twin, page] of [["/mcps/martini.md", "/mcps/martini/"], ["/llms.txt", "/"], ["/index.md", "/"], ["/playbooks.md", "/playbooks/"], ["/capabilities/text-to-video.md", "/capabilities/text-to-video/"]]) {
     const res = await worker.fetch(new Request(`https://mcp.film${twin}`, { headers: { accept: "*/*" } }), siteEnv, ctx);
     assert.equal(res.status, 200, twin);
