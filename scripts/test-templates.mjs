@@ -2,12 +2,60 @@
 // Unit fixtures for the install-snippet generators and the composed meta description.
 // These are the strings people paste into terminals; a wrong one costs a reader an afternoon.
 import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
 import {
-  caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, desktopConfig, installerSubcommand,
+  cleanAnalyticsEvent, posthogSnippet, caveatsFor, claudeCodeCmd, cmdLike, cursorConfig, desktopConfig, installerSubcommand,
   isInactive, sentences, serverDescription, statusLabel, verificationStatus,
 } from "../src/pages/_shared.mjs";
 import { STACK_CLIENTS, stackInstallScript } from "../packages/mcp-server/core.mjs";
 import { siteConfigFor } from "../src/pages/stack-script.mjs";
+
+// Exercise the actual SDK hook the page emits, including persisted first-touch fields.
+{
+  const snippet = posthogSnippet({ url: "https://example.org", analytics: { posthog_key: "fixture", posthog_host: "https://example.org" } });
+  const init = (origin) => vm.runInNewContext(snippet.slice(snippet.indexOf("if (location.origin"), snippet.lastIndexOf("</script>")),
+    { location: { origin }, posthog: { init: (_, options) => options } });
+  assert.equal(init("http://localhost:4173"), undefined);
+  assert.equal(init("https://preview.example.org"), undefined);
+  const config = init("https://example.org");
+  assert.equal(config.disable_session_recording, true);
+  assert.equal(config.before_send.toString(), cleanAnalyticsEvent.toString());
+  const url = "https://example.org/?q=canary#canary";
+  const event = {
+    properties: {
+      $current_url: url, $referrer: url, $initial_current_url: url,
+      $search_keyword: "canary", $set: { $initial_referrer: url },
+      brief: "canary", brief_terms: ["canary"], query: "canary", snippet: "canary", query_len: 6, results: 2,
+    },
+    $set_once: { $initial_landing_page: url, $initial_utm_term: "canary" },
+  };
+  const safe = config.before_send(event);
+  assert.ok(!JSON.stringify(safe).includes("canary"));
+  assert.equal(safe.properties.$current_url, "https://example.org/");
+  assert.equal(safe.properties.results, 2);
+  assert.equal(safe.properties.query_len, 6);
+}
+
+// A disabled SDK, loading stub, opt-out or exception must leave the draft intact.
+{
+  const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+  const handler = app.slice(app.indexOf("  const fb ="), app.indexOf("  const routerNode ="));
+  const attempt = (posthog) => {
+    const field = { value: "Draft" };
+    const status = { hidden: true };
+    let send;
+    const button = { addEventListener: (_, fn) => { send = fn; } };
+    const fb = { querySelector: (s) => ({ textarea: field, ".feedback-done": status, ".feedback-send": button })[s] };
+    vm.runInNewContext(handler, { window: { posthog }, document: { querySelector: (s) => s === ".feedback" ? fb : null } });
+    send();
+    assert.equal(status.hidden, false);
+    return field.value;
+  };
+  for (const sdk of [undefined, {}, Object.assign([], { capture: () => true }), { capture: () => undefined },
+    { capture: () => { throw Error("disabled"); } }]) assert.equal(attempt(sdk), "Draft");
+  assert.equal(attempt({ capture: (name, data) => name === "mcpfilm_feedback" && data.text === "Draft" }), "");
+}
 
 const base = (over = {}) => ({
   slug: "fixture",

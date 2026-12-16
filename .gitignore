@@ -3,3 +3,16 @@ node_modules/
 .wrangler/
 .DS_Store
 *.log
+
+# Private developer settings and local reports
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+.private/
+monitor-summary.md
+issue-body.md

@@ -1,6 +1,5 @@
 # Release: publish the meta-MCP to npm, then to the official MCP Registry.
-# One click (workflow_dispatch) per release; bump the version in
-# packages/mcp-server/package.json first.
+# A version change on main starts a release. Manual dispatch can retry it.
 #
 # npm auth: TRUSTED PUBLISHING (OIDC) — no token, no OTP. One-time setup:
 # publish the first version locally (npm login + npm publish, with OTP),
@@ -38,24 +37,59 @@ jobs:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
 
+      - name: Check the package version across the whole push
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$BEFORE" =~ ^[a-f0-9]{40}$ || "$BEFORE" =~ ^0+$ ]]; then
+            echo "No previous revision to compare. Use manual dispatch to release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git fetch --quiet --no-tags --depth=1 origin "$BEFORE"
+          manifest=packages/mcp-server/package.json
+          read_package_version() {
+            node -e '
+              try {
+                const { version } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+                if (typeof version !== "string" || !version.trim()) process.exit(1);
+                process.stdout.write(version.trim());
+              } catch { process.exit(1); }'
+          }
+          previous=$(git show "$BEFORE:$manifest" | read_package_version)
+          current=$(read_package_version < "$manifest")
+          if [[ "$previous" != "$current" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Package version unchanged. Skipping publication." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Test, build snapshots and check public content
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          npm test >/dev/null 2>&1 || { echo "::error::Release checks failed. Run npm test locally for details."; exit 1; }
+
       - name: Upgrade npm (trusted publishing needs a recent CLI)
+        if: steps.version.outputs.publish == 'true'
         run: npm install -g npm@latest && npm --version
 
-      - name: Build (refreshes registry snapshot + server.json)
-        run: node build.mjs
-
       - name: Publish to npm (OIDC trusted publishing)
+        if: steps.version.outputs.publish == 'true'
         working-directory: packages/mcp-server
         run: |
           # Idempotent: a re-run after a partial release must not die here.
-          out=$(npm publish --access public 2>&1) && echo "$out" || {
-            echo "$out"
-            echo "$out" | grep -qiE "previously published|EPUBLISHCONFLICT|cannot publish over" \
-              && echo "This version is already on npm — continuing to registry step." \
-              || exit 1
-          }
+          if ! out=$(npm publish --access public 2>&1); then
+            grep -qiE "previously published|EPUBLISHCONFLICT|cannot publish over" <<<"$out" \
+              || { echo "::error::npm publication failed."; exit 1; }
+            echo "This version is already on npm. Continuing to the registry."
+          fi
 
       - name: Publish to the official MCP Registry
+        if: steps.version.outputs.publish == 'true'
         env:
           MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
         run: |
@@ -73,15 +107,13 @@ jobs:
             echo "npm does not show mcp-film@$version yet (attempt $i)"; sleep 15
           done
           npm view "mcp-film@$version" version >/dev/null 2>&1 || { echo "npm never showed mcp-film@$version; not registering it." >&2; exit 1; }
-          ./mcp-publisher login http --domain mcp.film --private-key "$MCP_REGISTRY_KEY"
-          # Idempotent like the npm step: a package.json edit without a version bump
-          # (or a re-run) must not fail on "cannot publish duplicate version".
-          out=$(./mcp-publisher publish 2>&1) && echo "$out" || {
-            echo "$out"
-            echo "$out" | grep -qi "duplicate version" \
-              && echo "This version is already in the registry — nothing to publish." \
-              || exit 1
-          }
+          ./mcp-publisher login http --domain mcp.film --private-key "$MCP_REGISTRY_KEY" >/dev/null 2>&1 \
+            || { echo "::error::MCP Registry sign-in failed."; exit 1; }
+          if ! out=$(./mcp-publisher publish 2>&1); then
+            grep -qi "duplicate version" <<<"$out" \
+              || { echo "::error::MCP Registry publication failed."; exit 1; }
+            echo "This version is already in the registry."
+          fi
           echo "Published film.mcp/directory to registry.modelcontextprotocol.io" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Alert on failure
@@ -93,5 +125,5 @@ jobs:
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "Automation failure: ${{ github.workflow }}" \
             --label automation-failure \
-            --body "Release run failed: $url — check NPM_TOKEN validity, version bump (npm rejects re-publishing the same version), or MCP_REGISTRY_KEY/DNS TXT mismatch." \
+            --body "Release run failed. Review the failed step at $url." \
           || gh issue create --repo "$GITHUB_REPOSITORY" --title "Automation failure: ${{ github.workflow }}" --body "Release run failed: $url"

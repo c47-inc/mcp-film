@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { TOOLS, makeCallTool, initializeResult, toolResult } from "./core.mjs";
+import { TOOLS, isCatalogPulse, makeCallTool, initializeResult, toolResult } from "./core.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Single source of truth for the version: package.json
@@ -50,6 +50,7 @@ async function fetchLive(key) {
     const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;
     const data = await res.json();
+    if (key === "pulse" && !isCatalogPulse(data)) return null;
     data._source = "live";
     data._observed_at = new Date().toISOString();
     return data;
