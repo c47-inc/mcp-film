@@ -26,7 +26,7 @@ jobs:
         id: smoke
         env:
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
-          POSTHOG_PROJECT_ID: "292112"
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
         run: |
           set +e
           node scripts/monitor-production.mjs > monitor-summary.md
@@ -43,9 +43,7 @@ jobs:
           {
             echo "Production monitor failed: $url"
             echo
-            cat monitor-summary.md
-            echo
-            echo "Most likely 403 fix: add the narrow Cloudflare WAF Skip/Allow rule from docs/SETUP.md."
+            echo "For access errors, see the troubleshooting steps in docs/SETUP.md."
           } > issue-body.md
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "Production monitor mcp.film agent access in:title" --json number -q '.[0].number' || true)
           if [ -n "$existing" ]; then

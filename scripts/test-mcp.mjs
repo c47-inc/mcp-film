@@ -318,7 +318,7 @@ assert.ok(!LOGLIKE.test(martiniCaveat), martiniCaveat);
 assert.ok(!martiniCaveat.endsWith("…") || /\S…$/.test(martiniCaveat));
 console.log(`M5: ${JSON.stringify({ martini_caveat: martiniCaveat })}`);
 
-// ---- 6. Tool fixes: client validation, no_match suggestions, pulse opt-in sections, descriptions.
+// ---- 6. Tool fixes: client validation, no_match suggestions, public pulse sections, descriptions.
 const validClients = (await call("list_client_profiles", {})).clients.flatMap((c) => [c.id, ...(c.aliases ?? [])]);
 for (const client of [undefined, "", "vscode", "Claude Code"]) {
   const bad = await call("get_install_config", { slug: "martini", client });
@@ -342,20 +342,30 @@ if (odd.no_match) {
 }
 
 const pulseAll = await call("get_catalog_pulse", {});
-assert.equal(Object.hasOwn(pulseAll, "demand_signals"), false);
-assert.equal(Object.hasOwn(pulseAll, "martini_growth_checks"), false);
 assert.ok(pulseAll.summary && pulseAll.curator_agenda && pulseAll.verification_queue && pulseAll.machine_surfaces);
-assert.deepEqual(pulseAll.opt_in_sections, ["demand_signals"]);
 assert.ok("data_source" in pulseAll.summary && "observed_at" in pulseAll.summary);
-assert.ok((await call("get_catalog_pulse", { section: "martini_growth_checks" })).error);
-assert.ok((await call("get_catalog_pulse", { section: "demand_signals" })).value);
 assert.ok("observed_at" in (await call("get_catalog_pulse", { section: "summary" })).value);
 const badSection = await call("get_catalog_pulse", { section: "_source" });
-assert.ok(badSection.error && badSection.valid_sections.includes("demand_signals"));
+assert.ok(badSection.error && badSection.valid_sections.includes("summary"));
 const toolByName = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
 assert.ok(!/auth gates/.test(toolByName.get_film_playbook.description + toolByName.list_film_playbooks.description));
 assert.ok(/capabilities, taglines and descriptions/.test(toolByName.plan_film_stack.description));
-assert.ok(/opt-in/.test(toolByName.get_catalog_pulse.description));
+const catalog = json("dist/api/pulse.json");
+assert.equal(catalog.catalog_version, 1);
+assert.deepEqual((await call("get_catalog_pulse", { section: "curator_agenda" })).value, catalog.curator_agenda);
+for (const section of ["operations", "unexpected", "constructor"]) {
+  assert.ok((await call("get_catalog_pulse", { section })).error);
+}
+const { catalog_version, ...oldCatalog } = catalog;
+const oldFeed = { ...oldCatalog, curator_agenda: [{ id: "fill-thin-categories", action: "SYNTHETIC_CANARY" }] };
+for (const payload of [oldFeed, { ...catalog, operations: { dashboard: "SYNTHETIC_CANARY" } },
+  { ...catalog, curator_agenda: [{ id: "private-task", action: "SYNTHETIC_CANARY" }] }]) {
+  const legacy = makeCallTool({ loadRegistry: async () => registry, loadPulse: async () => payload }, "test");
+  for (const section of ["all", "curator_agenda", "summary"]) {
+    const response = await legacy("get_catalog_pulse", { section });
+    assert.ok(response.error && !JSON.stringify(response).includes("SYNTHETIC_CANARY"));
+  }
+}
 console.log(`M6: ${JSON.stringify({ valid_clients: validClients, bike: bike.message })}`);
 
 // ---- 7. server.mjs data cache: snapshot fallback is labelled; live data expires and is refreshed in the background.
@@ -370,7 +380,7 @@ const fixture = http.createServer((req, res) => {
   const file = req.url.replace(/\?.*$/, "");
   try {
     res.setHeader("content-type", "application/json");
-    res.end(read(`dist${file}`));
+    res.end(file === "/old/api/pulse.json" ? JSON.stringify(oldFeed) : read(`dist${file}`));
   } catch {
     res.statusCode = 404;
     res.end("{}");
@@ -382,7 +392,9 @@ const [live1, live2, live3] = await stdio(
   [pulseCall(1), pulseCall(2), 400, pulseCall(3), 400, pulseCall(4)],
   { MCP_FILM_API_BASE: base, MCP_FILM_CACHE_TTL_MS: "150" },
 );
+const [fallback] = await stdio([pulseCall(5)], { MCP_FILM_API_BASE: base + "/old" });
 fixture.close();
+assert.equal(fallback.result.structuredContent.value.data_source, "bundled snapshot");
 assert.equal(live1.result.structuredContent.value.data_source, "live");
 assert.equal(live2.result.structuredContent.value.observed_at, live1.result.structuredContent.value.observed_at, "inside the TTL the cached copy is served");
 assert.ok(served.count >= 2, `fixture served ${served.count} requests: a stale copy triggers a background refresh`);

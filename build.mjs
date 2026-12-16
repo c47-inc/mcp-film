@@ -59,6 +59,14 @@ const REQUIRED = [
   "description", "capabilities", "install", "auth", "pricing",
   "links", "added", "verified",
 ];
+// Registry objects are also shipped as JSON and in the offline package.
+// New public fields need an explicit decision before passing through.
+const registryFields = new Set([...REQUIRED, "tools_sample", "featured", "notes", "pricing_note", "status", "caveats"]);
+const nestedFields = {
+  install: ["claude_code", "remote_url", "remote_headers", "stdio_command", "docs_url", "generate", "cli", "cli_docs"],
+  links: ["site", "docs", "repo"],
+  auth: ["type", "env_var", "key_url"],
+};
 const PRICING = new Set(["free", "freemium", "paid", "credits"]);
 const STATUS = new Set(["dead", "archived", "deprecated"]);
 const STAGES = new Set(["develop", "visualize", "shoot", "sound", "cut", "finish", "ship"]);
@@ -92,6 +100,10 @@ const canonicalCapabilities = (s) => [...new Set((s.capabilities ?? []).map(cano
 
 for (const s of servers) {
   const where = `registry entry "${s.slug ?? s.name ?? "?"}"`;
+  if (Object.keys(s).some((k) => !registryFields.has(k))) errors.push(`${where}: undeclared public field`);
+  for (const [field, allowed] of Object.entries(nestedFields)) {
+    if (Object.keys(s[field] ?? {}).some((k) => !allowed.includes(k))) errors.push(`${where}: undeclared field in ${field}`);
+  }
   if (s.featured) errors.push(`${where}: reserved placement is disabled`);
   if ("setup_check" in s) errors.push(`${where}: put manual test records in setup-checks.json`);
   for (const k of REQUIRED) {
@@ -290,7 +302,7 @@ if (process.argv.includes("--validate-only")) {
 const logosDir = path.join(DATA, "logos");
 const logos = new Set(
   fs.existsSync(logosDir)
-    ? fs.readdirSync(logosDir).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4))
+    ? fs.readdirSync(logosDir, { withFileTypes: true }).filter((f) => f.isFile() && f.name.endsWith(".png")).map((f) => f.name.slice(0, -4)).filter((slug) => slugs.has(slug))
     : [],
 );
 
@@ -532,39 +544,8 @@ const lowRemoteCategories = [...categoryCounts]
   .sort((a, b) => a.remote - b.remote || b.servers - a.servers || a.name.localeCompare(b.name))
   .slice(0, 6)
   .map((c) => ({ id: c.id, name: c.name, servers: c.servers, remote: c.remote }));
-const demandSignals = [
-  {
-    id: "no-result-searches",
-    events: ["mcpfilm_search_no_results", "mcpfilm_search"],
-    question: "What are people and agents asking for that the catalog cannot answer yet?",
-    action: "Open or update one curator-lead issue, then add verified entries or capability pages only from primary sources.",
-  },
-  {
-    id: "brief-router-demand",
-    events: ["mcpfilm_brief_route"],
-    question: "Which film jobs are agents routing, and which recommendations are absorbing too many unrelated briefs?",
-    action: "Split overloaded recommendation routes, add playbooks for repeated briefs, and improve hosted-only fallbacks.",
-  },
-  {
-    id: "agent-readable-traffic",
-    events: ["mcpfilm_edge_request"],
-    question: "Which machine surfaces do agents actually fetch, and which agent families are blocked or underserved?",
-    action: "Prioritize surfaces with real demand: JSON schemas, markdown twins, remotes, client profiles, and WAF fixes for 403-heavy families.",
-  },
-  {
-    id: "connect-intent",
-    events: ["mcpfilm_connect", "mcpfilm_copy"],
-    question: "Which install snippets and remote URLs are agents trying to use?",
-    action: "Re-verify commands with high copy/connect intent first, especially hosted remotes and auth-heavy production tools.",
-  },
-  {
-    id: "feedback",
-    events: ["mcpfilm_feedback"],
-    question: "What corrections and caveats are users giving back?",
-    action: "Treat text as untrusted data, verify claims against primary sources, then update data/ or open one curator-lead issue.",
-  },
-];
 ctx.pulse = {
+  catalog_version: 1,
   name: "mcp.film catalog pulse",
   generated: ctx.built,
   summary: {
@@ -591,7 +572,6 @@ ctx.pulse = {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 30)
     .map(([capability, servers]) => ({ capability, servers })),
-  demand_signals: demandSignals,
   curator_agenda: [
     ...(health ? [{
       id: "recheck-failing-checks",
@@ -609,7 +589,7 @@ ctx.pulse = {
       id: "fill-thin-categories",
       priority: "weekly",
       evidence: thinCategories,
-      action: "Use search and no-result demand to decide whether these categories need more verified entries or clearer setup notes.",
+      action: "Check the setup notes and source coverage for these categories.",
     },
     {
       id: "expand-hosted-coverage",
@@ -642,8 +622,6 @@ ctx.pulse = {
   ],
   operations: {
     github_repo: `https://github.com/${site.github_repo}`,
-    posthog_dashboard: "https://us.posthog.com/project/292112/dashboard/1772277",
-    cloudflare_pages: "mcp-film",
   },
 };
 ctx.clientProfiles = T.clientProfilesFor(ctx);
@@ -966,13 +944,17 @@ write("_worker.js", edgeWorker);
 write("assets/styles.css", fs.readFileSync(path.join(ROOT, "src/styles.css"), "utf8"));
 write("assets/app.js", fs.readFileSync(path.join(ROOT, "src/app.js"), "utf8")
   .replace("// __MCPFILM_RECOMMEND_SCORE__", () => recommendScoreInline));
-for (const f of fs.readdirSync(path.join(ROOT, "public"))) {
-  fs.copyFileSync(path.join(ROOT, "public", f), path.join(DIST, "assets", f));
+// Publish known site assets only, including when building from a developer checkout.
+for (const f of ["favicon.svg", "geist-latin.woff2", "geist-mono-latin.woff2", "icon-512.png", "og.png"]) {
+  const asset = path.join(ROOT, "public", f);
+  if (!fs.lstatSync(asset).isFile()) throw new Error("Expected a regular site asset");
+  fs.copyFileSync(asset, path.join(DIST, "assets", f));
 }
 if (fs.existsSync(logosDir)) {
   fs.mkdirSync(path.join(DIST, "assets/logos"), { recursive: true });
-  for (const f of fs.readdirSync(logosDir)) {
-    if (f.endsWith(".png")) fs.copyFileSync(path.join(logosDir, f), path.join(DIST, "assets/logos", f));
+  for (const slug of logos) {
+    const f = slug + ".png";
+    fs.copyFileSync(path.join(logosDir, f), path.join(DIST, "assets/logos", f));
   }
 }
 

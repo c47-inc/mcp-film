@@ -6,7 +6,7 @@ const smoke = encodeURIComponent(stamp.replace(/[-:.TZ]/g, "").slice(0, 14));
 const base = process.env.MCPFILM_MONITOR_BASE || "https://mcp.film";
 const wwwBase = process.env.MCPFILM_MONITOR_WWW || "https://www.mcp.film";
 const pagesBase = process.env.MCPFILM_MONITOR_PAGES || "https://mcp-film.pages.dev";
-const posthogProject = process.env.POSTHOG_PROJECT_ID || "292112";
+const posthogProject = process.env.POSTHOG_PROJECT_ID?.trim();
 const posthogHost = process.env.POSTHOG_HOST || "https://us.posthog.com";
 const posthogKey = process.env.POSTHOG_API_KEY || "";
 
@@ -71,7 +71,7 @@ const checks = [
       const pkg = body.packages?.find((p) => p.registryType === "npm");
       if (!pkg) return "no npm package in server card";
       const res = await fetch(`https://registry.npmjs.org/${pkg.identifier}/${pkg.version}`);
-      return res.ok ? null : `npm ${pkg.identifier}@${pkg.version} is not published (${res.status})`;
+      return res.ok ? null : `npm version check failed (${res.status})`;
     },
   },
   {
@@ -326,9 +326,7 @@ for (const row of rows) {
 console.log("");
 
 if (failures.some((row) => row.wafSensitive)) {
-  console.log("Agent-readable routes are being blocked by Cloudflare security before the client receives them.");
-  console.log("Depending on the Cloudflare product, some blocked probes may be invisible to PostHog, while others may be recorded with the Pages worker's pre-block status.");
-  console.log("Add the narrow WAF Skip/Allow rule documented in docs/SETUP.md and docs/ANALYTICS.md.");
+  console.log("Check the affected routes and status codes. For access errors, see the troubleshooting steps in docs/SETUP.md.");
   console.log("");
 }
 
@@ -361,19 +359,16 @@ async function runHttpCheck(check) {
     const ms = Date.now() - started;
     let detail = `${ms}ms`;
 
-    if (res.headers.get("server")) detail += `, server=${res.headers.get("server")}`;
-    if (res.headers.get("cf-ray")) detail += `, cf-ray=${res.headers.get("cf-ray")}`;
-    if (res.headers.get("location")) detail += `, location=${res.headers.get("location")}`;
-
+    // This summary can become a public issue. Keep headers, bodies and errors private.
     let ok = check.expect(res.status);
     if (ok && check.validateJson && res.status >= 200 && res.status < 300) {
       try {
         const body = await res.json();
         ok = Boolean(check.validateJson(body));
         detail += ok ? ", JSON valid" : ", JSON shape invalid";
-      } catch (error) {
+      } catch {
         ok = false;
-        detail += `, JSON parse failed: ${error.message}`;
+        detail += ", JSON parse failed";
       }
     } else if (ok && check.validateJson) {
       detail += ", redirect accepted without JSON parse";
@@ -389,9 +384,9 @@ async function runHttpCheck(check) {
         const problem = await check.validateJsonAsync(await res.json());
         ok = !problem;
         detail += ok ? ", version published" : `, ${problem}`;
-      } catch (error) {
+      } catch {
         ok = false;
-        detail += `, check failed: ${error.message}`;
+        detail += ", check failed";
       }
     }
 
@@ -425,58 +420,52 @@ async function runHttpCheck(check) {
       detail,
       wafSensitive: check.wafSensitive,
     };
-  } catch (error) {
+  } catch {
     return {
       name: check.name,
       result: "FAIL",
       status: "network",
-      detail: error.message,
+      detail: "request failed",
       wafSensitive: check.wafSensitive,
     };
   }
 }
 
 async function runPosthogCheck() {
-  if (!posthogKey) {
-    return {
-      name: "PostHog edge ingestion",
-      result: "WARN",
-      status: "skipped",
-      detail: "POSTHOG_API_KEY is not configured for this monitor",
-    };
+  const name = "PostHog edge ingestion";
+  if (!posthogKey || !posthogProject) {
+    return { name, result: "WARN", status: "skipped", detail: "Set POSTHOG_API_KEY and POSTHOG_PROJECT_ID to enable this check" };
   }
 
+  // Ask only whether ingestion is working. Never retrieve traffic counts or event data.
   const query = `
-    SELECT count() AS events
+    SELECT 1
     FROM events
     WHERE event = 'mcpfilm_edge_request'
       AND timestamp >= now() - INTERVAL 30 MINUTE
+    LIMIT 1
   `;
 
   try {
-    const res = await fetch(`${posthogHost}/api/projects/${posthogProject}/query/`, {
+    const res = await fetch(`${posthogHost}/api/projects/${encodeURIComponent(posthogProject)}/query/`, {
       method: "POST",
+      redirect: "error",
       headers: {
         authorization: `Bearer ${posthogKey}`,
         "content-type": "application/json",
       },
       body: JSON.stringify({ query: { kind: "HogQLQuery", query } }),
     });
-    const body = await res.json();
-    const count = Number(body.results?.[0]?.[0] ?? body.results?.[0]?.events ?? 0);
+    const body = res.ok ? await res.json() : null;
+    const received = Array.isArray(body?.results) && body.results.length > 0;
     return {
-      name: "PostHog edge ingestion",
-      result: count > 0 ? "PASS" : "WARN",
+      name,
+      result: received ? "PASS" : "WARN",
       status: String(res.status),
-      detail: `${count} mcpfilm_edge_request events in the last 30 minutes`,
+      detail: received ? "ingestion confirmed" : "ingestion unconfirmed",
     };
-  } catch (error) {
-    return {
-      name: "PostHog edge ingestion",
-      result: "WARN",
-      status: "query",
-      detail: error.message,
-    };
+  } catch {
+    return { name, result: "WARN", status: "query", detail: "ingestion unconfirmed" };
   }
 }
 

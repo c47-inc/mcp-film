@@ -46,7 +46,7 @@
   const headSearch = document.querySelector(".head-search");
   headSearch?.addEventListener("submit", () => {
     ph("mcpfilm_search_submit", {
-      query: (headSearch.elements.q.value || "").trim().slice(0, 100),
+      query_len: (headSearch.elements.q.value || "").trim().length,
       page: document.body.dataset.page,
       path: location.pathname,
     });
@@ -136,7 +136,7 @@
       search.value = heroQ.value;
       applyFilter();
       ph("mcpfilm_search_submit", {
-        query: heroQ.value.trim().slice(0, 100),
+        query_len: heroQ.value.trim().length,
         page: document.body.dataset.page,
         path: location.pathname,
         placement: "hero",
@@ -156,7 +156,6 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       const props = {
-        query: q,
         query_len: q.length,
         results,
         category,
@@ -253,7 +252,6 @@
         label: copyLabel,
         page: document.body.dataset.page,
         path: location.pathname,
-        snippet: code.slice(0, 60),
       };
       if (await writeClipboard(code)) {
         btn.textContent = "Copied";
@@ -283,12 +281,19 @@
     fb.querySelector(".feedback-send")?.addEventListener("click", () => {
       const text = fb.querySelector("textarea")?.value.trim();
       if (!text) return;
-      ph("mcpfilm_feedback", {
-        slug: document.querySelector(".server")?.dataset.slug,
-        text: text.slice(0, 2000),
-      });
-      fb.querySelector("textarea").value = "";
-      fb.querySelector(".feedback-done").hidden = false;
+      const status = fb.querySelector(".feedback-done");
+      // The loader's array stub can queue calls indefinitely if the SDK is blocked.
+      const sdk = window.posthog;
+      let queued = false;
+      try {
+        queued = !Array.isArray(sdk) && Boolean(sdk?.capture?.("mcpfilm_feedback", {
+          slug: document.querySelector(".server")?.dataset.slug,
+          text,
+        }));
+      } catch { /* Preserve the draft if the transport is unavailable. */ }
+      if (queued) fb.querySelector("textarea").value = "";
+      status.textContent = queued ? "Feedback queued. Thank you." : "Feedback is unavailable. Your text is still here to copy.";
+      status.hidden = false;
     });
   }
 
@@ -387,14 +392,14 @@
       // once the brief has settled, and never twice for the same text.
       let routeTrackTimer;
       let lastRoutedBrief = "";
-      const trackRoute = (props, track) => {
+      const trackRoute = (brief, props, track) => {
         if (track) {
-          lastRoutedBrief = props.brief;
+          lastRoutedBrief = brief;
           ph("mcpfilm_brief_route", props);
         } else if (props.source === "typing") {
           routeTrackTimer = setTimeout(() => {
-            if (props.brief === lastRoutedBrief) return;
-            lastRoutedBrief = props.brief;
+            if (brief === lastRoutedBrief) return;
+            lastRoutedBrief = brief;
             ph("mcpfilm_brief_route", props);
           }, 800);
         }
@@ -410,19 +415,16 @@
           return;
         }
 
-        const terms = wordsFor(clean);
         const ranked = scoreRecommendations(routerData.recommendations || [], clean, hostedOnly);
         const top = ranked[0];
         if (!top) {
           const empty = node("p", "agent-hint", "No route in the directory matches this brief. Try a capability such as text-to-video in the ");
           empty.append(link("directory", "/#directory"), " or browse ", link("playbooks", "/playbooks/"), ".");
           results.replaceChildren(empty);
-          trackRoute({
+          trackRoute(clean, {
             source,
             hosted_only: hostedOnly,
             brief_len: clean.length,
-            brief_terms: terms.slice(0, 8),
-            brief: clean.slice(0, 200),
             top_recommendation: null,
             top_score: 0,
             no_match: true,
@@ -501,12 +503,10 @@
 
         results.replaceChildren(shell);
 
-        trackRoute({
+        trackRoute(clean, {
           source,
           hosted_only: hostedOnly,
           brief_len: clean.length,
-          brief_terms: terms.slice(0, 8),
-          brief: clean.slice(0, 200),
           top_recommendation: top.id,
           top_score: ranked[0]?._score ?? 0,
           top_playbook: playbook?.id || null,
@@ -699,7 +699,7 @@
         ph("mcpfilm_sponsor_impression", {
           sponsor: a.dataset.sponsor || document.body.dataset.sponsor || "sponsor",
           placement: a.dataset.sponsorPlacement || "host-match",
-          to: a.dataset.sponsorDestination || a.href,
+          to: normalizedHost(a.dataset.sponsorDestination || a.href),
           page: document.body.dataset.page,
           path: location.pathname,
           source_slug: currentServer?.slug || null,
@@ -731,7 +731,7 @@
       ph("mcpfilm_sponsor_click", {
         sponsor: sponsor || document.body.dataset.sponsor || "sponsor",
         placement: a.dataset.sponsorPlacement || "host-match",
-        to,
+        to: linkHost,
         from,
         trigger,
         page: document.body.dataset.page,
@@ -739,7 +739,7 @@
         label: (a.textContent || "").trim().slice(0, 80),
       });
     }
-    ph("mcpfilm_outbound", { to, from, trigger });
+    ph("mcpfilm_outbound", { to: linkHost, from, trigger });
     externalIntentAt.set(a, Date.now());
   };
 
