@@ -24,9 +24,9 @@ welcome from humans and agents alike.
   node build.mjs --validate-only
   ```
 
-  CI runs the same validation. PRs that touch only `data/` and pass validation
-  can be auto-merged by the gate workflow once labeled `auto-data` by a
-  maintainer.
+  CI uses the base branch's checks to validate proposed catalog data.
+  A maintainer reviews the evidence before merging. Labels grant no write
+  access.
 
 ## Ground rules
 
@@ -56,9 +56,11 @@ To check a proposed commit message, pass its full text by file or stdin.
 Run `node scripts/install-public-checks.mjs` to check both automatically
 before a commit. The installer copies the reviewed scanner into the repository's
 Git hooks directory. It leaves custom hooks untouched. The hooks apply to
-linked worktrees and stay pinned when switching branches. To uninstall or
-refresh, remove only the installed `pre-commit`, `commit-msg` and
-`mcp-film-check.mjs` files in that directory after inspecting them.
+linked worktrees and stay pinned when switching branches. Review the new
+scanner before running `node scripts/install-public-checks.mjs --refresh`.
+This accepts only the known previous scanner and unmodified hooks. To
+uninstall, inspect and remove only the installed `pre-commit`, `commit-msg`
+and `mcp-film-check.mjs` files in that directory.
 
 ```sh
 node scripts/check-public.mjs --staged

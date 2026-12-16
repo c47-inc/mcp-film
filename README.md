@@ -36,26 +36,13 @@ It is built **agents-first**:
 | The directory **as an MCP server** | `npx -y mcp-film` (`packages/mcp-server/`) |
 | JSON-LD (`SoftwareApplication`, `ItemList`) | embedded in every page, server-rendered |
 
-## How it runs itself
+## How the directory stays current
 
-```
-              ┌────────────────────────────────────────────────┐
-              │                data/ (the product)             │
-              └───────▲────────────────────────────────────────┘
-   daily: re-verify   │
-   links, hunt new    │
-   servers            │
-        ┌─────────────┴──┐
-        │ curator.yml    │
-        │ (Claude agent) │
-        └─────────────┬──┘
-                      │
-                      ▼
-              PRs labeled `auto-data` ──► auto-merge.yml
-              (merges ONLY if every changed file is in data/
-               and validation passes) ──► deploy.yml ──► Cloudflare Pages
-                                                     └──► GitHub Pages fallback
-```
+The daily curator flags stale listings, repeated failures and new projects
+for review. Catalog pull requests run read-only checks against the base
+branch. The daily endpoint probe can merge its own tested health snapshot.
+Deployments build and check the site before publishing to Cloudflare Pages
+and the GitHub Pages fallback.
 
 Feedback typed on a server page is captured as a PostHog event for a
 maintainer to read; nothing is folded into the rankings automatically. Rankings

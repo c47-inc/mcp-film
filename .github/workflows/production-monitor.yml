@@ -1,13 +1,10 @@
-name: Production Monitor
+name: Production Monitor (manual)
 
 on:
-  schedule:
-    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: production-monitor
@@ -15,56 +12,25 @@ concurrency:
 
 jobs:
   monitor:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Run production monitor
-        id: smoke
+      # Keep diagnostics local. A failing run alerts maintainers through Actions.
+      # Never attach a report to the public summary or create issues from it.
+      - name: Check production
         env:
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
         run: |
-          set +e
-          node scripts/monitor-production.mjs > monitor-summary.md
-          status=$?
-          set -e
-          echo "status=$status" >> "$GITHUB_OUTPUT"
-          cat monitor-summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Alert on monitor failure
-        if: steps.smoke.outputs.status != '0'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          {
-            echo "Production monitor failed: $url"
-            echo
-            echo "For access errors, see the troubleshooting steps in docs/SETUP.md."
-          } > issue-body.md
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "Production monitor mcp.film agent access in:title" --json number -q '.[0].number' || true)
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file issue-body.md
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Production monitor: mcp.film agent access" \
-              --label automation-failure \
-              --body-file issue-body.md \
-            || gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Production monitor: mcp.film agent access" \
-              --body-file issue-body.md
+          if ! node scripts/monitor-production.mjs >/dev/null 2>&1; then
+            echo "::error::Production check failed. Run the monitor locally for details."
+            exit 1
           fi
-          exit 1
-      - name: Close recovered monitor alert
-        if: steps.smoke.outputs.status == '0'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "Production monitor mcp.film agent access in:title" --json number -q '.[0].number' || true)
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Production monitor recovered in ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}."
-            gh issue close "$existing" --repo "$GITHUB_REPOSITORY"
-          fi
+          echo "Required production checks passed." >> "$GITHUB_STEP_SUMMARY"

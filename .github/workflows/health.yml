@@ -4,9 +4,8 @@
 # headline. The probe never changes a listing's status — 3+ consecutive failures only put
 # the listing on the curator agenda (/api/pulse.json).
 #
-# main requires a PR, and PRs opened with GITHUB_TOKEN do not trigger auto-merge.yml, so this
-# workflow merges its own PR — only when the PR's diff is exactly data/health.json and
-# `npm test` passes — then dispatches deploy.yml (GITHUB_TOKEN merges do not fire `push`).
+# Only this workflow may merge its own tested health snapshot. Other catalog
+# changes go through review. Dispatch deployment after the checked merge.
 name: Endpoint health (daily)
 
 on:
@@ -26,91 +25,103 @@ concurrency:
 
 jobs:
   probe:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TITLE: Refresh endpoint and package health
+      BODY: The daily probe updated data/health.json. Validation and tests passed.
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
 
-      # Exits non-zero (and writes nothing) if more than half the catalogue looks unreachable:
-      # that is the runner's network, not 50 vendors dying at once.
+      # An outage fails the check without writing a snapshot. The probe and test
+      # suite can see untrusted data, so their diagnostics stay out of Actions.
       - name: Probe endpoints and packages
-        run: node scripts/probe-endpoints.mjs
-
-      - name: Detect change
-        id: diff
         run: |
-          other=$(git status --porcelain | grep -v ' data/health.json$' || true)
-          if [ -n "$other" ]; then
-            echo "::error::the probe touched files other than data/health.json"
-            echo "$other"
+          if ! node scripts/probe-endpoints.mjs >/dev/null 2>&1; then
+            echo "::error::Health checks failed. Reproduce locally with --dry-run."
             exit 1
           fi
-          if [ -n "$(git status --porcelain -- data/health.json)" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "data/health.json unchanged; nothing to land." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the exact staged update
+        id: diff
+        run: |
+          set -euo pipefail
+          changes=$(git status --porcelain=v1 --untracked-files=all)
+          if [[ -z "$changes" ]]; then
+            echo "No health update needed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          if [[ "$changes" != " M data/health.json" || ! -f data/health.json || -L data/health.json ]]; then
+            echo "::error::Expected only a regular file update to data/health.json."
+            exit 1
+          fi
+          git add -- data/health.json
+          node scripts/check-public.mjs --staged
+          printf '%s\n\n%s\n' "$TITLE" "$BODY" | node scripts/check-public.mjs --message -
+          tree=$(git write-tree)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
 
-      # The same gate deploy.yml runs. It regenerates the tracked MCP snapshots; only
-      # data/health.json is committed below.
-      - name: Validate, build and test
-        if: steps.diff.outputs.changed == 'true'
-        run: npm test
+      # Tests regenerate tracked snapshots. Leave those changes unstaged.
+      - name: Validate, test and commit only the reviewed tree
+        if: steps.diff.outputs.tree != ''
+        env:
+          CHECKED_TREE: ${{ steps.diff.outputs.tree }}
+        run: |
+          set -euo pipefail
+          if ! npm test >/dev/null 2>&1; then
+            echo "::error::Health update failed validation. Run npm test locally."
+            exit 1
+          fi
+          git diff --quiet -- data/health.json
+          [[ "$(git write-tree)" == "$CHECKED_TREE" ]] || exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "$TITLE" -m "$BODY"
+          [[ "$(git rev-parse HEAD^{tree})" == "$CHECKED_TREE" ]] || exit 1
+          [[ "$(git rev-parse HEAD^)" == "$GITHUB_SHA" ]] || exit 1
+          git log -1 --format=%B | node scripts/check-public.mjs --message -
 
-      - name: Open PR, check its diff, merge, deploy
-        if: steps.diff.outputs.changed == 'true'
+      - name: Publish and merge the checked commit
+        if: steps.diff.outputs.tree != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          date=$(date -u +%Y-%m-%d)
-          branch="health/$date"
-          summary=$(node -p "const s=require('./data/health.json').summary; \`\${s.answered} of \${s.endpoints} hosted endpoints answered (ok \${s.ok}, auth_required \${s.auth_required}, handshake_only \${s.handshake_only}, error \${s.error}, unreachable \${s.unreachable}; \${s.failing_3_or_more} failing 3+ checks in a row). Packages: \${s.packages_found} of \${s.packages} found, \${s.packages_missing} missing, \${s.packages_unknown} lookups failed.\`")
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git add data/health.json
-          git commit -m "Endpoint health: $date" -m "$summary"
-          git push --force origin "$branch"
-          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number -q '.[0].number')
-          if [ -z "$pr" ]; then
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-              --title "Endpoint health: $date" \
-              --body "Daily machine check from \`scripts/probe-endpoints.mjs\` (no LLM, no credentials, tools never called).
-
-          $summary
-
-          This workflow merges the PR itself when the diff is exactly \`data/health.json\` and \`npm test\` passes. Listings failing 3+ checks in a row appear on the pulse curator agenda; their status is never changed automatically."
-            pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number -q '.[0].number')
-          fi
-          files=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json files -q '.files[].path')
-          if [ "$files" != "data/health.json" ]; then
-            echo "::error::PR #$pr changes more than data/health.json; leaving it for a human:"
-            echo "$files"
-            exit 1
-          fi
-          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          set -euo pipefail
+          # Keep API diagnostics and remote branch metadata out of public logs.
+          exec >/dev/null 2>&1
+          head=$(git rev-parse HEAD)
+          branch="health/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$base" == "$GITHUB_SHA" ]] || exit 1
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "$head:refs/heads/$branch"
+          pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "$TITLE" --body "$BODY")
+          gh pr view "$pr" --repo "$GITHUB_REPOSITORY" \
+            --json baseRefName,baseRefOid,headRefOid,isCrossRepository,changedFiles,files |
+            jq -e --arg head "$head" --arg base "$base" '
+              .baseRefName == "main" and .baseRefOid == $base and .headRefOid == $head and
+              .isCrossRepository == false and .changedFiles == 1 and [.files[].path] == ["data/health.json"]'
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
+            --match-head-commit "$head" --subject "$TITLE" --body "$BODY"
           gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
-          echo "Merged #$pr and dispatched deploy. $summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "Health update merged and deployment requested." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Alert on failure
+      - name: Open a single alert on failure
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label automation-failure --state open --search "${{ github.workflow }}" --json number -q '.[0].number' || true)
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again: $url"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Automation failure: ${{ github.workflow }}" \
-              --label automation-failure \
-              --body "A scheduled/triggered run failed: $url
-
-          Likely causes: the runner's network (the probe refuses to write when most endpoints look unreachable), npm test failing on the new data/health.json, or the merge being blocked by branch protection. The site keeps serving the last merged health data; evidence levels decay to package/docs after 7 days without a fresh check." \
-            || gh issue create --repo "$GITHUB_REPOSITORY" --title "Automation failure: ${{ github.workflow }}" --body "Run failed: $url"
+          set -euo pipefail
+          exec >/dev/null 2>&1
+          title="Automation failure: Endpoint health (daily)"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author 'github-actions[bot]' \
+            --json number,title --limit 100 | jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label automation-failure \
+              --body "Health job failed. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           fi

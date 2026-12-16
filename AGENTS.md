@@ -27,13 +27,14 @@ before anything is listed.
   hand-edit them. The directory logic lives in `core.mjs`, which build.mjs
   also splices into the edge worker to serve the same tools hosted at
   `mcp.film/mcp` (streamable HTTP, stateless).
-- `.github/workflows/` — the autonomy loop:
-  - `curator.yml` (daily) re-verifies the stalest entries + discovers new servers
-  - `auto-merge.yml` merges agent PRs **only if every changed file is under
-    `data/`** and validation passes, then triggers deploy
-  - `health.yml` (daily) runs `scripts/probe-endpoints.mjs` and lands a PR that
-    changes only `data/health.json` (it merges its own PR after `npm test`,
-    because GITHUB_TOKEN PRs do not trigger `auto-merge.yml`)
+- `.github/workflows/` — scheduled checks and publication
+  - `curator.yml` and `production-monitor.yml` are manual fallbacks for
+    checks scheduled outside GitHub. Keep them free of cron triggers.
+    Curator results are leads. A maintainer verifies the primary sources.
+  - `auto-merge.yml` is a read-only catalog check despite the legacy name.
+    A label or passing test never grants merge permission.
+  - `health.yml` (daily) runs `scripts/probe-endpoints.mjs` and can merge only
+    its tested change to `data/health.json` with fixed public metadata.
   - `deploy.yml` builds and publishes to Cloudflare Pages when its token secret
     exists, and to GitHub Pages as the fallback
 
@@ -44,14 +45,12 @@ before anything is listed.
 
 ## Hard rules
 
-1. **Scheduled agents in GitHub Actions change `data/` only.** Code, templates,
-   styles, and workflows are changed by humans or in interactive sessions a
-   human started. One exception, granted by the owner on 2026-12-03: the daily
-   upkeep run (a scheduled session on the owner's machine, not a workflow) may
-   change and merge code, templates, styles, scripts and docs once `npm test`
-   passes. It still leaves these to the owner: `.github/workflows/`, version
-   bumps to `packages/mcp-server/package.json` (they publish a release), how
-   Martini is ranked or described, and code from outside contributors.
+1. **Limit unattended changes.** The health probe is the only scheduled
+   GitHub workflow that commits. Other unattended maintenance may correct a
+   single verified fact in one existing listing under a narrower local policy.
+   Skip speculative, duplicate, cosmetic and date-only changes. Leave code,
+   workflows, releases, ranking, sponsorship and new listings for review.
+   Never mix a scheduled update with someone else's work.
 2. **Never invent.** Every URL, install command, star count, and claim must come
    from a primary source you actually checked (repo, npm/PyPI, vendor docs). If
    you can't verify something, write `null` and say why in `notes`.

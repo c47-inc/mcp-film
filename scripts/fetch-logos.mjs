@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Downloads vendor logos for registry entries as GitHub org/user avatars
- * into data/logos/<slug>.png (128px). Logos live under data/ so the
- * agents' data-only auto-merge gate covers them.
+ * into data/logos/<slug>.png (128px). Review downloaded files before staging them.
  *
  * Policy: official servers get the platform's brand org; community servers
  * get the maintainer's avatar, unless the underlying service brand is the
