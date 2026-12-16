@@ -1,4 +1,4 @@
-import { DESCRIPTION_MAX, authLabel, catById, claudeCodeCmd, cmdLike, esc, isInactive, nice, serverDescription, statusBlurb, statusLabel } from "./_shared.mjs";
+import { DESCRIPTION_MAX, KEY_URL_RE, authLabel, catById, claudeCodeCmd, cmdLike, esc, isInactive, nice, remoteTransport, serverDescription, statusBlurb, statusLabel } from "./_shared.mjs";
 import { factsFor } from "./_health.mjs";
 
 // Search and answer engines mostly reach a server page through a navigational query:
@@ -36,12 +36,13 @@ export const serverMetaDescription = (s) => {
 const code = (c) => `<code class="mono">${esc(c)}</code>`;
 
 const keyAnswer = (s) => {
-  const where = s.auth?.key_url && /^https:\/\//.test(s.auth.key_url) ? s.auth.key_url : null;
+  // The Auth section carries the full instructions. Only the leading URL is a link.
+  const where = KEY_URL_RE.exec(s.auth?.key_url)?.[1];
   switch (s.auth?.type) {
     case "oauth":
       return {
-        html: `No key to paste: it uses OAuth. Your MCP client opens a sign-in page the first time it connects${where ? ` (<a href="${esc(where)}" rel="noopener">account or sign-in details</a>)` : ""}.`,
-        text: `No key to paste: it uses OAuth. Your MCP client opens a sign-in page the first time it connects${where ? ` (${where})` : ""}.`,
+        html: `It uses OAuth. Follow the sign-in instructions in your MCP client${where ? ` (<a href="${esc(where)}" rel="noopener">account or sign-in details</a>)` : ""}.`,
+        text: `It uses OAuth. Follow the sign-in instructions in your MCP client${where ? ` (${where})` : ""}.`,
       };
     case "api_key":
       return {
@@ -74,10 +75,11 @@ export const serverFaq = (ctx, s) => {
   if (url) {
     const headers = s.install?.remote_headers ?? [];
     const extra = headers.length ? ` Send ${headers.join(", ")} with each request.` : "";
+    const details = `is a hosted MCP endpoint over ${remoteTransport(s)} (${authLabel(s)}).${extra}`;
     items.push({
       q: `What is the ${n} server URL?`,
-      html: `${code(url)}, a hosted MCP endpoint over streamable HTTP. Auth: ${esc(authLabel(s))}.${esc(extra)}`,
-      text: `${url}, a hosted MCP endpoint over streamable HTTP. Auth: ${authLabel(s)}.${extra}`,
+      html: `${code(url)} ${esc(details)}`,
+      text: `${url} ${details}`,
     });
   } else if (s.install?.stdio_command) {
     const c = s.install.stdio_command;

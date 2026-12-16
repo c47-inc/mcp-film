@@ -1,4 +1,4 @@
-import { breadcrumbLd, browseSort, card, esc, isInactive, layout, statusLabel } from "./_shared.mjs";
+import { breadcrumbLd, browseSort, card, esc, isInactive, layout, searchStatus, statusLabel } from "./_shared.mjs";
 
 // ----------------------------------------------------------------- category
 // Official → hosted → name is a browsing tie-breaker; the editorial pick is start_here, and
@@ -28,14 +28,6 @@ export const renderCategory = (ctx, cat) => {
   <p class="agent-hint"><strong>Agent hint:</strong> ${esc(cat.agent_hint)}</p>
 </section>
 
-${pick ? `<section class="cat-section start-here" data-track-section="category-start-here:${esc(cat.id)}">
-  <div class="cat-head">
-    <h2 id="start-here">Start here</h2>
-    <p class="cat-blurb">${esc(cat.start_here_why)}</p>
-  </div>
-  <div class="grid grid-pairs">${card(ctx, pick, { highlight: "card-start-here" })}</div>
-</section>` : ""}
-
 <div class="cat-tools">
   <div class="search-wrap">
     <input id="search" type="search" placeholder="Search ${list.length} ${esc(cat.short ?? cat.name).toLowerCase()} servers" autocomplete="off" aria-label="Search ${esc(cat.name)} servers">
@@ -46,7 +38,15 @@ ${pick ? `<section class="cat-section start-here" data-track-section="category-s
     <button class="quick-filter" data-quick-filter="remote" aria-pressed="false">Hosted remote <span class="count">${remote}</span></button>
   </div>
 </div>
+${searchStatus(ctx)}
 <p class="no-results" id="no-results" hidden><span id="no-results-msg">Nothing in ${esc(cat.name)} matches that.</span> <button type="button" class="btn" id="clear-filters" hidden>Clear filters</button> <a href="/submit/" id="no-results-submit">Know a server we're missing? Submit it.</a></p>
+${pick ? `<section class="cat-section start-here" data-cat-section="${esc(cat.id)}" data-track-section="category-start-here:${esc(cat.id)}">
+  <div class="cat-head">
+    <h2 id="start-here">Start here</h2>
+    <p class="cat-blurb">${esc(cat.start_here_why)}</p>
+  </div>
+  <div class="grid grid-pairs">${card(ctx, pick, { highlight: "card-start-here" })}</div>
+</section>` : ""}
 <section class="cat-section" data-cat-section="${esc(cat.id)}" data-track-section="category:${esc(cat.id)}"><div class="grid">${rest.map((s) => card(ctx, s)).join("")}</div></section>
 <p class="backlink"><a href="/#directory">← Full directory</a></p>`;
   return layout(ctx, {

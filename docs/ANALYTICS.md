@@ -41,8 +41,8 @@ See [deployment setup](SETUP.md) for hosting and workflow configuration.
 | --- | --- |
 | `mcpfilm_pageview` | `path`, `page` |
 | `mcpfilm_search_submit` | `query_len`, `page`, `path`, `placement` |
-| `mcpfilm_search` | `query_len`, `results`, `category`, `quick`, `page`, `path` |
-| `mcpfilm_search_no_results` | Same fields as search, when no server matched. |
+| `mcpfilm_search` | `query_len`, server `results`, `guide_match`, `category`, `quick`, `page`, `path` |
+| `mcpfilm_search_no_results` | Same fields as search, when neither a server nor a guide matched. |
 | `mcpfilm_filter` | `category`, `quick`, `results` |
 | `mcpfilm_show_more` | `category`, `page`, `path` |
 | `mcpfilm_server_view` | `slug`, `category`, `official`, `remote`, `featured`, `pricing`, `is_martini`, `path` |
@@ -56,13 +56,21 @@ See [deployment setup](SETUP.md) for hosting and workflow configuration.
 | `mcpfilm_capability_server` | `slug`, `capability` |
 | `mcpfilm_brief_route` | `source`, `hosted_only`, `brief_len`, `top_recommendation`, `top_score`, `top_playbook`, `includes_martini`, `result_count` |
 | `mcpfilm_copy` | `slug`, `kind`, `method`, `label`, `page`, `path` |
+| `mcpfilm_copy_page` | `slug`, `page`, `path` on successful whole-page copies. No copied text or connection event. |
+| `mcpfilm_connect_open` | `slug`, `page`, `path` when the Connect dialog opens |
+| `mcpfilm_connect_action` | `slug`, `page`, `path`, `client`, `action` (link click `open` or successful `copy`) |
 | `mcpfilm_connect` | `slug`, `method`, `label`, `page`, `path` |
 | `mcpfilm_feedback` | `slug`, `text` |
 | `mcpfilm_sponsor_impression` | `sponsor`, `placement`, `to`, `page`, `path`, optional `source_slug`, `label` |
 | `mcpfilm_sponsor_click` | `sponsor`, `placement`, `to`, `from`, `trigger`, `page`, optional `source_slug`, `label` |
 | `mcpfilm_outbound` | `to` (host only), `from`, `trigger` |
 
-Copying setup instructions cannot confirm a successful connection.
+Connect measures setup intent. A link click cannot confirm an app opened or a
+server connected. Copying a command, URL or config in the dialog also emits
+`mcpfilm_copy` and `mcpfilm_connect` with `source=connect_dialog` and no snippet.
+Count distinct visitors across these events. A setup prompt or whole-page copy
+does not count as a config copy. Clipboard requests for Markdown carry
+`X-MCPFilm-Copy: page` so the edge worker excludes them from agent traffic.
 
 ## Edge events
 

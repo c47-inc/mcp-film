@@ -1,0 +1,96 @@
+[
+  {
+    "id": "what-is-mcp",
+    "lang": "en",
+    "title": "What is MCP for filmmaking?",
+    "description": "See how an AI assistant uses an MCP server to read an edit or request a shot. Follow a diagram and check your first connection without paying for a render.",
+    "answer": "MCP stands for Model Context Protocol. It gives an AI app a standard way to ask other software what it can do and to call those tools. In an edit bay, that might mean asking your assistant how long the open sequence runs and getting an answer from the editor itself.",
+    "need": "An AI app that supports MCP, a compatible server and a test project you can discard. You can follow the diagram before installing anything.",
+    "flow": [
+      { "label": "You", "detail": "How long is this cut?" },
+      { "label": "AI app", "detail": "Its MCP client requests the sequence." },
+      { "label": "MCP server", "detail": "The bridge reads the editor." },
+      { "label": "Result", "detail": "The assistant reports the frame count." }
+    ],
+    "steps": [
+      { "title": "Pick one question the editor can answer", "text": "Start with the name and length of a timeline. A convincing description of the cut proves very little. A frame count you can compare with your own screen gives you a test." },
+      { "title": "Choose where the tool runs", "text": "A local server can talk to an app on your computer. A hosted server runs elsewhere and may require sign-in or an API key. Check whether the client can start a local command or needs a remote URL. Confirm where your media goes before sharing any footage." },
+      { "title": "Connect the right server", "text": "The mcp.film server searches this directory and explains setup. To inspect a timeline, connect the editor’s own server as well. Use the client instructions on its listing and keep credentials in the client." },
+      { "title": "Ask for a read before an edit", "text": "Have the assistant list the available tools, identify one that reads the sequence and ask before using it. If the list contains only directory searches and guides, the editor is still missing." }
+    ],
+    "prompt": "List the MCP servers available here. Which one can read a timeline? Name the tool and wait for my approval. Then inspect only my test project and return the sequence name and frame count. If you cannot read it, say what is missing. Do not edit, upload, render or buy anything.",
+    "check": "Compare the returned name and frame count with the test timeline. If the name is wrong, stop. Check which project the server opened before granting write access.",
+    "links": [
+      { "path": "/guides/video-with-claude/", "label": "Try a demo timeline in Claude Code" },
+      { "path": "/guides/video-with-chatgpt/", "label": "Start in ChatGPT" },
+      { "path": "/clients/", "label": "Check which connections your client accepts" },
+      { "path": "/glossary/", "label": "Look up stdio, OAuth and other setup terms" }
+    ],
+    "sources": [
+      { "url": "https://modelcontextprotocol.io/docs/getting-started/intro", "label": "Model Context Protocol introduction" },
+      { "url": "https://modelcontextprotocol.io/docs/learn/architecture", "label": "MCP clients, servers and transports" }
+    ]
+  },
+  {
+    "id": "make-a-film",
+    "lang": "en",
+    "title": "How do I make a short film with AI agents and MCP?",
+    "description": "Plan, shoot and edit a 15-second film with an AI assistant. Use three shots, one sound cue and a rough cut to decide what to generate or reshoot.",
+    "answer": "Start by asking an assistant for a timed shot list. Give one connected tool a single shot to make, cut it against placeholders, then finish only the shots that survive the edit. For a first film, try telling a story in 15 seconds with no dialogue.",
+    "need": "A phone or a video generator, a timeline editor and three scratch frames. You can film the example yourself and spend no generation credits.",
+    "flow": [
+      { "label": "0–4 s", "detail": "A wet umbrella leans by the door." },
+      { "label": "4–9 s", "detail": "A hand sets out two cups." },
+      { "label": "9–15 s", "detail": "The bell rings. One cup goes back." }
+    ],
+    "steps": [
+      { "title": "Write the change in one sentence", "text": "Someone expects company, then changes their mind. Ask your agent to name one visible action per shot. Give the umbrella, the cups and the bell a job in the story. Cut any extra explanation." },
+      { "title": "Build the cheapest possible cut", "text": "Use a still for each shot. Hold them for four, five and six seconds. Put the bell just before the hand reaches for the second cup. Play it through. Move the cue until the hand seems to react to the sound." },
+      { "title": "Prove the difficult shot first", "text": "Film or generate the last shot. Keep the camera locked and the cup handles facing the same direction as in the middle shot. If you use a paid tool, review the reference rights, inputs and price before a single test. If the hand changes shape, cut to the empty place setting after the bell." },
+      { "title": "Replace the stills and keep the timing", "text": "Give each take a shot number and a version. Ask the agent to propose in and out points and list the files it intends to use. Approve the selection before it edits a duplicate timeline. Keep enough room tone to cover both cuts." },
+      { "title": "Watch once with the sound off", "text": "Does the number of cups tell the story? Turn the sound back on and watch whether the bell lands before the decision. Export a review copy and open the file outside the editor." }
+    ],
+    "prompt": "Plan a 15-second film about a visitor who arrives too late. Use a wet umbrella, two cups and a doorbell. Give me three shot rows with in time, out time, framing, one action, continuity notes and sound. Total exactly 15 seconds. Use placeholders first. List the connected tools you could use and stop before calling one.",
+    "check": "A viewer should notice that the second cup disappears and hear what triggered the decision. If they miss the gesture, hold the last image longer and shorten the opening by the same amount.",
+    "links": [
+      { "path": "/recommendations/short-film/", "label": "Choose tools for a short film" },
+      { "path": "/guides/storyboard/", "label": "Draw the three shots before shooting" },
+      { "path": "/playbooks/local-edit-bay/", "label": "Cut with a local editing setup" },
+      { "path": "/guides/product-launch-video/", "label": "Adapt the structure to a product demo" }
+    ],
+    "sources": [
+      { "url": "https://blog.google/innovation-and-ai/products/flow-video-tips/", "label": "Google’s production notes on shot coverage and reference frames" },
+      { "url": "https://github.com/storytold/filmcraft/blob/v0.21.1/docs/agents.md", "label": "FilmCraft agent guide for inspecting and previewing a timeline" }
+    ]
+  },
+  {
+    "id": "storyboard",
+    "lang": "en",
+    "title": "How do I storyboard a video with AI and keep shots consistent?",
+    "description": "Build a four-panel storyboard in chat, lock screen direction and prop details, then test the cut with stills before generating motion.",
+    "answer": "Give the assistant one reference frame and a short list of details that must survive every cut. Ask for a numbered storyboard with the opening and closing action in each panel. Play the panels as stills to catch direction changes before paying for motion.",
+    "need": "A reference you can use, a description of the action and a place to arrange stills. A text-only assistant can draft the panel list.",
+    "flow": [
+      { "label": "Wide", "detail": "Courier enters from the left." },
+      { "label": "Insert", "detail": "Right hand grips a blue parcel." },
+      { "label": "Medium", "detail": "Parcel passes across the counter." },
+      { "label": "Reverse", "detail": "Clerk receives it on the right." }
+    ],
+    "steps": [
+      { "title": "Lock three visible details", "text": "Use a yellow sleeve, a blue box with white tape and a light source on camera left. Put those details in a separate reference note. Ask the agent to reuse the exact words in every relevant panel." },
+      { "title": "Design the cut between panels", "text": "Specify which side each person occupies and where the parcel exits the frame. Keep the camera on the same side of the handoff. Connect a close-up to a wider angle on the same movement." },
+      { "title": "Read it as a strip of stills", "text": "Sketch four frames or use an approved image tool. Hide the descriptions. If the parcel returns to the courier between shots, correct that panel alone. Label the replacement with its shot number and take." },
+      { "title": "Make a timed animatic", "text": "Try three seconds for the entrance, one for the hand, two for the pass and two for the reaction. If the insert feels rushed, borrow half a second from the entrance. Generate motion only after the sequence reads clearly." }
+    ],
+    "prompt": "Storyboard an eight-second parcel handoff in four panels. Preserve the courier’s yellow sleeve, white tape on the blue parcel and light from camera left. Give each panel an ID, duration, framing, opening action, closing action and continuity risk. Check the end of each panel against the next opening. Return the plan only.",
+    "check": "Follow the box from left to right with the captions hidden. If the tape, hand or travel direction jumps, compare the last frame of the outgoing shot with the first frame of the next.",
+    "links": [
+      { "path": "/recommendations/storyboard-previz/", "label": "Storyboarding and previsualization" },
+      { "path": "/playbooks/character-series/", "label": "Keep a character consistent across a series" },
+      { "path": "/guides/animate-a-short/", "label": "Turn the animatic into a short" }
+    ],
+    "sources": [
+      { "url": "https://blog.google/innovation-and-ai/products/flow-video-tips/", "label": "Google’s guide to reference images and camera direction" }
+    ]
+  }
+]

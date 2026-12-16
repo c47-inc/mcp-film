@@ -3,9 +3,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { TOOLS } from "../packages/mcp-server/core.mjs";
-import worker, { markdownTwinPath, prefersMarkdown, mcpGetResponse, SCANNER_PROBE, registryApiResponse, canonicalPageFor, sponsorDestinationFor, isConnectIntent, routePropertiesFor, classifyTraffic } from "../dist/_worker.js";
+import worker, { markdownTwinPath, prefersMarkdown, mcpGetResponse, SCANNER_PROBE, registryApiResponse, canonicalPageFor, sponsorDestinationFor, isConnectIntent, routePropertiesFor, classifyTraffic, shouldCapture } from "../dist/_worker.js";
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+
+const copyHeaders = { "X-MCPFilm-Copy": "page" };
+assert.equal(shouldCapture(new Request("https://mcp.film/mcps/filmcraft.md")), true);
+assert.equal(shouldCapture(new Request("https://mcp.film/mcps/filmcraft.md", { headers: copyHeaders })), false);
+assert.equal(shouldCapture(new Request("https://mcp.film/mcp", { method: "POST", headers: copyHeaders })), true);
 
 // Markdown twins: HTML page paths map to <path>.md; machine files and assets do not.
 assert.equal(markdownTwinPath("/"), "/index.md");
@@ -92,9 +97,38 @@ try {
   assert.equal(html.headers.get("link"), null, "the HTML page itself carries no Link canonical");
   const negotiated = await worker.fetch(new Request("https://mcp.film/mcps/martini/", { headers: { accept: "text/markdown" } }), siteEnv, ctx);
   assert.equal(negotiated.headers.get("link"), "<https://mcp.film/mcps/martini/>; rel=\"canonical\"", "Accept-negotiated twins keep their canonical");
+  for (const page of ["/about/", "/submit/", "/capabilities/", "/guides/", "/guides/what-is-mcp/", "/zh-hans/guides/blender-mcp/"]) {
+    const res = await worker.fetch(new Request(`https://mcp.film${page}`, { headers: { accept: "text/markdown" } }), siteEnv, ctx);
+    assert.match(res.headers.get("content-type"), /^text\/markdown/, page);
+    assert.equal(res.headers.get("link"), `<https://mcp.film${page}>; rel="canonical"`, page);
+    assert.equal(await res.text(), read(`dist${markdownTwinPath(page)}`), page);
+  }
   const missing = await worker.fetch(new Request("https://mcp.film/mcps/nope.md"), siteEnv, ctx);
   assert.equal(missing.status, 404);
   assert.equal(missing.headers.get("link"), null);
+  const assets = [];
+  const guideEnv = { ...siteEnv, ASSETS: { fetch: async (req) => {
+    const pathname = new URL(req.url).pathname;
+    assets.push(pathname);
+    return distFile(pathname);
+  } } };
+  const getGuide = async (args) => {
+    const params = { name: "get_film_guide", arguments: args };
+    const res = await worker.fetch(new Request("https://mcp.film/mcp", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params }),
+    }), guideEnv, ctx);
+    const { result } = await res.json();
+    assert.equal(result.isError, false);
+    return result.structuredContent;
+  };
+  const listed = await getGuide({});
+  const entry = listed.guides[0];
+  const detail = await getGuide({ id: entry.id });
+  assert.equal(detail.lang, "en");
+  assert.equal(detail.title, entry.title);
+  assert.ok(detail.answer && detail.steps.length);
+  assert.deepEqual(assets, ["/api/guides.json"], "guide requests use one cached asset");
 } finally {
   globalThis.fetch = realFetch;
 }

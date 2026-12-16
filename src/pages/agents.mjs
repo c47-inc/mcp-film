@@ -58,6 +58,7 @@ export const renderForAgents = (ctx) => {
     <li><code class="mono">/api/registry.json</code> — full structured registry (also <code class="mono">.min.json</code>)</li>
     <li><code class="mono">/api/remotes.json</code> — hosted MCP endpoints only, with direct URLs and Claude Code commands</li>
     <li><code class="mono">/api/client-profiles.json</code> — setup profiles for common MCP client/runtime shapes</li>
+    <li><a href="/guides/">Filmmaking guides</a> — <code class="mono">/api/guides.json</code> or <code class="mono">get_film_guide</code> for steps, prompts and checks</li>
     <li><code class="mono">/api/pulse.json</code> — catalog freshness, category coverage, curator agenda</li>
     <li><code class="mono">/api/playbooks.json</code> — production-ready stack recipes for common film jobs</li>
     <li><code class="mono">/api/recommendations.json</code> — intent-routed shortlists with reasons</li>
@@ -94,12 +95,12 @@ export const renderForAgents = (ctx) => {
   <h2>Picking servers: conventions we use</h2>
   <ul class="agents-list">
     <li><strong>official: true</strong> means the platform vendor maintains it. Prefer these.</li>
-    <li><strong>install.remote_url</strong> means hosted Streamable HTTP — no local process, usually OAuth.</li>
+    <li><strong>install.remote_url</strong> identifies a hosted endpoint. Check the listing for Streamable HTTP or legacy SSE and any required authentication.</li>
     <li><strong>install.remote_headers</strong> names custom headers a hosted remote requires; use stdio when the listing provides it, otherwise use a client that can attach those headers.</li>
     <li><strong>auth.env_var</strong> names the key your runtime needs before connecting.</li>
     <li><strong>notes</strong> carry the caveats that bite agents: quota limits, ToS gray areas, local-app requirements.</li>
-    <li><strong>verified</strong> is the date a human-or-agent last confirmed the server works as listed.</li>
-    <li><strong>evidence</strong> is the strongest machine check that passed recently; see below.</li>
+    <li><strong>verified</strong> is the date of the last documentation review. See the listing’s setup checks for tested connections and workflows.</li>
+    <li><strong>evidence</strong> shows the strongest recent machine check, or documentation review alone when no check applies.</li>
   </ul>
 ${evidenceDocHtml(ctx)}
 
@@ -149,6 +150,7 @@ export const renderForAgentsMd = (ctx) => `# mcp.film — agent access guide
 - Client setup profiles (JSON): ${ctx.site.url}/api/client-profiles.json
 - MCP Registry-compatible API: ${ctx.site.url}/v0.1/servers
 - MCP Registry JSON alias: ${ctx.site.url}/api/mcp-registry.json
+- Filmmaking guides: ${ctx.site.url}/guides.md · ${ctx.site.url}/api/guides.json · get_film_guide({id, lang})
 - Catalog pulse (JSON): ${ctx.site.url}/api/pulse.json
 - Production playbooks (JSON): ${ctx.site.url}/api/playbooks.json
 - Agent recommendations (JSON): ${ctx.site.url}/api/recommendations.json

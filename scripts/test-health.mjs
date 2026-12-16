@@ -3,7 +3,7 @@
 // carry-over, package parsing, evidence derivation and health.json validation.
 import assert from "node:assert/strict";
 import { probeEndpoint, checkPackage, withHistory, packageWithHistory, findInSse, networkError, summarize, sameDailySnapshot, USER_AGENT } from "./probe-endpoints.mjs";
-import { packageRef, evidencePackageRef, deriveEvidence, failingChecks, validateHealth } from "../src/health.mjs";
+import { packageRef, evidencePackageRef, deriveEvidence, failingChecks, validateHealth, currentProbe, currentPackageCheck } from "../src/health.mjs";
 import { probeSummary, packageSummary } from "../src/pages/_health.mjs";
 
 const URL_ = "https://mcp.example.com/mcp";
@@ -239,6 +239,13 @@ function fakeFetch(route) {
   assert.deepEqual(pick(withHistory({ result: "error" }, { consecutive_failures: 2, last_ok: "2026-10-20" }, today)), { consecutive_failures: 3, last_ok: "2026-10-20" });
   assert.deepEqual(pick(withHistory({ result: "auth_required" }, { consecutive_failures: 5, last_ok: null }, today)), { consecutive_failures: 0, last_ok: today });
   assert.deepEqual(pick(withHistory({ result: "error" }, undefined, today)), { consecutive_failures: 1, last_ok: null });
+  const oldEndpoint = { url: "https://example.com/old", consecutive_failures: 4, last_ok: "2026-10-25" };
+  assert.deepEqual(pick(withHistory({ url: "https://example.com/new", result: "error" }, oldEndpoint, today)),
+    { consecutive_failures: 1, last_ok: null }, "a moved endpoint starts fresh on its first failed check");
+  assert.deepEqual(pick(withHistory({ url: oldEndpoint.url, result: "error" }, oldEndpoint, today)),
+    { consecutive_failures: 5, last_ok: oldEndpoint.last_ok }, "history stays with an unchanged endpoint");
+  assert.deepEqual(pick(withHistory({ url: oldEndpoint.url, result: "unreachable" }, prevOk, today)),
+    { consecutive_failures: 1, last_ok: null }, "an unidentified legacy endpoint cannot establish a pass at a new URL");
   const prevPkg = { registry: "npm", name: "a", consecutive_failures: 1, last_ok: "2026-10-25" };
   assert.deepEqual(pick(packageWithHistory({ registry: "npm", name: "a", found: null }, prevPkg, today)), { consecutive_failures: 1, last_ok: "2026-10-25" });
   assert.deepEqual(pick(packageWithHistory({ registry: "npm", name: "a", found: false }, prevPkg, today)), { consecutive_failures: 2, last_ok: "2026-10-25" });
@@ -260,6 +267,8 @@ function pick(r) { return { consecutive_failures: r.consecutive_failures, last_o
   assert.equal(ref("npx -y github:user/repo"), null);
   assert.equal(ref("npx davinci-resolve-mcp setup"), null, "installer wizard");
   assert.equal(ref("npx -y pkg", { generate: false }), null);
+  assert.equal(ref("uvx --python 3.12 tripo-mcp"), null, "a leading uvx option is not a package name");
+  assert.equal(ref("uvx --from kinocut"), null);
   assert.equal(evidencePackageRef({ install: { stdio_command: "npx -y mcp-remote https://x.example/mcp" } }), null, "bridges earn no evidence");
 }
 
@@ -306,6 +315,25 @@ function pick(r) { return { consecutive_failures: r.consecutive_failures, last_o
   assert.match(stale.warnings[0], /gone/);
   const bad = validateHealth({ ...health, checked_at: "yesterday", endpoints: { hosted: { ...health.endpoints.hosted, result: "fine", tool_count: -1 } } }, new Set(["hosted"]));
   assert.equal(bad.errors.length, 3, bad.errors.join("\n"));
+  const impossible = validateHealth({ ...health, endpoints: { hosted: { ...health.endpoints.hosted, last_ok: "2026-02-30", url: 7 } } }, new Set(["hosted"]));
+  assert.deepEqual(impossible.errors.map((e) => e.split(" must ")[0]), ["data/health.json: endpoints.hosted.last_ok", "data/health.json: endpoints.hosted.url"], impossible.errors.join("\n"));
+  const ids = new Set(servers.map((s) => s.slug));
+  for (const invalid of ["2026-00-01", "2026-13-01", "2026-01-32", "2025-02-29"]) {
+    const dated = { ...health, endpoints: { hosted: { ...health.endpoints.hosted, last_ok: invalid } } };
+    assert.match(validateHealth(dated, ids).errors[0], /last_ok/, invalid);
+    assert.equal(deriveEvidence(servers, dated, "2026-10-27").get("hosted").evidence, "docs_checked");
+  }
+  for (const invalid of ["2026-02-30T01:00:00Z", "2026-10-27", "2026-13-01T00:00:00Z", 7]) {
+    const dated = { ...health, checked_at: invalid };
+    assert.match(validateHealth(dated, ids).errors[0], /checked_at/);
+    assert.equal(deriveEvidence(servers, dated, "2026-10-27").get("hosted").evidence, "docs_checked");
+  }
+  const sameInstant = { ...health, checked_at: "2026-10-26T22:00:00-07:00" };
+  assert.deepEqual(validateHealth(sameInstant, ids), { errors: [], warnings: [] });
+  assert.deepEqual(deriveEvidence(servers, sameInstant, "2026-10-27"), deriveEvidence(servers, health, "2026-10-27"));
+  const afterCheck = validateHealth({ ...health, packages: { pkg: { ...health.packages.pkg, last_ok: "2026-10-28" } } }, new Set(servers.map((s) => s.slug)));
+  assert.equal(afterCheck.errors.length, 0);
+  assert.match(afterCheck.warnings[0], /packages\.pkg\.last_ok 2026-10-28 is after checked_at 2026-10-27/);
 
   // Display wording.
   assert.equal(probeSummary(ev.get("hosted").last_probe).text, "answered · sign-in required (OAuth)");
@@ -313,6 +341,67 @@ function pick(r) { return { consecutive_failures: r.consecutive_failures, last_o
   assert.deepEqual(probeSummary(ev.get("dead").last_probe), { tone: "fail", text: "did not answer (4th failed check in a row) · last answered Sep 1, 2026" });
   assert.equal(probeSummary(ev.get("blip").last_probe).tone, "warn");
   assert.equal(packageSummary(ev.get("pkg").package_check).text, "resolves · latest 1.0.0");
+}
+
+// ---- 17. A probe result describes what it was taken against. After the curator moves an endpoint,
+// drops the remote, renames the package or turns the install into prose, the old record is not
+// evidence for the new listing and not an open failure on the agenda. Future dates count for nothing.
+{
+  const NEW = "https://new.example.com/mcp";
+  const OLD = "https://old.example.com/mcp";
+  const ep = (url, result, consecutive_failures, last_ok) => ({ url, result, http_status: null, protocol_version: null, server_name: null, server_version: null, tool_count: null, anonymous_tools_list: false, auth_required: false, www_authenticate: false, oauth_metadata: false, error: null, consecutive_failures, last_ok });
+  const pk = (name, found, consecutive_failures, last_ok, registry = "npm") => ({ registry, name, found, latest_version: found ? "1.0.0" : null, deprecated: null, error: null, consecutive_failures, last_ok });
+  const servers = [
+    { slug: "moved", name: "Moved", install: { remote_url: NEW } },
+    { slug: "dropped", name: "Dropped", install: { stdio_command: "npx -y dropped-mcp" } },
+    { slug: "renamed", name: "Renamed", install: { stdio_command: "npx -y @vendor/new-mcp" } },
+    { slug: "prose", name: "Prose", install: { stdio_command: "Clone the repo, then run node server.js" } },
+    { slug: "bridged", name: "Bridged", install: { remote_url: NEW, stdio_command: "npx -y mcp-remote https://new.example.com/mcp" } },
+    { slug: "legacy", name: "Legacy", install: { remote_url: NEW } },
+    { slug: "future", name: "Future", install: { remote_url: NEW } },
+    { slug: "postdated", name: "Postdated", install: { stdio_command: "uvx post-mcp" } },
+  ];
+  const health = {
+    checked_at: "2026-12-14T04:49:16Z",
+    probe_version: 1,
+    summary: {},
+    endpoints: {
+      moved: ep(OLD, "error", 5, "2026-12-13"),
+      dropped: ep(OLD, "unreachable", 9, "2026-11-01"),
+      bridged: ep(NEW, "ok", 0, "2026-12-14"),
+      legacy: { ...ep(NEW, "ok", 0, "2026-12-14"), url: undefined },
+      future: ep(NEW, "unreachable", 1, "2027-03-01"),
+    },
+    packages: {
+      dropped: pk("dropped-mcp", true, 0, "2026-12-14"),
+      renamed: pk("old-mcp", true, 0, "2026-12-14"),
+      prose: pk("prose-mcp", false, 4, "2026-10-01"),
+      bridged: pk("mcp-remote", true, 0, "2026-12-14"),
+      postdated: pk("post-mcp", true, 0, "2026-12-15", "pypi"),
+    },
+  };
+  const built = "2026-12-14T23:00:00Z";
+  const ev = deriveEvidence(servers, health, built);
+  assert.deepEqual(ev.get("moved"), { evidence: "docs_checked", last_probe: null, package_check: null }, "a probe of the old endpoint is not evidence for the new one");
+  assert.equal(currentProbe(servers[0], health), null);
+  assert.equal(ev.get("dropped").last_probe, null, "no remote, no endpoint probe");
+  assert.equal(ev.get("dropped").evidence, "package_resolves", "the package it still installs counts");
+  assert.deepEqual(ev.get("renamed"), { evidence: "docs_checked", last_probe: null, package_check: null }, "the old package's record is not the new package");
+  assert.equal(currentPackageCheck(servers[2], health), null);
+  assert.deepEqual(ev.get("prose"), { evidence: "docs_checked", last_probe: null, package_check: null }, "an install that names no package shows no package check");
+  assert.equal(ev.get("bridged").evidence, "endpoint_answered");
+  assert.equal(ev.get("bridged").package_check, null, "a bridge record earns no package line");
+  assert.equal(ev.get("legacy").evidence, "endpoint_answered", "records without a url (older files) are trusted");
+  assert.equal(ev.get("future").evidence, "docs_checked", "a future last_ok is not evidence");
+  assert.equal(ev.get("future").last_probe.result, "unreachable", "the probe itself is still reported");
+  assert.equal(ev.get("postdated").evidence, "docs_checked", "a last_ok after checked_at is not evidence");
+  assert.equal(deriveEvidence(servers, health, "2026-12-13T12:00:00Z").get("bridged").evidence, "docs_checked", "a build dated before the pass does not count it");
+  assert.deepEqual(failingChecks(servers, health), [], "stale records for replaced endpoints and packages are not open failures");
+  const stillFailing = { ...health, endpoints: { ...health.endpoints, moved: ep(NEW, "error", 3, null) } };
+  assert.deepEqual(failingChecks(servers, stillFailing).map((f) => [f.slug, f.failures[0].check]), [["moved", "endpoint"]], "a failing record for the current endpoint stays on the agenda");
+  const valid = validateHealth(health, new Set(servers.map((s) => s.slug)));
+  assert.equal(valid.errors.length, 0, valid.errors.join("\n"));
+  assert.deepEqual(valid.warnings.map((w) => /(\w+\.\w+)\.last_ok/.exec(w)[1]), ["endpoints.future", "packages.postdated"]);
 }
 
 console.log("✓ health checks passed");

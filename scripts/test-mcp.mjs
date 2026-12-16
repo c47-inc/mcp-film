@@ -16,6 +16,7 @@ const loaders = {
   loadRecommendations: async () => json("dist/api/recommendations.json"),
   loadPlaybooks: async () => json("dist/api/playbooks.json"),
   loadPulse: async () => json("dist/api/pulse.json"),
+  loadGuides: async () => json("dist/api/guides.json"),
 };
 const call = makeCallTool(loaders, "test");
 
@@ -73,6 +74,55 @@ assert.equal(stdioInit.result.protocolVersion, "2025-11-25");
 assert.equal(stdioInit.result.instructions, SERVER_INSTRUCTIONS);
 assert.deepEqual(stdioList.result.tools.map((t) => t.name), TOOLS.map((t) => t.name));
 console.log(`M1: ${JSON.stringify({ negotiated: stdioInit.result.protocolVersion, instructions_chars: SERVER_INSTRUCTIONS.length })}`);
+
+// A guide can be read without fetching the registry. Missing translations stay explicit.
+{
+  const doc = await loaders.loadGuides();
+  assert.deepEqual(json("packages/mcp-server/guides.snapshot.json"), doc);
+  assert.ok(json("packages/mcp-server/package.json").files.includes("guides.snapshot.json"));
+  assert.ok(stdioList.result.tools.some((t) => t.name === "get_film_guide"));
+  const guideOnly = makeCallTool({ loadGuides: async () => doc }, "test");
+  const browse = await guideOnly("get_film_guide");
+  assert.equal(browse.lang, "en");
+  assert.ok(browse.count > 0);
+  assert.deepEqual(browse.languages, [...new Set(doc.guides.map((g) => g.lang))]);
+  for (const lang of browse.languages) {
+    const list = await guideOnly("get_film_guide", { lang: lang.toLowerCase() });
+    const expected = doc.guides.filter((g) => g.lang === lang);
+    assert.equal(list.count, expected.length);
+    assert.deepEqual(list.guides.map((g) => g.id), expected.map((g) => g.id));
+    for (const g of list.guides) {
+      assert.equal(g.lang, lang);
+      assert.deepEqual(g.languages, doc.guides.filter((row) => row.id === g.id).map((row) => row.lang));
+      assert.ok(g.title && g.url && g.markdown && !("steps" in g) && !("prompt" in g));
+      const full = await guideOnly("get_film_guide", { id: g.id, lang });
+      const source = expected.find((row) => row.id === g.id);
+      assert.equal(full.answer, source.answer);
+      assert.equal(full.prompt, source.prompt);
+      assert.deepEqual(full.steps, source.steps);
+      for (const url of [full.url, full.markdown, ...full.links.map((l) => l.url), ...full.sources.map((l) => l.url)]) {
+        assert.equal(new URL(url).protocol, "https:");
+      }
+    }
+  }
+  const badId = await guideOnly("get_film_guide", { id: "missing-guide" });
+  assert.ok(badId.error && badId.valid_ids.includes(browse.guides[0].id));
+  const badLang = await guideOnly("get_film_guide", { lang: "xx" });
+  assert.ok(badLang.error && badLang.valid_languages.includes("en"));
+  const partial = makeCallTool({ loadGuides: async () => ({ guides: [
+    { ...doc.guides[0], id: "first", lang: "en" }, { ...doc.guides[0], id: "second", lang: "es" },
+  ] }) }, "test");
+  const malformed = makeCallTool({ loadGuides: async () => ({ guides: [{}] }) }, "test");
+  assert.ok((await malformed("get_film_guide")).error);
+  const unavailable = await partial("get_film_guide", { id: "first", lang: "es" });
+  assert.ok(unavailable.error && !unavailable.answer);
+  assert.deepEqual(unavailable.valid_languages, ["en"]);
+  assert.deepEqual(unavailable.valid_ids, ["second"]);
+  const { id, lang } = doc.guides.find((g) => g.lang !== "en");
+  const params = { name: "get_film_guide", arguments: { id, lang } };
+  const [offline] = await stdio([{ jsonrpc: "2.0", id: 1, method: "tools/call", params }]);
+  assert.deepEqual(offline.result.structuredContent, await call(params.name, params.arguments));
+}
 
 // ---- 2. Token diet: compact JSON text + structuredContent, paged lists, lean picks.
 const size = (x) => JSON.stringify(x).length;
@@ -200,6 +250,21 @@ assert.deepEqual(await slugs({ query: "lip-sync" }), lipSync);
 assert.deepEqual(await slugs({ query: "LIP SYNC" }), lipSync);
 assert.deepEqual(await slugs({ query: "text to speech" }), await slugs({ query: "tts" }));
 assert.deepEqual(await slugs({ query: "subtitles" }), await slugs({ query: "captions" }));
+for (const [canonical, queries] of [
+  ["captioning", ["legendas", "subtítulos", "字幕"]],
+  ["dubbing", ["dublagem", "配音"]],
+  ["video-editing", ["EDIÇÃO DE VÍDEO", "edicao de video", "视频剪辑"]],
+  ["text-to-video", ["geração de vídeo", "MCP视频生成"]],
+  ["transcription", ["transcrição", "语音转文字"]],
+  ["tts", ["síntese de voz", "文字转语音"]],
+]) {
+  const expected = await slugs({ query: canonical });
+  assert.ok(expected.length, canonical);
+  for (const query of queries) assert.deepEqual(await slugs({ query }), expected, query);
+}
+for (const query of ["未知的电影工具", "неизвестно", "blender 未知的电影工具", "🎬"]) {
+  assert.deepEqual(await slugs({ query }), [], `${query} must not fall back to an unfiltered search`);
+}
 assert.deepEqual(await slugs({ query: "4k" }), await slugs({ query: "upscale" }));
 assert.ok((await slugs({ query: "upscale video" })).includes("topaz") || (await slugs({ query: "upscale" })).length > 0);
 // All tokens must match, in any field and any order; an alias phrase is the stricter form of its loose word order.
@@ -285,6 +350,52 @@ assert.ok(shootPicks.includes("synth-live"));
 assert.ok(!shootPicks.some((s) => ["synth-dead", "synth-archived", "synth-deprecated"].includes(s)));
 const planAll = await statusCall("plan_film_stack", { include_inactive: true });
 assert.ok(planAll.plan.find((p) => p.stage === "shoot").picks.some((p) => p.status === "dead" || p.status === "deprecated"));
+// An archived listing can explain its status, but never offers a fresh install.
+for (const status of ["dead", "archived", "deprecated"]) {
+  for (const client of ["claude_code", "claude_desktop", "cursor", "hosted_remote", "generic_remote"]) {
+    const cfg = await statusCall("get_install_config", { slug: "synth-" + status, client });
+    assert.ok(cfg.error && cfg.status === status && cfg.page.endsWith("/synth-" + status + "/"));
+    assert.ok(!cfg.config && !cfg.command && !cfg.remote_url && !cfg.setup_check);
+  }
+}
+{
+  const local = synth("edit-local", null, { category: "editing-post", install: { stdio_command: "uvx fixture" }, auth: { type: "none" }, pricing: "free" });
+  const remote = synth("edit-remote", null, { category: local.category, install: { remote_url: "https://example.org/mcp" }, auth: { type: "oauth" }, pricing: "paid" });
+  const bridge = { ...local, slug: "edit-bridge", install: { ...local.install, ...remote.install } };
+  const api = { ...local, slug: "edit-api", auth: { type: "api_key" }, pricing: "paid" };
+  const recipe = { id: "eligible", title: "Trailer", primary_servers: [local] };
+  const planner = makeCallTool({
+    loadRegistry: async () => ({ servers: [remote, bridge, local, api], categories: registry.categories, _source: "bundled snapshot" }),
+    loadPlaybooks: async () => ({ playbooks: [
+      { ...recipe, id: "mixed-steps", steps: [{ servers: [remote] }] },
+      { ...recipe, id: "mixed-fallback", fallback_servers: [remote] },
+      recipe,
+    ] }),
+  }, "test");
+  const cut = (result) => result.plan.find((stage) => stage.stage === "cut").picks.map((s) => s.slug);
+  const privatePlan = await planner("plan_film_stack", { brief: "trailer from private footage" });
+  assert.deepEqual(cut(privatePlan), [local.slug]);
+  assert.deepEqual(cut(await planner("plan_film_stack", { brief: "offline" })), [local.slug]);
+  assert.deepEqual(cut(await planner("plan_film_stack", { constraints: { local_only: true } })), [local.slug, api.slug]);
+  assert.equal(privatePlan.closest_playbook.id, recipe.id);
+  assert.ok(privatePlan.constraints.no_upload && privatePlan.plan.filter((s) => !s.picks.length).every((s) => s.gap));
+  const hosted = await planner("plan_film_stack", { brief: "trailer", constraints: { has_shell: false } });
+  assert.deepEqual(cut(hosted), [remote.slug, bridge.slug]);
+  assert.equal(hosted.closest_playbook, null);
+  assert.doesNotMatch(hosted.note, /get_film_playbook/);
+  const impossible = await planner("plan_film_stack", { brief: "private footage", hosted_only: true });
+  assert.ok(impossible.no_match && impossible.plan.every((s) => s.gap && !s.picks.length));
+  assert.equal(impossible.closest_playbook, null);
+  assert.deepEqual(cut(await planner("plan_film_stack", { brief: "hosted only", constraints: { hosted_only: false, free_only: true } })), [bridge.slug, local.slug]);
+  assert.match((await planner("get_install_config", { slug: local.slug, client: "hosted_remote" })).note, /local\/stdio only/);
+
+  const draft = await planner("submit_listing", {
+    name: "Editor's fixture", link: "https://example.org/new", category: local.category, why: "Cut a `timeline` for $5.",
+  });
+  assert.match(draft.note, /bundled snapshot/);
+  assert.ok(draft.gh_cli.includes(`--title 'Submit: Editor'"'"'s fixture'`));
+  assert.ok(draft.gh_cli.includes("\nwhy: Cut a `timeline` for $5.\n```'"), "preserve literal Markdown and newlines");
+}
 // Retired picks and fallbacks are excluded by default. Opting in preserves their status.
 const retiredMartini = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: registry.servers.map((s) => (s.slug === "martini" ? { ...s, status: "archived" } : s)) }) }, "test");
 const commercial = await retiredMartini("recommend_film_mcps", { brief: "polished commercial fast" });
@@ -380,6 +491,10 @@ const fixture = http.createServer((req, res) => {
   const file = req.url.replace(/\?.*$/, "");
   try {
     res.setHeader("content-type", "application/json");
+    if (file === "/old/api/guides.json") {
+      const [first] = json("dist/api/guides.json").guides;
+      return res.end(JSON.stringify({ guides: [{ ...first, links: null, sources: null }] }));
+    }
     res.end(file === "/old/api/pulse.json" ? JSON.stringify(oldFeed) : read(`dist${file}`));
   } catch {
     res.statusCode = 404;
@@ -392,7 +507,14 @@ const [live1, live2, live3] = await stdio(
   [pulseCall(1), pulseCall(2), 400, pulseCall(3), 400, pulseCall(4)],
   { MCP_FILM_API_BASE: base, MCP_FILM_CACHE_TTL_MS: "150" },
 );
-const [fallback] = await stdio([pulseCall(5)], { MCP_FILM_API_BASE: base + "/old" });
+const { id: firstId, lang: firstLang } = (await loaders.loadGuides()).guides[0];
+const guideCall = { name: "get_film_guide", arguments: { id: firstId, lang: firstLang } };
+const oldResponses = await stdio([
+  pulseCall(5), { jsonrpc: "2.0", id: 6, method: "tools/call", params: guideCall },
+], { MCP_FILM_API_BASE: base + "/old" });
+const fallback = oldResponses.find((r) => r.id === 5);
+assert.deepEqual(oldResponses.find((r) => r.id === 6).result.structuredContent,
+  await call(guideCall.name, guideCall.arguments), "malformed HTTP 200 guide feed uses the bundled snapshot");
 fixture.close();
 assert.equal(fallback.result.structuredContent.value.data_source, "bundled snapshot");
 assert.equal(live1.result.structuredContent.value.data_source, "live");
@@ -567,4 +689,161 @@ assert.match(checks["davinci-resolve"].steps.map((s) => s.text).join(" "), /trim
 assert.equal(checks.martini.level, "connection_tested");
 assert.ok(checks.martini.steps.some((s) => s.command?.includes(shell.agent_steps[4].run)));
 console.log(`✓ setup evidence agrees across the directory and tools (${Object.keys(checks).length} records)`);
+
+// ---- 10. Filter correctness: symmetric stems, retired listings out of the capability tools,
+//          boolean arguments as agents send them, and hints that name what emptied a result.
+const allSlugs = async (tool, args, key = "servers") => {
+  const out = [];
+  for (let offset = 0; ; ) {
+    const p = await call(tool, { ...args, limit: 100, offset });
+    out.push(...p[key].map((s) => s.slug));
+    if (p.next_offset === null) break;
+    offset = p.next_offset;
+  }
+  return out;
+};
+// A singular query finds what its plural finds, and the other way round, on the live data. The old
+// stem skipped five-letter plurals ("shots", "files") and stemmed "frames" past what "frame" became.
+for (const [one, many] of [["shot", "shots"], ["frame", "frames"], ["file", "files"], ["clip", "clips"], ["job", "jobs"], ["story", "stories"], ["voice", "voices"], ["scene", "scenes"], ["image", "images"], ["template", "templates"], ["generate", "generation"], ["animate", "animation"], ["library", "libraries"], ["movie", "movies"], ["clone", "cloning"], ["grade", "grading"]]) {
+  assert.deepEqual(await allSlugs("search_film_mcps", { query: one }), await allSlugs("search_film_mcps", { query: many }), `'${one}' and '${many}' find the same listings`);
+}
+// Synthetic listings prove the direction that used to fail: plural in the text, singular in the query.
+const stemFixture = makeCallTool({ ...loaders, loadRegistry: async () => ({
+  ...registry,
+  servers: [
+    synth("synth-plural", undefined, { tagline: "Pulls frames and shots out of dailies.", description: "Zzsynth extracts frames, scenes and jobs from footage files.", capabilities: [], tools_sample: [] }),
+    synth("synth-story", undefined, { tagline: "Zzsynth storyboard tool.", description: "Draws storyboards from a story outline.", capabilities: [], tools_sample: [] }),
+    synth("synth-gerunds", undefined, { tagline: "Zzsynth cloning and grading.", description: "Local edits.", capabilities: [], tools_sample: [] }),
+    synth("synth-gradient", undefined, { tagline: "Zzsynth draws gradients.", description: "Local edits.", capabilities: [], tools_sample: [] }),
+    synth("synth-anime", undefined, { tagline: "Zzsynth anime styler.", description: "Applies an anime look to animation renders.", capabilities: [], tools_sample: [] }),
+    ...registry.servers,
+  ],
+}) }, "test");
+const stemHits = async (query) => (await stemFixture("search_film_mcps", { query, limit: 100 })).servers.map((s) => s.slug).filter((slug) => slug.startsWith("synth-"));
+for (const q of ["frame", "shot", "scene", "job", "file"]) assert.ok((await stemHits(`zzsynth ${q}`)).includes("synth-plural"), `singular '${q}' finds the plural text`);
+for (const q of ["frames", "shots", "scenes", "jobs", "files"]) assert.ok((await stemHits(`zzsynth ${q}`)).includes("synth-plural"), `plural '${q}' still finds it`);
+assert.ok((await stemHits("zzsynth story")).includes("synth-story"), "'story' finds a storyboard tool (prefix)");
+assert.ok((await stemHits("zzsynth stories")).includes("synth-story"), "'stories' finds 'story'");
+assert.ok(!(await stemHits("zzsynth store")).includes("synth-story"), "'store' does not reach 'story' or 'storyboard'");
+assert.ok(!(await stemHits("zzsynth anime")).includes("synth-plural"), "'anime' does not widen to every animation listing");
+assert.deepEqual(await stemHits("zzsynth anime"), ["synth-anime"]);
+for (const query of ["grade", "grading", "clone", "cloning"]) {
+  const matches = await stemHits(`zzsynth ${query}`);
+  assert.ok(matches.includes("synth-gerunds"), query);
+  assert.ok(!matches.includes("synth-gradient"), "grading must not widen to gradient");
+}
+// Short tags survive the stem; query_tokens echo the words as typed (after alias folding), not the stems.
+for (const q of ["tts", "sfx", "3d", "ue5", "c4d"]) assert.deepEqual((await call("search_film_mcps", { query: q })).query_tokens, [q], q);
+assert.deepEqual((await call("search_film_mcps", { query: "upscaling frames" })).query_tokens, ["upscaling", "frames"]);
+assert.deepEqual((await call("search_film_mcps", { query: "Stories of generation" })).query_tokens, ["stories", "generation"]);
+
+// Retired listings leave get_film_capability and list_film_capabilities unless include_inactive is set,
+// the same rule search_film_mcps already applied; the counts the two tools report agree.
+const martiniTag = (await statusCall("get_film_mcp", { slug: "martini" })).capabilities[0];
+const cluster = await statusCall("get_film_capability", { capability: martiniTag, limit: 100 });
+const clusterSlugs = cluster.servers.map((s) => s.slug);
+assert.ok(clusterSlugs.includes("synth-live") && clusterSlugs.includes("martini"));
+assert.ok(!clusterSlugs.some((s) => ["synth-dead", "synth-archived", "synth-deprecated"].includes(s)), "retired listings are not in the cluster by default");
+assert.ok(cluster.inactive >= 3, `inactive count ${cluster.inactive}`);
+assert.deepEqual(cluster.filters, { official_only: false, remote_only: false, include_inactive: false });
+const clusterAll = await statusCall("get_film_capability", { capability: martiniTag, include_inactive: true, limit: 100 });
+assert.equal(clusterAll.total, cluster.total + cluster.inactive);
+assert.deepEqual(["synth-archived", "synth-dead", "synth-deprecated"].map((slug) => clusterAll.servers.find((s) => s.slug === slug)?.status), ["archived", "dead", "deprecated"], "retired listings return with their status");
+assert.ok(clusterAll.servers.every((s, i, arr) => i === 0 || Boolean(arr[i - 1].status) <= Boolean(s.status)), "active before inactive");
+const indexed = async (args) => { for (let offset = 0; ; ) { const p = await statusCall("list_film_capabilities", { min_count: 1, limit: 100, offset, ...args }); const hit = p.capabilities.find((c) => c.capability === martiniTag); if (hit) return hit; if (p.next_offset === null) return null; offset = p.next_offset; } };
+assert.equal((await indexed({})).count, cluster.total, "list count equals the cluster the agent gets");
+assert.equal((await indexed({ include_inactive: true })).count, clusterAll.total);
+assert.equal((await indexed({})).inactive, cluster.inactive);
+assert.equal((await statusCall("list_film_capabilities", { include_inactive: true })).include_inactive, true);
+// A tag that only retired listings carry still resolves, and every tool says why it is empty.
+const retiredOnly = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: [synth("synth-gone", "dead", { capabilities: ["zz-retired-only"] }), ...registry.servers] }) }, "test");
+const gone = await retiredOnly("get_film_capability", { capability: "zz-retired-only" });
+assert.equal(gone.total, 0);
+assert.equal(gone.inactive, 1);
+assert.match(gone.hint, /include_inactive/);
+assert.equal((await retiredOnly("get_film_capability", { capability: "zz-retired-only", include_inactive: true })).total, 1);
+const goneSearch = await retiredOnly("search_film_mcps", { capability: "zz-retired-only" });
+assert.equal(goneSearch.total, 0);
+assert.equal(goneSearch.inactive_matches, 1);
+assert.match(goneSearch.hint, /No active listing passes every filter.*1 retired listing .*include_inactive/);
+assert.equal((await retiredOnly("search_film_mcps", { capability: "zz-retired-only", include_inactive: true })).total, 1);
+const listsTag = async (fn, tag, args) => { for (let offset = 0; ; ) { const p = await fn("list_film_capabilities", { min_count: 1, limit: 100, offset, ...args }); if (p.capabilities.some((c) => c.capability === tag)) return true; if (p.next_offset === null) return false; offset = p.next_offset; } };
+assert.equal(await listsTag(retiredOnly, "zz-retired-only", {}), false, "a retired-only tag is not listed by default");
+assert.equal(await listsTag(retiredOnly, "zz-retired-only", { include_inactive: true }), true, "include_inactive lists the retired-only tag");
+// Recommend including retired listings only when at least one passes every other filter.
+const mixedCapability = makeCallTool({ ...loaders, loadRegistry: async () => ({ ...registry, servers: [
+  synth("synth-local", undefined, { capabilities: ["zz-filtered"], install: {}, official: false }),
+  synth("synth-remote", "dead", { capabilities: ["zz-filtered"], install: { remote_url: "https://example.org/mcp" }, official: false }),
+  synth("synth-official", "deprecated", { capabilities: ["zz-filtered"], install: {}, official: true }),
+] }) }, "test");
+const filteredTag = (filters) => mixedCapability("get_film_capability", { capability: "zz-filtered", ...filters });
+for (const filters of [{ remote_only: true }, { official_only: true }]) {
+  assert.match((await filteredTag(filters)).hint, /include_inactive/);
+  assert.equal((await filteredTag({ ...filters, include_inactive: true })).total, 1);
+}
+const neither = await filteredTag({ remote_only: true, official_only: true });
+assert.equal(neither.total, 0);
+assert.doesNotMatch(neither.hint ?? "", /include_inactive/);
+assert.match(neither.hint, /fewer filters/i);
+// On the live data: no retired listing in any default cluster; the url rule still follows the whole cluster.
+const retiredReal = registry.servers.filter((s) => s.status);
+for (const s of retiredReal) {
+  for (const tag of s.capabilities ?? []) {
+    const c = await call("get_film_capability", { capability: tag, limit: 100 });
+    assert.ok(!c.servers.some((x) => x.slug === s.slug), `${s.slug} (${s.status}) is not in the ${tag} cluster`);
+    assert.ok(c.inactive >= 1, `${tag} reports its retired listing`);
+    if (c.url) assert.ok(fs.existsSync(new URL(`../dist/capabilities/${c.capability}/index.html`, import.meta.url)), `${c.capability} page exists`);
+  }
+}
+if (retiredReal.length) {
+  const t2vActive = await call("get_film_capability", { capability: "text-to-video", limit: 100 });
+  assert.equal(t2vActive.total, (await call("search_film_mcps", { capability: "text-to-video", limit: 100 })).total, "capability cluster and search agree on the active count");
+}
+
+// Boolean arguments: "false" means false, "true" means true; the old code took any string as true.
+const activeTotal = (await call("search_film_mcps", {})).total;
+assert.equal((await call("search_film_mcps", { include_inactive: "false" })).total, activeTotal);
+assert.equal((await call("search_film_mcps", { include_inactive: "true" })).total, registry.servers.length);
+assert.equal((await call("search_film_mcps", { official_only: "false" })).total, activeTotal);
+assert.equal((await call("search_film_mcps", { official_only: "true" })).total, (await call("search_film_mcps", { official_only: true })).total);
+assert.equal((await call("search_film_mcps", { remote_only: "no", answering_only: "0" })).total, activeTotal);
+assert.equal((await call("get_film_capability", { capability: "text-to-video", remote_only: "false" })).total, (await call("get_film_capability", { capability: "text-to-video" })).total);
+assert.deepEqual((await call("get_film_capability", { capability: "text-to-video", official_only: "true" })).filters, { official_only: true, remote_only: false, include_inactive: false });
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", hosted_only: "false" })).hosted_only, false);
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { hosted_only: "true" } })).hosted_only, true);
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { has_shell: "false" } })).hosted_only, true, "has_shell: \"false\" implies hosted_only");
+assert.equal((await call("recommend_film_mcps", { brief: "avatar UGC ad with voiceover", constraints: { free_only: "no" } })).constraints, undefined);
+assert.equal((await call("get_martini_setup", { has_shell: "true" })).has_shell, true);
+assert.equal((await call("get_martini_setup", { can_open_browser: "false" })).can_open_browser, false);
+assert.equal((await call("plan_film_stack", { include_inactive: "false" })).plan.flatMap((p) => p.picks).some((p) => p.status), false);
+assert.equal((await call("list_film_capabilities", { min_count: "abc" })).min_count, 2, "an unusable min_count falls back to the default");
+
+// Zero results say what emptied them: the words, the filters, or the status rule.
+const wordsOnly = await call("search_film_mcps", { query: "zzqx plugh" });
+assert.match(wordsOnly.hint, /^No entry matched every query token\. Try fewer words, a capability tag/);
+const wordsInFilters = await call("search_film_mcps", { query: "zzqx", category: registry.categories[0].id, official_only: true });
+assert.match(wordsInFilters.hint, /within these filters.*fewer words or filters/);
+const filtersOnly = await call("search_film_mcps", { category: registry.categories[0].id, official_only: true, remote_only: true, answering_only: true, capability: "zz-nope" });
+assert.match(filtersOnly.error ?? "", /No capability tag/);
+const soraLike = retiredReal[0];
+if (soraLike) {
+  const byName = await call("search_film_mcps", { query: soraLike.slug, category: soraLike.category, capability: (soraLike.capabilities ?? [])[0] });
+  if (byName.total === 0) {
+    assert.ok(byName.inactive_matches >= 1, `${soraLike.slug}: retired match reported`);
+    assert.match(byName.hint, /retired listing/);
+  }
+  assert.equal((await call("search_film_mcps", { query: soraLike.slug, category: soraLike.category, include_inactive: true })).inactive_matches, undefined, "no retired note once they are included");
+}
+
+// Paging the capability cluster is stable and never invents a next page.
+const t2vAll = await call("get_film_capability", { capability: "text-to-video", limit: 100 });
+const t2vPage = await call("get_film_capability", { capability: "text-to-video", limit: 5, offset: 10 });
+assert.deepEqual(t2vPage.servers.map((s) => s.slug), t2vAll.servers.slice(10, 15).map((s) => s.slug));
+assert.equal(t2vPage.next_offset, 15);
+const t2vBeyond = await call("get_film_capability", { capability: "text-to-video", offset: t2vAll.total + 5 });
+assert.equal(t2vBeyond.count, 0);
+assert.equal(t2vBeyond.next_offset, null);
+assert.equal(t2vBeyond.truncated, false);
+assert.equal(t2vBeyond.total, t2vAll.total);
+console.log(`M10: ${JSON.stringify({ cluster: [cluster.total, cluster.inactive], retired_real: retiredReal.map((s) => s.slug), gone_hint: gone.hint })}`);
 console.log("✓ mcp server checks passed");

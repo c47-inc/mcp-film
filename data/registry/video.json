@@ -65,10 +65,10 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Official MiniMax server: Hailuo video, image gen, TTS and voice cloning.",
-    "description": "MiniMax's official MCP server exposes Hailuo video generation, text-to-image, and best-in-class multilingual TTS with voice cloning and voice design. One vendor and one key covers both your shots and your dialogue — rare breadth for a single official server. Music generation was part of that breadth until August 2026, when the tool was retired.",
-    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "tts", "voice-cloning", "voice-design"],
-    "tools_sample": ["generate_video", "query_video_generation", "text_to_image", "text_to_audio", "voice_clone", "voice_design", "list_voices", "play_audio"],
+    "tagline": "Official MiniMax server: Hailuo video, H3 image generation and editing, TTS and voice cloning.",
+    "description": "MiniMax's official MCP server exposes Hailuo video generation, text-to-image and image editing on MiniMax-H3-Image, and best-in-class multilingual TTS with voice cloning and voice design. One vendor and one key covers both your shots and your dialogue — rare breadth for a single official server. Music generation was part of that breadth until August 2026, when the tool was retired.",
+    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "image-editing", "tts", "voice-cloning", "voice-design"],
+    "tools_sample": ["generate_video", "query_video_generation", "text_to_image", "image_edit", "text_to_audio", "voice_clone", "voice_design", "list_voices", "play_audio"],
     "install": {
       "claude_code": "claude mcp add minimax -e MINIMAX_API_KEY=YOUR_KEY -e MINIMAX_API_HOST=https://api.minimax.io -- uvx minimax-mcp",
       "remote_url": null,
@@ -78,14 +78,14 @@
     "pricing": "paid",
     "links": { "repo": "https://github.com/MiniMax-AI/MiniMax-MCP", "docs": "https://platform.minimax.io/docs/guides/mcp-guide", "site": "https://www.minimax.io" },
     "added": "2026-06-11",
-    "verified": "2026-10-17",
+    "verified": "2026-12-16",
     "caveats": [
       "music_generation was retired in Aug 2026; score elsewhere (Mureka, Sonilo or Epidemic Sound).",
       "The key region must match MINIMAX_API_HOST (api.minimax.io global, api.minimaxi.com mainland) or auth fails.",
       "The generate_video schema still enumerates older models than the Hailuo 2.3 default, so an agent reading it will not know what it is given.",
-      "image_to_video is JS-only, and the README now steers you to the mmx-cli agent skill ahead of this server."
+      "image_to_video is JS-only, and both the README and the vendor MCP guide now recommend the mmx-cli agent skill over this server."
     ],
-    "notes": "MIT, 1,590 stars, with an official JS sibling (MiniMax-AI/MiniMax-MCP-JS, 130 stars, pushed 2026-08-21). Re-checked 2026-10-17: no commits on either repo since August and PyPI is still 0.0.19 — quiet, not abandoned, and the vendor's MCP guide still documents both servers. The three-month quiet spell ended on 2026-08-20: the server migrated to MCP Python SDK v2 and **retired the `music_generation` tool** in the same batch, shipped as PyPI minimax-mcp 0.0.19 on 2026-08-21. Score elsewhere — Mureka, Sonilo or Epidemic Sound. `play_audio` survives in the code but has been dropped from the README's tool table, so treat it as undocumented rather than guaranteed. Watch the model drift: the default text-to-video model constant is now `MiniMax-Hailuo-2.3`, while `generate_video`'s own tool description still enumerates only up to `MiniMax-Hailuo-02` and the older T2V/I2V-01 Director line — an agent reading the schema will not know what it is actually being given. Default speech model is `speech-2.8-hd`. image_to_video is JS-only. The README now steers you to MiniMax's `mmx-cli` agent skill ahead of this server, which is the vendor telling you where the newest models land first. MINIMAX_API_RESOURCE_MODE toggles URL vs local-file output; MINIMAX_MCP_BASE_PATH sets the output directory."
+    "notes": "MIT, 1,619 stars, with an official JS sibling (MiniMax-AI/MiniMax-MCP-JS, 133 stars, pushed 2026-08-21). Re-checked 2026-12-16: PyPI minimax-mcp 0.0.20 shipped 2026-11-10 (PR #110), adding an `image_edit` tool (one prompt, 1–16 reference images) and making `text_to_image` default to MiniMax-H3-Image with `area` 1K/2K/4K and `size` options; `image-01` stays reachable via `model`. The vendor MCP guide documents only the Python and JS servers (no hosted endpoint), names api.minimax.io as the sole host, points to platform.minimax.io/user-center/payment/token-plan for the key, has not caught up with `image_edit`, and now says MiniMax recommends its CLI over MCP. Earlier, on 2026-08-20, the server migrated to MCP Python SDK v2 and **retired the `music_generation` tool** in the same batch, shipped as PyPI minimax-mcp 0.0.19 on 2026-08-21. Score elsewhere — Mureka, Sonilo or Epidemic Sound. `play_audio` survives in the code but is absent from the README's tool table, so treat it as undocumented rather than guaranteed. Watch the model drift: the default text-to-video model constant is `MiniMax-Hailuo-2.3`, while `generate_video`'s own tool description still enumerates only up to `MiniMax-Hailuo-02` and the older T2V/I2V-01 Director line — an agent reading the schema will not know what it is actually being given. Default speech model is `speech-2.8-hd` in code; the vendor guide still says `speech-02-hd`. image_to_video is JS-only. The README's top banner steers you to MiniMax's `mmx-cli` agent skill ahead of this server, which is the vendor telling you where the newest models land first. MINIMAX_API_RESOURCE_MODE toggles URL vs local-file output; MINIMAX_MCP_BASE_PATH sets the output directory."
   },
   {
     "slug": "higgsfield",
@@ -152,8 +152,8 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Pika's hosted media toolkit: 57 apps and models for video, image, audio and edit, from mcp.pika.art.",
-    "description": "Pika's official hosted MCP connects its creative suite — video, image, music, speech and editing — to Claude and other MCP clients, routing to Pika 2.5, Seedance 2.5, Wan 3.0, Kling 3.0, Veo 3.1, GPT Image 2.5, Nano Banana, Seedream 5 and Grok Imagine among others. Alongside raw models it exposes app-level steps such as Character Studio, Product Ad, Motion Transfer, Extend Video, Upscale and Relight Media, and an official plugin bundle adds 20 curated short-form production skills.",
+    "tagline": "Pika's hosted media toolkit: 72 apps and models for video, image, audio and edit, from mcp.pika.art.",
+    "description": "Pika's official hosted MCP connects its creative suite — video, image, music, speech and editing — to Claude and other MCP clients, routing to Pika 2.5, Pika H3 Flex, Seedance 2.5, Wan 3.0, Kling 3.0 to 4.5, MiniMax H3, Veo 3.1, Gemini Omni 1.1 Flash, GPT Image 2.6, Nano Banana 3, Seedream 5.5 and Grok Imagine among others. Alongside raw models it exposes app-level steps such as Character Studio, Product Ad, Motion Transfer, Extend Video, Upscale and Relight Media, and the Pika-Plugins repo bundles /pika:* production skills, though it has not moved since July 2026.",
     "capabilities": ["text-to-video", "image-to-video", "text-to-image", "audio-generation", "voiceover", "video-editing"],
     "tools_sample": null,
     "install": {
@@ -165,13 +165,13 @@
     "pricing": "credits",
     "links": { "repo": null, "docs": "https://pika.art/mcp", "site": "https://pika.art" },
     "added": "2026-06-11",
-    "verified": "2026-10-19",
+    "verified": "2026-12-16",
     "caveats": [
-      "Pika has moved endpoints twice; older configs still route for now but should be moved to mcp.pika.art/mcp.",
+      "Pika has moved endpoints twice; older configs still routed as of Oct 2026, but only mcp.pika.art/mcp is documented, so move to it.",
       "Per-tool documentation is thinner than Runway or fal, so call tools/list.",
-      "The Pika-Plugins skills repo has not been pushed since Jul 2026 and still points at a retired host."
+      "The Pika-Plugins skills repo has not been pushed since Jul 2026 and still hard-codes mcp.pika.me/api/mcp, a host the vendor page no longer documents."
     ],
-    "notes": "Pika has moved house again. Checked 19 Oct 2026: experiment.pika.art/mcp now 308s to pika.art/mcp, which documents the endpoint as https://mcp.pika.art/mcp; both it and the previous experiment-mcp.pika.art/api/mcp answer 405 to a plain GET, so older configs still route for now — move them anyway. The page gives no Claude Code one-liner, only a generic 'connect Pika using the MCP server at…' prompt; the command above is the standard streamable-HTTP form of that URL. Its only plugin link is now the ChatGPT one. Pika-Labs/Pika-Plugins still holds 20 skill directories with Claude, Codex and Cursor plugin manifests (40 stars), but it has not been pushed since 20 Jul 2026 and its description still points at the retired mcp.pika.me host — treat it as unmaintained relative to the connector. The model roster no longer lists Sora. Per-tool documentation remains thinner than Runway or fal; call tools/list."
+    "notes": "Re-checked 2026-12-16 against pika.art/mcp (the vendor page; the endpoint itself was not probed). The page now gives client-specific instructions, including the exact Claude Code form `claude mcp add --transport http pika https://mcp.pika.art/mcp` (then /mcp and sign in), a Claude connector link, `codex mcp add pika --url https://mcp.pika.art/mcp` plus `codex mcp login pika`, OpenClaw, ChatGPT and a generic `{ \"mcpServers\": { \"pika\": { \"url\": … } } }` block; Cursor is not named. Auth is OAuth with a Pika account — the page says there is no API key. It advertises '72 apps and models'; generation spends your Pika credits, and the page tells you to ask the agent for the price before generating. Sora is absent from the roster. History: on 19 Oct 2026 experiment.pika.art/mcp 308'd to pika.art/mcp and both it and the older experiment-mcp.pika.art/api/mcp answered 405 to a plain GET, so older configs routed then — not re-tested since. Pika-Labs/Pika-Plugins (Apache-2.0, 43 stars) has not been pushed since 20 Jul 2026; its README and plugin manifest (v1.4.0) describe 9 /pika:* skills over '58 atomic tools' at mcp.pika.me/api/mcp while the tree holds 20 skill directories and the repo description says 3 — treat it as unmaintained relative to the connector. Per-tool documentation remains thinner than Runway or fal; call tools/list."
   },
   {
     "slug": "agent-media",
@@ -180,26 +180,27 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Generate captioned, lip-synced UGC videos and publish them to social from an agent.",
-    "description": "AgentMedia's official MCP package turns scripts, app screenshots, product images, actors, or saved characters into finished UGC-style videos with captions, lip sync, music, and optional b-roll. For filmmaker-agents working on product promos and social ads, it is less a raw model endpoint than a useful ad-format machine: script in, vertical video URL out, with social publishing tools when accounts are connected.",
-    "capabilities": ["ugc-video", "talking-head", "product-video", "app-demo", "captions", "lip-sync", "social-publishing"],
-    "tools_sample": ["create_video", "show_your_app", "product_acting_ugc", "list_actors", "get_video_status", "social_connect", "social_channels", "social_publish"],
+    "tagline": "Hosted OAuth MCP for short vertical video — micro-drama series and UGC ads — with publishing to social.",
+    "description": "AgentMedia's hosted MCP (OAuth, no key) turns a prompt into short vertical video. The vendor's pitch has shifted to serialized micro-dramas — it writes the script, casts two leads, builds locations, shows you cast, Ep1 script and price for approval, then films 9:16 episodes up to 60 s at 480p or 720p with the same cast — while the October 2026 tool table still covers UGC ads from scripts, product shots, actors and saved characters, with captions, lip sync, music, optional b-roll and social publishing. For filmmaker-agents it is an ad- and episode-format machine rather than a raw model endpoint: brief in, finished vertical video URL out, priced before it runs.",
+    "capabilities": ["ugc-video", "talking-head", "product-video", "app-demo", "captions", "lip-sync", "social-publishing", "cost-estimation", "character-consistency"],
+    "tools_sample": ["make_ugc", "quote_ugc", "generate_video", "generate_image", "generate_audio", "quote", "list_models", "list_characters", "upload_image", "get_run_status", "get_account"],
     "install": {
-      "claude_code": "claude mcp add agent-media -e AGENT_MEDIA_API_KEY=YOUR_KEY -- npx -y -p @agentmedia/mcp-server@latest agent-media-mcp",
-      "remote_url": null,
-      "stdio_command": "npx -y -p @agentmedia/mcp-server@latest agent-media-mcp"
+      "claude_code": "claude mcp add --transport http --scope user agent-media https://api.agent-media.ai/mcp",
+      "remote_url": "https://api.agent-media.ai/mcp",
+      "stdio_command": "npx -y -p @agentmedia/mcp-server@latest agent-media-mcp (stdio proxy to the same hosted server; needs AGENT_MEDIA_API_KEY)"
     },
-    "auth": { "type": "api_key", "env_var": "AGENT_MEDIA_API_KEY", "key_url": "https://agent-media.ai — sign in, generate an ma_* API token, and keep credits on the account" },
+    "auth": { "type": "oauth", "env_var": "AGENT_MEDIA_API_KEY", "key_url": "OAuth sign-in in the browser on connect; an ma_* API key (dashboard or agent-media-cli login) is needed only for the npx proxy, CI or scripts, and credits must be on the account" },
     "pricing": "credits",
-    "links": { "repo": "https://github.com/gitroomhq/agent-media", "docs": "https://agent-media.ai/skills", "site": "https://agent-media.ai" },
+    "pricing_note": "100 credits = $1 per the Oct 2026 README; the homepage sells Starter $29, Creator $79 and Pro $199 a month as 30-second episodes at about $0.048 per second of 480p.",
+    "links": { "repo": "https://github.com/agent-media-ai/agent-media", "docs": "https://agent-media.ai/how-it-works", "site": "https://agent-media.ai" },
     "added": "2026-06-29",
-    "verified": "2026-10-18",
+    "verified": "2026-12-16",
     "caveats": [
-      "An ad-format machine for vertical UGC, not a raw model endpoint.",
-      "The package is a stdio proxy to a hosted connector, and the root README and package README document different tool names, so trust tools/list.",
-      "Social publishing requires the user to complete OAuth for TikTok, Instagram or X, and credits must be on the account."
+      "An episode- and ad-format machine for vertical video, not a raw model endpoint; the vendor's pitch moved to micro-drama series in late 2026.",
+      "The repo moved to agent-media-ai/agent-media and the current README lists no tools; the names here are from the archived Oct 2026 table, so trust tools/list.",
+      "Hosted sign-in is OAuth; the npm proxy (0.8.1, Sep 2026) needs an ma_* key and documents older tool names. Social publishing needs your own OAuth per network."
     ],
-    "notes": "Apache-2.0, 81 stars; re-checked 18 Oct 2026. Development picked back up after an August lull: npm @agentmedia/mcp-server shipped 0.8.0 on 5 Sep and 0.8.1 on 19 Sep 2026, and the public repo was last pushed 5 Oct. As of 0.8.x the package describes itself as a stdio proxy to a hosted connector at api.agent-media.ai/mcp — that endpoint answers 401 unauthenticated, but it is not documented as a direct remote install, so remote_url stays null until the vendor publishes connect details. Node >=20; the public repo is mirrored from the private gitroomhq/agent-media-app monorepo, which is the repository npm points at. Docs move fast: the root README describes the newer make_ugc skill while the published package README still documents create_video/show_your_app/product_acting_ugc/list_actors/get_video_status; trust MCP tools/list for the live schema. Social publishing requires the user to complete OAuth for TikTok, Instagram, or X."
+    "notes": "Re-checked 2026-12-16. The public repo moved: gitroomhq/agent-media (Apache-2.0, 82 stars) was archived on 2026-10-25 with a notice pointing at agent-media-ai/agent-media (Apache-2.0, created 2026-10-06, pushed 2026-10-27, 1 star). The vendor now documents a direct hosted connection — Streamable HTTP at https://api.agent-media.ai/mcp with OAuth sign-in and no API key — and gives the exact Claude Code command used above, plus Claude connector, ChatGPT custom-MCP and Codex (codex mcp add agent-media --url …, then codex mcp login agent-media) routes; the endpoint itself was not probed. The current README is a product page for short drama series (micro-dramas, sitcoms, K-drama style; 9:16, up to 60 s, 480p or 720p, captions, no watermark) and lists no tools; the archived repo's last README (Oct 2026) carried the tool table used here — make_ugc and quote_ugc as the UGC shortcut, generate_video/generate_image/generate_audio with a no-charge quote, get_account, list_models, list_characters, upload_image, get_run_status and rate_run — and priced generate_image at 20 credits and generate_audio at 1 credit per 100 characters, with 100 credits = 1 USD. API keys remain for CI, scripts and the local stdio proxy: npm @agentmedia/mcp-server is still 0.8.1 (2026-09-19, Node >=20), describes itself as 'a stdio proxy to the hosted connector at api.agent-media.ai/mcp', and its README still documents the older create_video/show_your_app/product_acting_ugc/list_actors/get_video_status names — so trust tools/list over either README. The homepage (Dec 2026) sells Starter $29, Creator $79 and Pro $199 a month as 20, 55 and 140 thirty-second episodes (600 to 4,200 s of 480p, about $0.048 a second) and publishes to Instagram, TikTok and YouTube; the old /skills docs URL is a 404, and docs.agent-media.ai redirects to agent-media.ai/how-it-works. Social publishing requires the user to complete OAuth for each network."
   },
   {
     "slug": "pixverse",
@@ -208,26 +209,28 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Official PixVerse video MCP: text/video, image animation, transitions, lip-sync and SFX.",
-    "description": "PixVerse's vendor-owned MCP server exposes its video-generation API through uvx for Claude, Cursor and other MCP clients. It covers text-to-video, image-to-video, video extension, two-image transitions, lip-sync, generated sound effects, and v4.5 fusion scenes, giving filmmaker agents a direct route to PixVerse's shot tools without browser automation.",
-    "capabilities": ["text-to-video", "image-to-video", "video-extension", "transitions", "lip-sync", "sound-effects", "asset-upload"],
-    "tools_sample": ["capabilities_overview", "text_to_video", "image_to_video", "transition_video", "extend_video", "lip_sync_video", "sound_effect_video", "fusion_video", "upload_image", "get_video_status"],
+    "tagline": "Official PixVerse hosted MCP: V7 text, image and fusion video, extend, upscale, lip-sync, SFX and avatars.",
+    "description": "PixVerse's vendor-run MCP is now a hosted Streamable HTTP service on its OpenAPI platform, not the uvx package this listing once pointed at. It exposes 23 tools covering text-to-video, image-to-video, first/last-frame, multi-reference Fusion (up to 30 images, 5 videos and 5 audio clips), extend, expand, upscale, motion mimic, lip-sync, avatars, sound effects, voices, templates and music videos, with PixVerse V7 as the default model. A second hosted endpoint at mcp.pixverse.ai/mcp signs in with OAuth on a consumer app account and ships inside the PixVerseAI/agent-plugin for Claude Code, Cursor and Antigravity.",
+    "capabilities": ["text-to-video", "image-to-video", "video-extension", "transitions", "lip-sync", "sound-effects", "asset-upload", "upscaling", "avatar-video"],
+    "tools_sample": ["video_generate", "video_from_image", "video_f2v", "video_fusion", "video_extend", "video_upscale", "video_lipsync", "video_avatar", "video_sound_effect", "image_upload", "video_get", "account_balance"],
     "install": {
-      "claude_code": "claude mcp add pixverse -e PIXVERSE_API_KEY=YOUR_KEY -- uvx pixverse-mcp",
-      "remote_url": null,
-      "stdio_command": "uvx pixverse-mcp"
+      "claude_code": "claude mcp add --transport http pixverse https://app-api.pixverse.ai/opanapi/mcp -h \"Authorization: Bearer YOUR_KEY\"",
+      "remote_url": "https://app-api.pixverse.ai/opanapi/mcp",
+      "remote_headers": ["Authorization"],
+      "stdio_command": null
     },
-    "auth": { "type": "api_key", "env_var": "PIXVERSE_API_KEY", "key_url": "https://platform.pixverse.ai" },
+    "auth": { "type": "api_key", "env_var": "PIXVERSE_OPENAPI_KEY", "key_url": "https://platform.pixverse.ai — sent as Authorization: Bearer <key>; the consumer endpoint mcp.pixverse.ai/mcp uses OAuth on an app.pixverse.ai account instead" },
     "pricing": "credits",
-    "links": { "repo": "https://github.com/PixVerseAI/PixVerse-MCP", "docs": "https://docs.platform.pixverse.ai/how-to-get-api-key-882968m0", "site": "https://platform.pixverse.ai" },
+    "pricing_note": "Platform API credits, separate from consumer app credits; an unknown submission_state may still have created a billable task.",
+    "links": { "repo": "https://github.com/PixVerseAI/enterprise", "docs": "https://github.com/PixVerseAI/enterprise/blob/main/docs/mcp.md", "site": "https://platform.pixverse.ai" },
     "added": "2026-06-28",
-    "verified": "2026-10-20",
+    "verified": "2026-12-16",
     "caveats": [
-      "Official but frozen for a full year (PyPI 0.2.2 from Oct 2025), so assume the model list lags the PixVerse platform.",
-      "The package metadata requires Python 3.12+ despite the README saying 3.10+.",
-      "PixVerse API credits are separate from consumer app credits."
+      "The PixVerseAI/PixVerse-MCP repo is gone (404) and PyPI pixverse-mcp 0.2.2 (Oct 2025) is orphaned; the vendor path is now this hosted endpoint.",
+      "Two hosted endpoints with separate logins: this one takes a platform API key as a Bearer header; mcp.pixverse.ai/mcp is OAuth and bills app credits.",
+      "V7 is the default and can fail with FEATURE_ACCESS_DENIED (set model v6 explicitly); uploads need fetchable HTTPS URLs, not local paths."
     ],
-    "notes": "Re-checked 20 Oct 2026: official MIT repo, still 52 stars and not archived, PyPI pixverse-mcp still 0.2.2 from 2025-10-21 with no repo push since 2025-10-22 — official but effectively frozen for a full year, so assume the model list lags the PixVerse platform. README says Python 3.10+, but the published package metadata requires Python >=3.12; use a current uv/uvx runtime. PixVerse API credits are separate from consumer app credits."
+    "notes": "Re-checked 2026-12-16. The repo this listing pointed at, PixVerseAI/PixVerse-MCP, now 404s with no redirect, and its docs link is gone too; the PixVerseAI org holds `enterprise`, `agent-plugin`, `cli` and `skills` instead. PyPI pixverse-mcp 0.2.2 (2025-10-21, 'Pixverse Team <dev@pixverse.ai>') still resolves, but its project URLs point at a non-existent github.com/pixverse/pixverse-mcp, its README defaults to the mainland app-api.pixverseai.cn host, and no vendor page documents it any more — orphaned, and no longer verifiably official. The vendor's current MCP is hosted: PixVerseAI/enterprise (README and docs/mcp.md) documents https://app-api.pixverse.ai/opanapi/mcp (sic — 'opanapi' is the vendor's own path) over Streamable HTTP with `Authorization: Bearer <PIXVERSE_OPENAPI_KEY>`, 23 tools that all declare an outputSchema, per-tool input contracts as MCP resources at `pixverse://contracts/<tool>/input-schema`, a `python3 scripts/install_mcp.py` installer that targets WorkBuddy, DeepSeek Harness, OpenCode and Pi, and a `--region cn` switch. The claude_code command above is the standard Claude Code form of that URL and header, not a vendor one-liner. Defaults: v7 for text, single-image and Fusion (480p–2k, 3–60 s, 20,000-character prompts), v6 for first/last-frame and extend; the server neither polls nor retries, and an `unknown` submission_state may still have created a charged task. The consumer route is PixVerseAI/agent-plugin: `claude plugin marketplace add PixVerseAI/agent-plugin`, then `claude plugin install pixverse@pixverse`, with https://mcp.pixverse.ai/mcp as an OAuth remote and no API key — separate sign-in, separate credits, and the vendor warns to keep only one PixVerse MCP connection per assistant. The `pixverse` npm CLI (Node 22.12+) plus the `skills` repo is the vendor's preferred agent path for local work. docs.platform.pixverse.ai itself documents only the REST API."
   },
   {
     "slug": "google-genmedia",
@@ -249,13 +252,13 @@
     "pricing": "paid",
     "links": { "repo": "https://github.com/GoogleCloudPlatform/genmedia-creative-studio/tree/main/experiments/mcp-genmedia", "docs": "https://github.com/GoogleCloudPlatform/genmedia-creative-studio/blob/main/experiments/mcp-genmedia/mcp-genmedia-go/README.md", "site": "https://ai.google.dev/gemini-api/docs/video" },
     "added": "2026-06-11",
-    "verified": "2026-10-19",
+    "verified": "2026-12-16",
     "caveats": [
       "Explicitly experimental (it lives in /experiments), installed by piping install-online.sh to bash or go install per binary; no npx one-liner.",
       "Needs a Google Cloud project with Vertex AI and Application Default Credentials, and one binary per model that you wire in yourself.",
       "Imagen is deprecated (June 2026), so use mcp-nanobanana-go for stills; Omni is preview-gated and global-only."
     ],
-    "notes": "Official Google Cloud code but explicitly experimental (lives in /experiments). The repo has been renamed: GoogleCloudPlatform/vertex-ai-creative-studio now redirects to GoogleCloudPlatform/genmedia-creative-studio, and the README's install-online.sh URL uses the new path — GitHub redirects old clone URLs, but update pinned raw links. Very active as of 19 Oct 2026: 1,223 stars, pushed 2026-10-18, VERSION 3.21.0 released 2026-10-17. Nine servers now: mcp-gemini-transcribe-go (gemini_transcribe on Gemini 3.5 Transcribe, global location only) joined, and the README's go install line finally includes mcp-omni-go. Veo exposes veo_t2v, veo_i2v, veo_extend_video, veo_first_last_to_video, veo_reference_to_video and veo_ingredients_to_video and defaults to veo-3.1-fast-generate-001; residual Veo 2.0 references were stripped on 2026-10-17. gemini_audio_tts gained Gemini 3.8 TTS. Imagen is on the way out: mcp-imagen-go carries a deprecation banner, is excluded from the default install line, and the README says Imagen models were deprecated as of June 30, 2026 — use mcp-nanobanana-go (defaults to gemini-nano-banana-2.1) for stills. Install is still the rough edge — no npx one-liner, no published claude mcp add, so you pipe install-online.sh to bash or go install per directory and wire each binary in yourself. Omni is preview-gated and calls the global-only Interactions endpoint, ignoring regional overrides. Supports stdio/HTTP/SSE and GCS or local output; ships agent skills for storyboarding. With Sora leaving the API on 2026-09-24, this is the most direct official route to Veo 3.1 for an agent."
+    "notes": "Official Google Cloud code but explicitly experimental (lives in /experiments). The repo has been renamed: GoogleCloudPlatform/vertex-ai-creative-studio now redirects to GoogleCloudPlatform/genmedia-creative-studio, and the README's install-online.sh URL uses the new path — GitHub redirects old clone URLs, but update pinned raw links. Very active as of 2026-12-16: 1,257 stars, pushed 2026-12-14, VERSION 3.26.2 released 2026-12-14, with a tagged mcp release most weeks since October. Nine servers now: mcp-gemini-transcribe-go (gemini_transcribe on Gemini 3.5 Transcribe, global location only) joined, and the README's go install line finally includes mcp-omni-go. Veo exposes veo_t2v, veo_i2v, veo_extend_video, veo_first_last_to_video, veo_reference_to_video and veo_ingredients_to_video and defaults to veo-3.1-fast-generate-001; residual Veo 2.0 references were stripped on 2026-10-17. gemini_audio_tts gained Gemini 3.8 TTS. Imagen is on the way out: mcp-imagen-go carries a deprecation banner, is excluded from the default install line, and the README says Imagen models were deprecated as of June 30, 2026 — use mcp-nanobanana-go (default gemini-nano-banana-3 since 3.26.0 on 2026-12-08, per the README and commit log) for stills. Install is still the rough edge — no npx one-liner, no published claude mcp add, so you pipe install-online.sh to bash or go install per directory and wire each binary in yourself. Omni defaults to gemini-omni-1.2-flash and, per the November 2026 commit log, gained extend, upscale and reference_to_video tasks; it is preview-gated and calls the global-only Interactions endpoint, ignoring regional overrides. Supports stdio/HTTP/SSE and GCS or local output; ships agent skills for storyboarding. With Sora leaving the API on 2026-09-24, this is the most direct official route to Veo 3.1 for an agent."
   },
   {
     "slug": "sora",
@@ -372,23 +375,53 @@
     "pricing": "credits",
     "links": { "repo": "https://github.com/199-mcp/mcp-kling", "docs": null, "site": null },
     "added": "2026-06-11",
-    "verified": "2026-10-19",
+    "verified": "2026-12-16",
     "caveats": [
       "The code has been frozen since Jun 2025 and is largely superseded by kling-official; keep it for key/secret auth or effects, try-on and KOLORS.",
       "It documents models through Kling v1.x and v2-master; for Kling 3.0 use the official server, Runway, Higgsfield or fal.",
       "It auto-downloads results locally."
     ],
-    "notes": "MIT, 44 stars. Correction on 19 Oct 2026: an earlier note here said npm was ahead of the repo. It is not — mcp-kling 5.2.0 was published 2025-06-14, the same day as the last repo push, and the repo's package.json is also 5.2.0; the 2025-12-22 date was npm registry metadata, not a release. So the code has been frozen for sixteen months, but source and package match. Not archived or deprecated on npm. Largely superseded: Kling now runs its own hosted MCP at kling.ai/mcp (listed here as `kling-official`), which is OAuth, vendor-maintained and declares its model list at runtime. Keep this one if you need key/secret JWT auth against your own Kling API account, or the tools the official server does not expose — effects, virtual try-on and KOLORS. The README documents models through Kling v1.x/v2-master; for Kling 3.0 the official server, Runway, Higgsfield or the fal hub are all fresher. Auto-downloads results locally."
+    "notes": "MIT, 48 stars. Re-checked 2026-12-16: repo still last pushed 2025-06-14, npm mcp-kling still 5.2.0 and not deprecated, nothing else changed. Correction on 19 Oct 2026: an earlier note here said npm was ahead of the repo. It is not — mcp-kling 5.2.0 was published 2025-06-14, the same day as the last repo push, and the repo's package.json is also 5.2.0; the 2025-12-22 date was npm registry metadata, not a release. So the code has been frozen since June 2025, but source and package match. Not archived or deprecated on npm. Largely superseded: Kling now runs its own hosted MCP at kling.ai/mcp (listed here as `kling-official`), which is OAuth, vendor-maintained and declares its model list at runtime. Keep this one if you need key/secret JWT auth against your own Kling API account, or the tools the official server does not expose — effects, virtual try-on and KOLORS. The README documents models through Kling v1.x/v2-master; for Kling 3.0 the official server, Runway, Higgsfield or the fal hub are all fresher. Auto-downloads results locally."
+  },
+  {
+    "slug": "luma-agents",
+    "name": "Luma AI (Agents MCP)",
+    "vendor": "Luma AI",
+    "official": true,
+    "category": "video-generation",
+    "featured": false,
+    "tagline": "Generate images and video in a Luma workspace and track the credits each shot uses.",
+    "description": "Luma's hosted connector can run a single image or video generation or send a brief to a creative agent. Upload a reference to your workspace, look up the inputs supported by each model and wait for the result in the same session. Reuse the workspace to keep assets available as you work on other shots.",
+    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "asset-management"],
+    "tools_sample": ["luma_generate_video", "luma_generate_image", "luma_generate_layering", "luma_model_list", "luma_model_describe", "luma_run_await", "luma_session_open", "luma_session_send_brief", "luma_usage"],
+    "install": {
+      "claude_code": null,
+      "remote_url": "https://agents.lumalabs.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": { "type": "oauth", "env_var": null, "key_url": "https://docs.agents.lumalabs.ai/mcp/connect/" },
+    "pricing": "credits",
+    "pricing_note": "Every Luma plan includes the connector. Check available credits with luma_usage before generating.",
+    "links": { "repo": null, "docs": "https://docs.agents.lumalabs.ai/mcp/connect/", "site": "https://lumalabs.ai" },
+    "added": "2026-12-16",
+    "verified": "2026-12-16",
+    "caveats": [
+      "Team administrators may need to add the connector before members can sign in.",
+      "For a client without OAuth, use a current Luma API key in the Authorization header as a Bearer token.",
+      "Luma has deprecated its Dream Machine API. The two older local servers use that API and its legacy keys."
+    ],
+    "notes": "The connection guide documents the remote URL and browser sign-in. It gives no Claude Code command or local package. The tool list at https://docs.agents.lumalabs.ai/mcp/tools/ documents separate waits for a session and a direct generation. Reuse the same idempotency_key when retrying a request that starts work. See https://lumalabs.ai/api/keys for the legacy API retirement notice. Documentation reviewed on 2026-12-16 without an authenticated run."
   },
   {
     "slug": "luma",
+    "status": "deprecated",
     "name": "Luma AI MCP Server",
     "vendor": "Community (bobtista)",
     "official": false,
     "category": "video-generation",
     "featured": false,
     "tagline": "Community MCP with the widest tool surface on Luma's legacy Dream Machine API.",
-    "description": "Community Python server for Luma's Dream Machine API v1: text/image-to-video on ray-2 and ray-flash-2, video extension and interpolation, Photon image generation, upscaling, audio addition and credit checks. Luma has since moved its platform to the Agents API — uni-1 and uni-1-max for images, ray-3.2 for video, a new base URL and a new key name — which this server does not speak and for which no MCP exists. Its reason to exist next to Luma's own `luma-official` server is breadth: extension, interpolation, upscaling and credit checks that the first-party two-tool server never shipped.",
+    "description": "Community Python server for Luma's Dream Machine API v1: text/image-to-video on ray-2 and ray-flash-2, video extension and interpolation, Photon image generation, upscaling, audio addition and credit checks. Luma has since moved its platform to the Agents API — uni-1 and uni-1-max for images, ray-3.2 for video, a new base URL and a new key name — which this server does not speak; Luma now runs a hosted MCP for it at agents.lumalabs.ai/mcp. Its reason to exist next to Luma's own `luma-official` server is breadth: extension, interpolation, upscaling and credit checks that the first-party two-tool server never shipped.",
     "capabilities": ["text-to-video", "image-to-video", "video-extension", "interpolation", "text-to-image", "upscaling"],
     "tools_sample": ["create_generation", "get_generation", "list_generations", "upscale_generation", "add_audio", "generate_image", "get_credits", "get_camera_motions"],
     "install": {
@@ -396,27 +429,28 @@
       "remote_url": null,
       "stdio_command": "uv run --project /path/to/luma-ai-mcp-server -m luma_ai_mcp_server"
     },
-    "auth": { "type": "api_key", "env_var": "LUMA_API_KEY", "key_url": "https://lumalabs.ai/dream-machine/api — the Agents API uses a different key under LUMA_AGENTS_API_KEY at agents.lumalabs.ai/v1" },
+    "auth": { "type": "api_key", "env_var": "LUMA_API_KEY", "key_url": "https://lumalabs.ai/api/keys" },
     "pricing": "paid",
-    "links": { "repo": "https://github.com/bobtista/luma-ai-mcp-server", "docs": "https://docs.agents.lumalabs.ai", "site": null },
+    "links": { "repo": "https://github.com/bobtista/luma-ai-mcp-server", "docs": "https://docs.lumalabs.ai", "site": null },
     "added": "2026-06-11",
-    "verified": "2026-10-21",
+    "verified": "2026-12-16",
     "caveats": [
       "No LICENSE file, so the code is technically all-rights-reserved, and there has been no commit since Apr 2025.",
-      "It speaks only the legacy Dream Machine API; ray-3.2 and uni-1 on the Agents API are reachable only via REST, SDKs or hub MCPs.",
+      "It speaks only the Dream Machine API, which Luma now calls deprecated and shutting down; ray-3.2 and uni-1 live on Luma's hosted MCP at agents.lumalabs.ai/mcp.",
       "Runs from a cloned repo via uv, with no package."
     ],
-    "notes": "Correction on 2026-09-08: this entry previously called the repo MIT and claimed it was the only Luma server in MCP form. Neither holds — there is no LICENSE file in the repo and GitHub reports no license, so the code is technically all-rights-reserved, and Luma's own lumalabs/luma-api-mcp exists (listed here as `luma-official`). Tiny (6 stars) and last committed 2025-04-01 — functional rather than maintained; runs from a cloned repo via uv. Kept listed because nothing has been switched off: api.lumalabs.ai/dream-machine/v1/ping still answers `pong` as of 2026-10-21 and the Agents API docs announce no Dream Machine sunset, but the repo has not moved since April 2025. Luma publishes no MCP server for the Agents API, so ray-3.2 and uni-1 are reachable only over REST or the Go/Python/JS SDKs, or through fal, Replicate and Runway hub MCPs."
+    "notes": "Correction on 2026-09-08: this entry previously called the repo MIT and claimed it was the only Luma server in MCP form. Neither holds — there is no LICENSE file in the repo and GitHub reports no license, so the code is technically all-rights-reserved, and Luma's own lumalabs/luma-api-mcp exists (listed here as `luma-official`). Tiny (7 stars) and last committed 2025-04-01 — functional rather than maintained; runs from a cloned repo via uv. Re-checked 2026-12-16: the repo has not moved, and lumalabs.ai/api/keys now says the Dream Machine API 'is deprecated and is being shut down', with no date, pointing new keys, docs and billing at platform.lumalabs.ai; the ping endpoint answered `pong` on 2026-10-21 and was not re-probed. Luma now publishes a hosted MCP for its current platform at https://agents.lumalabs.ai/mcp (OAuth in Claude and ChatGPT, or an `Authorization: Bearer` API key in other clients; every Luma plan includes it and generations spend plan credits), with tools such as `luma_generate_video`, `luma_generate_image`, `luma_model_list` and `luma_usage` — so ray-3.2 and uni-1 are reachable there, over REST or the Go/Python/JS SDKs, or through fal, Replicate and Runway hub MCPs. Expect this server to stop working when the Dream Machine shutdown lands."
   },
   {
     "slug": "luma-official",
+    "status": "deprecated",
     "name": "Luma API MCP",
     "vendor": "Luma AI",
     "official": true,
     "category": "video-generation",
     "featured": false,
     "tagline": "Luma's own two-tool MCP server for Ray video and Photon stills.",
-    "description": "Luma Labs' first-party MCP server, published from the lumalabs GitHub org, exposing exactly two tools: create_image on photon-1 and photon-flash-1, and create_video on ray-2, ray-flash-2 and ray-1-6. create_video takes frame0 and frame1 references, so an agent can pin both ends of a shot and chain continuity across a sequence; create_image accepts image, style, character and modify references for consistent looks. Narrow by design — no polling, extension or upscaling tools — but it is the only Luma-maintained MCP that exists.",
+    "description": "Luma Labs' first-party MCP server, published from the lumalabs GitHub org, exposing exactly two tools: create_image on photon-1 and photon-flash-1, and create_video on ray-2, ray-flash-2 and ray-1-6. create_video takes frame0 and frame1 references, so an agent can pin both ends of a shot and chain continuity across a sequence; create_image accepts image, style, character and modify references for consistent looks. Narrow by design — no polling, extension or upscaling tools — and no longer the only Luma MCP: the vendor's maintained path is the hosted connector at agents.lumalabs.ai/mcp, while this repo remains the only Luma-written server you can run locally.",
     "capabilities": ["text-to-video", "image-to-video", "text-to-image", "keyframe-control", "style-reference", "character-reference"],
     "tools_sample": ["create_image", "create_video"],
     "install": {
@@ -428,13 +462,13 @@
     "pricing": "paid",
     "links": { "repo": "https://github.com/lumalabs/luma-api-mcp", "docs": "https://github.com/lumalabs/luma-api-mcp#readme", "site": "https://lumalabs.ai/api" },
     "added": "2026-09-08",
-    "verified": "2026-10-21",
+    "verified": "2026-12-16",
     "caveats": [
       "Official but frozen since Apr 2025: two tools, no polling, extension or upscaling, and no PyPI package.",
-      "Dream Machine API only; Luma's current Agents API (ray-3.2, uni-1) is not supported by any MCP.",
+      "Dream Machine API only, which Luma now calls deprecated; ray-3.2 and uni-1 are on Luma's hosted MCP at agents.lumalabs.ai/mcp, not here.",
       "The documented install only writes Claude Desktop's config, and there is no vendor claude mcp add form."
     ],
-    "notes": "Official but frozen: MIT, 26 stars, 11 forks, created 2025-04-15 and last pushed 2025-04-18 (still true on 2026-10-21), two open issues, no releases and no package on PyPI. It speaks the Dream Machine API only — Luma's current Agents API (uni-1, uni-1-max, ray-3.2 at agents.lumalabs.ai/v1 under LUMA_AGENTS_API_KEY) is not supported here or in any other MCP server, and the Agents API docs still mention no MCP as of 2026-10-21. The documented install path only writes Claude Desktop's config file; there is no vendor-published `claude mcp add` form, hence the null above rather than a command we made up. For a wider Dream Machine tool surface use the community `luma` server; for ray-3.2 today, reach it through the fal, Replicate or Runway hub MCPs."
+    "notes": "Official but frozen: MIT, 26 stars, 11 forks, created 2025-04-15 and last pushed 2025-04-18 (still true on 2026-12-16), two open issues, no releases and no package on PyPI. It speaks the Dream Machine API only — which lumalabs.ai/api/keys now describes as 'deprecated and is being shut down' (no date given as of 2026-12-16), so the LUMA_API_KEY this repo wants is a legacy key. Luma's current platform (uni-1, uni-1-max, ray-3.2) is not reachable here, but it is no longer MCP-less: docs.agents.lumalabs.ai/mcp documents a hosted server at https://agents.lumalabs.ai/mcp — OAuth sign-in in Claude and ChatGPT, or `Authorization: Bearer` with an API key in other clients, included in every Luma plan and billed in plan credits — exposing session tools plus `luma_generate_image`, `luma_generate_video`, `luma_generate_layering`, `luma_model_list` and `luma_usage`. Luma publishes no `claude mcp add` form for that connector either. The documented install path only writes Claude Desktop's config file; there is no vendor-published `claude mcp add` form, hence the null above rather than a command we made up. For a wider Dream Machine tool surface use the community `luma` server; for ray-3.2 today, use the hosted connector or the fal, Replicate or Runway hub MCPs."
   },
   {
     "slug": "wireflow",
@@ -460,9 +494,9 @@
     "caveats": [
       "Built for ad formats. For custom shot generation, compare the general video models.",
       "Closed source, and the tool list jumped from 25 to 80 since September, so trust live tools/list.",
-      "The Free plan has no video models; budget about 17 credits per second of video, and run_workflow, automations and X posts spend credits."
+      "The Free plan has 0 monthly credits and no video models; budget about 17 credits per second of video, and run_workflow, automations and X posts spend credits."
     ],
-    "notes": "Tool list re-read from Wireflow's own MCP docs on 2026-10-21: the table now names 80 tools, up from 25 in September, adding content calendars, social publishing and post insights, voice cloning, team management, board comments and a run_app entry point. It now reaches into distribution as much as generation, so trust live `tools/list` over any count. Closed source, no public repo, and the vendor documents only connector-UI setup — the CLI command above is the standard streamable-HTTP form of the documented endpoint. Pricing moved since September: Free is $0 with up to 60 starter credits and no video models, Starter $36/month for 2,660 credits, Professional $59 for 4,370, Team $299 for 22,140 pooled. Unused credits now carry over, and the pricing page no longer lists top-up prices. Budget roughly 30 credits per image and 17 credits per second of video; a single Seedance 2.5 or Kling run is quoted at 135 credits. Drafting and editing workflows cost nothing; run_workflow, run_app, run_automation_now, every scheduled automation fire and build_starter_board (capped at 300 credits) spend them, and publish_post to X costs 2-23 credits per account while other platforms are free. Ad-format oriented; it is not a general shot-generation tool."
+    "notes": "Partial re-check 2026-12-16: the MCP docs page (frontmatter now dated 2026-12-04) still gives https://www.wireflow.ai/api/mcp with OAuth 2.1 PKCE and dynamic client registration, no API keys and no CLI command; the full tool table could not be re-read end to end, so the count below is the October figure. The pricing page confirms Starter $36 for 2,660, Professional $59 for 4,370 and Team $299 for 22,140 pooled credits, carry-over on every plan, MCP included on every plan, and per-run costs such as Seedance 2.5 and Kling Video 135, Kling 4.0 91 and Gemini Omni Flash 1.2 89 credits; Free now shows 0 monthly credits rather than the 60 starter credits noted in October. Tool list re-read from Wireflow's own MCP docs on 2026-10-21: the table then named 80 tools, up from 25 in September, adding content calendars, social publishing and post insights, voice cloning, team management, board comments and a run_app entry point. It now reaches into distribution as much as generation, so trust live `tools/list` over any count. Closed source, no public repo, and the vendor documents only connector-UI setup — the CLI command above is the standard streamable-HTTP form of the documented endpoint. Pricing moved since September: Free is $0 with no video models, Starter $36/month for 2,660 credits, Professional $59 for 4,370, Team $299 for 22,140 pooled. Unused credits now carry over, and the pricing page no longer lists top-up prices. Budget roughly 30 credits per image and 17 credits per second of video; a single Seedance 2.5 or Kling run is quoted at 135 credits. Drafting and editing workflows cost nothing; run_workflow, run_app, run_automation_now, every scheduled automation fire and build_starter_board (capped at 300 credits) spend them, and publish_post to X costs 2-23 credits per account while other platforms are free. Ad-format oriented; it is not a general shot-generation tool."
   },
   {
     "slug": "revid",
@@ -558,25 +592,25 @@
     "category": "video-generation",
     "featured": false,
     "tagline": "Brief or script in, narrated and captioned MP4 out, over one OAuth endpoint.",
-    "description": "MakeAIVideo's official hosted MCP turns a one-line brief, a supplied script, or a still image into a finished video — script, neural voiceover, generated scenes, caption timing, music bed and MP4 export in a single pass. The docs now enumerate 44 tools: format-specific creators (explainer, listicle, story, UGC, demo, article, spokesperson, from-script), planning and cost estimates, scene and voice regeneration, captions and share links, characters, voices and music, social publishing, and webhooks. For a filmmaker-agent this is the assembly end of the pipeline: explainers, spokesperson cuts and vertical social edits where finishing speed matters more than shot-level control.",
+    "description": "MakeAIVideo's official hosted MCP turns a one-line brief, a supplied script, or a still image into a finished video — script, neural voiceover, generated scenes, caption timing, music bed and MP4 export in a single pass. The docs now enumerate about 70 tools: format-specific creators (explainer, listicle, story, UGC, demo, article, spokesperson, from-script), planning and cost estimates, scene and voice regeneration, captions and share links, characters, voices and music, social publishing, and webhooks. For a filmmaker-agent this is the assembly end of the pipeline: explainers, spokesperson cuts and vertical social edits where finishing speed matters more than shot-level control.",
     "capabilities": ["text-to-video", "script-generation", "voiceover", "captions", "avatar-video", "image-to-video", "background-music", "brand-kits", "webhooks", "social-publishing", "remote-mcp"],
     "tools_sample": ["create_explainer_video", "create_video_from_script", "estimate_video_cost", "regenerate_scene", "get_video_status", "get_download_url", "publish_video", "get_credits"],
     "install": {
       "claude_code": "claude mcp add --scope user --transport http makeaivideo https://mcp.makeaivideo.ai",
       "remote_url": "https://mcp.makeaivideo.ai",
-      "stdio_command": null
+      "stdio_command": "npx -y @makeaivideo/mcp (stdio bridge to the same hosted server; needs MAKEAIVIDEO_API_KEY)"
     },
-    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser approval during connector setup (dynamic client registration + PKCE), or a mav_* key from Settings → Advanced → API keys" },
+    "auth": { "type": "oauth", "env_var": "MAKEAIVIDEO_API_KEY", "key_url": "Browser approval during connector setup (dynamic client registration + PKCE); a mav_* key from app.makeaivideo.ai/developers is needed only for the npx bridge, Cline or headless clients" },
     "pricing": "credits",
-    "links": { "repo": null, "docs": "https://makeaivideo.ai/docs/mcp", "site": "https://makeaivideo.ai" },
+    "links": { "repo": "https://github.com/makeaivideo-ai/mcp", "docs": "https://makeaivideo.ai/docs/mcp", "site": "https://makeaivideo.ai" },
     "added": "2026-09-05",
-    "verified": "2026-10-18",
+    "verified": "2026-12-16",
     "caveats": [
-      "Six weeks of history is not a maintenance record, and the vendor names no company, jurisdiction, repo or rendering models.",
+      "Three months of history is not a maintenance record, and the vendor still names no company, jurisdiction or rendering models; the MIT repo is a thin bridge.",
       "Unauthenticated calls return JSON-RPC error -32001 rather than HTTP 401, which trips some clients; headless clients need the Bearer header.",
-      "A 7-day trial with 350 credits, then plans from $9 a month; invideo covers the same ground for free."
+      "A 7-day trial on Starter with 100 credits (card required), then $14 a month for 500 credits; invideo covers the same ground for free."
     ],
-    "notes": "Re-checked 18 Oct 2026: the docs (still headed v1.2) now list 44 tools rather than the 39 the endpoint advertised at launch, adding format-specific creators and social posting (list_social_accounts, publish_video). The older app.makeaivideo.ai/api/mcp address still works. Six weeks of history is not a maintenance record — re-verify before you build a paid pipeline on it. The vendor names no company, no jurisdiction and no repo, and describes its engines only as 'a curated stack of leading AI models', so you cannot audit which model renders your footage or what the output licence is. Unauthenticated calls return JSON-RPC error -32001 rather than an HTTP 401, which trips clients that key off status codes. The docs' own Claude Code example passes --header \"Authorization: Bearer $MAV_API_KEY\"; the command here omits it and relies on OAuth (read/write/ai scopes), so add the header for headless clients. An assistant spends the same credits you do: 7-day trial with 350 credits, then plans from $9/month. Overlaps heavily with invideo: both are templated script-to-video assemblers, and invideo costs nothing to try while this one has a real endpoint and real auth."
+    "notes": "Re-checked 2026-12-16: the docs (still headed v1.2) list about 70 tools by my count (the README says 70, up from 44 in October), adding make_video, image_to_video, talking_avatar, character_swap, get_publish_status, whoami, get_top_up_link and create_webhook; image-to-video and character swap need a file upload, so the README says they run in the web app and REST API, not through MCP. The older app.makeaivideo.ai/api/mcp address 'still works and is not going away'. The vendor now publishes a repo, makeaivideo-ai/mcp (MIT, created 2026-09-25, pushed 2026-11-24, no stars), and npm @makeaivideo/mcp 1.2.1 (2026-11-24): a small stdio bridge to the hosted server for clients without OAuth, Node 18+, that lists tools from a bundled tools.json without a key and asks for one on every call. It is in the official MCP Registry as ai.makeaivideo/video-generator, and a Claude Code plugin route exists (/plugin marketplace add makeaivideo-ai/mcp, then /plugin install makeaivideo@makeaivideo). Still no company name, jurisdiction or model names — the engines remain 'a curated stack of leading AI models', so you cannot audit which model renders your footage or what the output licence is. Unauthenticated calls return JSON-RPC error -32001 rather than an HTTP 401, which trips clients that key off status codes. The docs' own Claude Code example passes --header \"Authorization: Bearer $MAV_API_KEY\"; the command here is the README's OAuth form (read/write/ai scopes), so add the header for headless clients. Pricing moved up: a 7-day trial on Starter with 100 free credits (card required), then Starter $14 a month for 500 credits, Creator $39 for 1,800, Pro $79 for 4,500, Custom from $149 for 10,000 to 50,000; credit packs run $5 for 150 to $50 for 1,500 and never expire; full refund within 30 days if under 10% of credits are used. Overlaps heavily with invideo: both are templated script-to-video assemblers, and invideo costs nothing to try while this one has a real endpoint and real auth."
   },
   {
     "slug": "magic-hour",
@@ -799,7 +833,7 @@
     "category": "video-generation",
     "featured": false,
     "tagline": "Brief-to-ad video agent over 100+ models, with a cost estimate before every render.",
-    "description": "varg's hosted MCP puts its multi-model gateway — Seedance, Kling, Veo, FLUX, MiniMax, Nano Banana, GPT Image and ElevenLabs among 100+ models — behind one OAuth connector, with about 30 tools across video, image, speech, music, transcription, ffmpeg and a TSX-to-MP4 renderer. For a filmmaker-agent the useful part is the accounting: estimate_cost and check_balance let an agent price a shot list before committing credits, and get_lineage traces how a finished asset was built.",
+    "description": "varg's hosted MCP puts its multi-model gateway — Seedance, Kling, Veo, FLUX, MiniMax, Nano Banana, GPT Image and ElevenLabs among 100+ models — behind one OAuth connector, with tools across video, image, speech, music, transcription, ffmpeg and a TSX-to-MP4 renderer (the vendor names seven; the rest is unconfirmed). For a filmmaker-agent the useful part is the accounting: estimate_cost and check_balance let an agent price a shot list before committing credits, and get_lineage traces how a finished asset was built.",
     "capabilities": ["text-to-video", "image-to-video", "text-to-image", "text-to-speech", "music-generation", "transcription", "ffmpeg", "programmatic-render", "cost-estimation", "remote-mcp"],
     "tools_sample": ["generate_video", "generate_speech", "render_video", "estimate_cost", "check_balance", "get_lineage", "transcription"],
     "install": {
@@ -809,15 +843,16 @@
     },
     "auth": { "type": "oauth", "env_var": null, "key_url": "https://varg.ai/mcp (OAuth 2.1 with PKCE and dynamic client registration; no API key)" },
     "pricing": "credits",
+    "pricing_note": "Credits at $0.01 each on every plan; a 5-second 480p clip is quoted at about $0.35 and a finished 30-second ad at about $4.80.",
     "links": { "repo": "https://github.com/vargHQ/sdk", "docs": "https://varg.ai/mcp", "site": "https://varg.ai" },
     "added": "2026-10-18",
-    "verified": "2026-10-18",
+    "verified": "2026-12-16",
     "caveats": [
-      "No free tier: plans start at $24 a month for 700 credits, and a 5-second clip runs roughly 37 to 200 credits depending on model.",
+      "Plans changed in late 2026: a $0 bring-your-own-agent tier with no included credits, then Plus $8 (400 credits) to Max+ $200 (10,000); 1 credit = $0.01.",
       "Tools beyond the seven the vendor names are unconfirmed, so call tools/list; the linked repo is the SDK, not the server.",
-      "Credits are held at render start and charged only on success, and commercial use without a watermark is included."
+      "Commercial use is included on every plan per the pricing page; the earlier 'held at render start, charged on success' wording is no longer on the site."
     ],
-    "notes": "Checked 18 Oct 2026 against varg.ai/mcp and the changelog; nothing was rendered. The endpoint is up (it rejects a bare GET with 400, as streamable HTTP servers do), but Glama's health check on 18 Oct could not complete an authenticated call, so tools beyond the seven the vendor names are unconfirmed — call tools/list. varg's page offers an Add-to-Claude link rather than a CLI command; the claude_code line is the standard HTTP add for the published endpoint. A ChatGPT plugin shipped on 16 Oct 2026. No free tier: plans start at $24/month for 700 credits, a 5-second clip runs roughly 37-200 credits depending on model, and credits are held at render start and only charged on success. Commercial use without a watermark is included on every plan per the homepage. The linked repo is the separate open-source vargai TypeScript SDK (Apache-2.0, 342 stars, pushed 16 Oct 2026), not the MCP server itself. Overlaps with higgsfield and fal as an aggregator; pick varg if you want a priced, agent-planned ad pipeline rather than raw model access."
+    "notes": "Re-checked 2026-12-16 against varg.ai/mcp and varg.ai/pricing; nothing was rendered and the endpoint was not probed. The MCP page still names exactly seven tools (generate_video, generate_speech, render_video, estimate_cost, check_balance, get_lineage, transcription) plus unnamed music, image, ffmpeg and pipeline groups, so anything beyond those seven is unconfirmed — call tools/list. Sign-in is OAuth in the browser on first call ('no API key to paste'), except Antigravity, which connects with a key. The page offers Add-to-Claude and Add-to-ChatGPT links and tabs for Claude Code, Codex, Antigravity, OpenClaw and Hermes whose commands render client-side; the claude_code line is the standard HTTP add for the published endpoint. It links to docs.varg.ai/mcp-server (live) and to github.com/vargHQ/mcp, which 404s — the public repo is still only the SDK. Pricing was rebuilt since October: Free 'Bring Your Own Agent' at $0 with no included credits (200 free credits when you add a card), Plus $8 for 400 credits, Pro $20 for 1,000, Max $100 for 5,000, Max+ $200 for 10,000, with 1 credit = $0.01, plan credits 'at cost', top-ups from $5 carrying a 5.5% personal or 8% team fee, and bought credits that never expire. Rough provider prices from the FAQ: an image about $0.05, a 5-second 480p Seedance 2 clip about $0.35, 5 seconds of 720p about $1.00, a 30-second voiceover $0.21, a finished 30-second ad with retries about $4.80. Commercial use 'on every plan — including Free'; the site no longer says credits are held at render start and charged only on success, so treat that as unverified. Model slugs on the page include kling_v3, veo_3_1, seedance_2_5, flux_3, wan_3, ltx_2_19b_distilled, nano_banana_3 and eleven_v3. The linked repo is the separate open-source vargai TypeScript SDK (Apache-2.0, 345 stars, pushed 2026-12-10), not the MCP server itself. Overlaps with higgsfield and fal as an aggregator; pick varg if you want a priced, agent-planned ad pipeline rather than raw model access."
   },
   {
     "slug": "pictory",

@@ -96,7 +96,7 @@
       { "slug": "tavus", "role": "digital-twin", "why": "Comprehensive community MCP for replicas, personas, video generation, conversations, and lipsync." },
       { "slug": "elevenlabs", "role": "voice", "why": "Voice cloning, TTS, sound effects, and dialogue cleanup." }
     ],
-    "fallback_slugs": ["hedra", "cartesia", "hume", "plainly-videos", "json2video"],
+    "fallback_slugs": ["hedra", "cartesia", "plainly-videos"],
     "playbook_id": "commercial-sprint"
   },
   {
@@ -112,7 +112,7 @@
       { "slug": "deepgram", "role": "transcription", "why": "Official transcription, diarization, audio intelligence, and TTS." },
       { "slug": "auphonic-zapier", "role": "audio-cleanup", "why": "Audio post automation for leveling, noise reduction, loudness, and cleanup via Zapier." }
     ],
-    "fallback_slugs": ["hume", "allvoicelab", "google-genmedia", "audiogen", "freesound"],
+    "fallback_slugs": ["allvoicelab", "google-genmedia", "audiogen", "freesound"],
     "playbook_id": "commercial-sprint"
   },
   {
@@ -200,13 +200,13 @@
     "best_for": "Music videos for a generated or licensed song, lyric videos, visualizers, artist promos, and cuts timed to the beat.",
     "tags": ["music-video", "music", "song", "song-generation", "lyrics", "beat", "visualizer", "artist", "track", "soundtrack"],
     "primary": [
-      { "slug": "mureka", "role": "song-generation", "why": "Official server for lyrics, full songs and instrumentals; a first-party alternative to Suno resellers with no licensing cloud." },
+      { "slug": "mureka", "role": "song-generation", "why": "Generate lyrics, full songs and instrumental tracks directly through Mureka’s official server." },
       { "slug": "words-into-music", "role": "vocal-song", "why": "Prompt or your own lyrics to a 60-180 second recording with vocals in eleven languages, one credit per take." },
       { "slug": "runway", "role": "video-generation", "why": "Hosted Gen-4.5, Seedance, Kling and Veo for performance and visual shots, with per-model ratios and durations from listModels." },
       { "slug": "higgsfield", "role": "character-consistent-shots", "why": "Hosted roster with consistent-character training, so the same performer survives across every shot of the video." },
       { "slug": "mcp-video", "role": "assembly", "why": "Local Kinocut trim, merge, normalize and release checks to cut the shots to the track without a cloud render." }
     ],
-    "fallback_slugs": ["epidemic-sound", "artyfile", "sonilo", "suno-acedata", "kling-official", "fal", "davinci-resolve", "palmier-pro", "martini"]
+    "fallback_slugs": ["epidemic-sound", "artyfile", "sonilo", "suno", "suno-acedata", "kling-official", "fal", "davinci-resolve", "palmier-pro", "martini"]
   },
   {
     "id": "storyboard-previz",
@@ -230,7 +230,6 @@
     "best_for": "Anime and cartoon shorts, illustrated or painterly looks, animated characters that must stay on-model, motion transfer onto drawn frames, and open-model LoRA pipelines.",
     "tags": ["anime", "animation", "animated", "stylized", "stylised", "cartoon", "illustration", "character", "style-reference", "image-to-video", "keyframes", "lora"],
     "primary": [
-      { "slug": "luma-official", "role": "style-and-character-references", "why": "create_image takes style, character and modify references and create_video pins frame0 and frame1, so a drawn look carries into motion." },
       { "slug": "pika", "role": "character-studio", "why": "Hosted Character Studio, Motion Transfer and Extend Video steps alongside Pika 2.5, Wan and Kling for stylised motion." },
       { "slug": "kling-official", "role": "image-to-video", "why": "Kling's own hosted image-to-video on current models, the shortest route from an on-model still to a moving shot." },
       { "slug": "flux-bfl", "role": "keyframe-animation", "why": "FLUX 3 keyframe animation and clip continuation from a FLUX.2 still, with a draft render before the full-quality pass." },
@@ -294,7 +293,6 @@
       { "slug": "martini", "role": "studio", "why": "Shots, takes, Library characters and the multi-track timeline on one canvas the director and agent share, with XML export to Premiere, Resolve or Final Cut." },
       { "slug": "runway", "role": "video-generation", "why": "Hosted first-party access to Gen-4.5, Seedance, Kling and Veo for coverage, with model-specific ratios and durations." },
       { "slug": "google-genmedia", "role": "veo-generation", "why": "The most direct official route to Veo 3.1, with extension, first/last-frame and reference-to-video tools." },
-      { "slug": "hume", "role": "directed-dialogue", "why": "Octave performs lines with prompt-directed emotion and delivery, which is what narrative dialogue needs." },
       { "slug": "elevenlabs", "role": "voice-sfx-music", "why": "Voice cloning, sound effects, music and dialogue isolation from one official audio server." },
       { "slug": "sonilo", "role": "score-to-picture", "why": "video_to_music composes to the cut's pacing and cut points from a catalogue trained on licensed music." },
       { "slug": "davinci-resolve", "role": "edit-and-grade", "why": "Conform the timeline, grade and render in Resolve, the most actively maintained NLE MCP in the directory." }

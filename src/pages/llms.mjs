@@ -2,6 +2,7 @@ import { renderServerMd } from "./server.mjs";
 import { renderStackMd } from "./stack.mjs";
 import { renderRecommendationsMd } from "./recommendations.mjs";
 import { renderRouterMd } from "./router.mjs";
+import { browseSort } from "./_shared.mjs";
 
 // ----------------------------------------------------------- llms.txt et al
 export const renderLlmsTxt = (ctx) => {
@@ -11,15 +12,17 @@ export const renderLlmsTxt = (ctx) => {
     "",
     `> ${site.description}`,
     "",
-    `${servers.length} servers across ${categories.length} categories, each verified and annotated with install commands, auth requirements, and caveats. Every HTML page has a markdown twin (append .md, or request the page with \`Accept: text/markdown\`). Links below are relative to ${site.url}.`,
+    `${servers.length} listings across ${categories.length} categories, including retired servers. For Markdown, replace the trailing slash with .md, use /index.md for the homepage, or request a page with \`Accept: text/markdown\`. Links below are relative to ${site.url}.`,
     "",
-    `${site.sponsor.blurb} See the [editorial policy](/about/) and [source data](https://github.com/${site.github_repo}).`,
+    `${site.sponsor.blurb} See the [editorial policy and setup checks](/about.md) and [source data](https://github.com/${site.github_repo}).`,
     "",
     "## Decide",
     "",
     `1. Route the brief with [/router.md](/router.md) or \`recommend_film_mcps\` on the hosted directory (\`claude mcp add --transport http mcp-film ${site.url}/mcp\`).`,
     "2. Apply constraints: one creative app (DaVinci Resolve, Blender, After Effects, Cinema 4D…) → [/apps.md](/apps.md), every option for that app with official/community, local/hosted, versions and a pick where the data supports one; hosted-only runtime → [/remotes.md](/remotes.md); client shape → [/clients.md](/clients.md); one capability → `/api/capabilities/{capability}.json`; freshness and stale entries → [/pulse.md](/pulse.md); what changed lately → [/changes.md](/changes.md).",
     `3. Check the listing for setup steps, the tested version and limitations before connecting. [/playbooks.md](/playbooks.md) has whole stacks and client-specific instructions.`,
+    "",
+    "- [Filmmaking guides](/guides.md) · [JSON](/api/guides.json) · `get_film_guide`. Start with [MCP basics](/guides/what-is-mcp.md), [Claude](/guides/video-with-claude.md), [ChatGPT](/guides/video-with-chatgpt.md) or [a short film](/guides/make-a-film.md).",
     "",
     "## Setup links",
     "",
@@ -32,10 +35,10 @@ export const renderLlmsTxt = (ctx) => {
     "",
     "## Servers",
     "",
-    "Markers: (official) vendor-maintained; (hosted) remote endpoint, no local process; a status marker such as (archived) or (deprecated) flags entries that should not be a first choice. Caveats live on each listing.",
+    "Official servers are vendor-maintained. Hosted servers have a remote endpoint. Skip dead, archived and deprecated listings when planning a new setup. Each listing includes caveats.",
     "",
     ...categories.flatMap((cat) => {
-      const list = servers.filter((s) => s.category === cat.id);
+      const list = servers.filter((s) => s.category === cat.id).sort(browseSort);
       return list.length ? [`### ${cat.name}`, "", ...list.map((s) => `- ${llmsServerLine(s)}`), ""] : [];
     }),
     "## Optional",
@@ -43,21 +46,19 @@ export const renderLlmsTxt = (ctx) => {
     "- [Whole directory inline](/llms-full.txt): every listing in full, plus the stack, router and recommendations guides",
     "- [Directory index](/index.md): categories overview",
     "- JSON twins: [pulse](/api/pulse.json) · [remotes](/api/remotes.json) · [client profiles](/api/client-profiles.json) · [playbooks](/api/playbooks.json) · [recommendations](/api/recommendations.json) · [MCP Registry](/api/mcp-registry.json)",
-    "- [Capability pages](/capabilities/) · [Atom feed](/feed.xml): newly added servers · [Changes feed](/changes.xml): additions, re-verifications, inactive listings",
+    "- [Capability pages](/capabilities.md) · [Submit a server](/submit.md) · [New listings feed](/feed.xml) · [Changes feed](/changes.xml)",
   ];
   return lines.join("\n") + "\n";
 };
 
-// One compact line per server. `status` is not in the schema yet; when an entry carries one
-// (anything but "active"), it is shown so agents skip dead or archived servers without
-// opening the listing.
-const llmsServerLine = (s) => {
+// Keep status markers visible in both indexes before an agent opens a listing.
+const llmsServerLine = (s, origin = "") => {
   const markers = [
     s.official ? "official" : null,
     s.install?.remote_url ? "hosted" : null,
     typeof s.status === "string" && s.status && s.status !== "active" ? s.status : null,
   ].filter(Boolean);
-  return `[${s.name}](/mcps/${s.slug}.md)${markers.length ? ` (${markers.join(", ")})` : ""}: ${s.tagline}`;
+  return `[${s.name}](${origin}/mcps/${s.slug}.md)${markers.length ? ` (${markers.join(", ")})` : ""}: ${s.tagline}`;
 };
 
 export const renderLlmsFull = (ctx) => {
@@ -83,13 +84,13 @@ export const renderIndexMd = (ctx) => {
     "",
   ];
   for (const cat of ctx.categories) {
-    const list = ctx.servers.filter((s) => s.category === cat.id);
+    const list = ctx.servers.filter((s) => s.category === cat.id).sort(browseSort);
     if (!list.length) continue;
     lines.push(`## ${cat.name}`, "", cat.blurb, "");
-    for (const s of list) lines.push(`- [${s.name}](${ctx.site.url}/mcps/${s.slug}.md): ${s.tagline}`);
+    for (const s of list) lines.push(`- ${llmsServerLine(s, ctx.site.url)}`);
     lines.push("");
   }
-  lines.push("## Capability routes", "");
+  lines.push("## Capability routes", "", `[All capabilities](${ctx.site.url}/capabilities.md)`, "");
   for (const c of ctx.capabilityPages.slice(0, 40)) {
     lines.push(`- [${c.capability}](${ctx.site.url}/capabilities/${c.capability}.md): ${c.count} servers (${c.official} official, ${c.remote} hosted remote)`);
   }

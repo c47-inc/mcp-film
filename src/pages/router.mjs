@@ -41,7 +41,8 @@ export const renderRouter = (ctx) => {
 <section class="router-shell" data-router>
   <form class="router-form">
     <label class="label" for="router-brief">Brief</label>
-    <textarea id="router-brief" rows="7" placeholder="Example: Make a 30 second product commercial with voiceover, UGC variants, thumbnails, and YouTube upload." aria-label="Film brief"></textarea>
+    <p class="agent-hint" id="brief-privacy">Matching runs in your browser. Analytics record the length and result of your brief. Leave out secrets and client details.</p>
+    <textarea aria-describedby="brief-privacy" id="router-brief" rows="7" placeholder="Example: Make a 30 second product commercial with voiceover, UGC variants, thumbnails, and YouTube upload." aria-label="Film brief"></textarea>
     <div class="router-controls">
       <label class="router-toggle"><input id="router-hosted-only" type="checkbox"> Hosted-only MCPs</label>
       <button class="btn btn-primary" type="submit">Route brief</button>

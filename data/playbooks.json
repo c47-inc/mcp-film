@@ -24,7 +24,7 @@
       { "stage": "finish", "intent": "Upscale stills or plates and QC the final master.", "slugs": ["topaz", "magnific", "mcp-video"] },
       { "stage": "ship", "intent": "Create campaign assets, upload the final cut, publish social variants, and retain metadata control.", "slugs": ["canva", "agent-media", "youtube-yutu", "youtube-data"] }
     ],
-    "fallback_slugs": ["pika", "higgsfield", "json2video", "vimeo", "martini"]
+    "fallback_slugs": ["pika", "higgsfield", "vimeo", "martini"]
   },
   {
     "id": "model-shootout",
@@ -99,7 +99,7 @@
       { "stage": "develop", "intent": "Track characters, locations, and shot state so each session starts grounded.", "slugs": ["studio-state", "airtable", "notion"] },
       { "stage": "visualize", "intent": "Create locked references, style frames, logos, and art direction boards.", "slugs": ["recraft", "ideogram", "miro"] },
       { "stage": "shoot", "intent": "Generate scenes with character-aware tools and a full-stack studio for continuity.", "slugs": ["higgsfield", "runway", "martini"] },
-      { "stage": "sound", "intent": "Keep voice and dialogue consistent across episodes.", "slugs": ["cartesia", "elevenlabs", "hume"] },
+      { "stage": "sound", "intent": "Keep voice and dialogue consistent across episodes.", "slugs": ["cartesia", "elevenlabs"] },
       { "stage": "cut", "intent": "Assemble episodes and preserve reusable project structure.", "slugs": ["palmier-pro", "vibeframe"] },
       { "stage": "ship", "intent": "Publish and read performance signals for the next episode.", "slugs": ["youtube-yutu", "youtube-data"] }
     ],

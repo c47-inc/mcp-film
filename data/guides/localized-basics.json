@@ -1,0 +1,232 @@
+[
+  {
+    "id": "what-is-mcp",
+    "lang": "pt-BR",
+    "title": "O que é MCP e como usá-lo na edição de vídeo?",
+    "description": "Veja como um assistente de IA se conecta ao editor pelo MCP. Confira a duração de uma sequência de teste sem alterar o projeto nem gastar créditos.",
+    "answer": "MCP é a sigla de Model Context Protocol. Esse padrão permite que um aplicativo de IA descubra e use ferramentas de outros programas. Na ilha de edição, você pode pedir ao assistente a duração da sequência aberta e conferir a resposta no próprio editor.",
+    "need": "Um aplicativo de IA compatível com MCP, um servidor para o editor e um projeto de teste que você possa descartar.",
+    "flow": [
+      {
+        "label": "Você",
+        "detail": "Quanto tempo dura este corte?"
+      },
+      {
+        "label": "Aplicativo de IA",
+        "detail": "O cliente MCP pede os dados da sequência."
+      },
+      {
+        "label": "Servidor MCP",
+        "detail": "Consulta o editor."
+      },
+      {
+        "label": "Resposta",
+        "detail": "O assistente informa o total de quadros."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Escolha um dado que possa conferir",
+        "text": "Comece pelo nome e pela duração da sequência. Compare o número de quadros que o assistente informar com o que aparece na linha do tempo."
+      },
+      {
+        "title": "Descubra onde a ferramenta roda",
+        "text": "Um servidor local pode se comunicar com um programa no seu computador. Um servidor remoto pode exigir login ou uma chave de API. Veja se o cliente aceita um comando local ou se exige uma URL. Antes de compartilhar qualquer arquivo, confira para onde o material vai."
+      },
+      {
+        "title": "Conecte o servidor do editor",
+        "text": "O servidor do mcp.film ajuda a procurar ferramentas e orienta a instalação. Para ler uma sequência, conecte também o servidor do editor. Siga as instruções da página da ferramenta e guarde as credenciais no cliente."
+      },
+      {
+        "title": "Faça uma leitura antes de editar",
+        "text": "Peça ao assistente que liste as ferramentas disponíveis e identifique qual delas lê a sequência. Se a lista só tiver buscas no diretório e guias, ainda falta conectar o editor."
+      }
+    ],
+    "prompt": "Liste os servidores MCP disponíveis. Qual ferramenta pode ler a linha do tempo? Diga o nome dela e aguarde minha autorização. Depois consulte apenas o projeto de teste e me diga o nome da sequência e o total de quadros. Se não conseguir, diga o que falta. Não edite, envie nem renderize arquivos e não faça compras.",
+    "check": "Confira o nome e o número de quadros. Se o nome estiver errado, verifique qual projeto o servidor abriu antes de permitir alterações.",
+    "links": [
+      {
+        "path": "/guides/video-with-claude/",
+        "label": "Teste uma sequência no Claude Code"
+      },
+      {
+        "path": "/guides/video-with-chatgpt/",
+        "label": "Comece pelo ChatGPT (em inglês)"
+      },
+      {
+        "path": "/clients/",
+        "label": "Conexões disponíveis por cliente (em inglês)"
+      },
+      {
+        "path": "/glossary/",
+        "label": "Glossário de MCP (em inglês)"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "label": "Introdução ao Model Context Protocol"
+      },
+      {
+        "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+        "label": "Clientes, servidores e transportes MCP"
+      }
+    ]
+  },
+  {
+    "id": "what-is-mcp",
+    "lang": "zh-Hans",
+    "title": "什么是 MCP？在视频剪辑中怎么用？",
+    "description": "通过一张流程图了解 AI 助手如何借助 MCP 读取剪辑时间线。用测试项目核对序列名称和帧数，无需付费渲染。",
+    "answer": "MCP 是模型上下文协议（Model Context Protocol）的缩写。它让 AI 应用用统一的方式查询和调用其他软件提供的工具。比如，你可以让助手直接从剪辑软件读取当前序列的时长。",
+    "need": "准备一个支持 MCP 的 AI 应用、与剪辑软件配套的服务器，以及一个可以丢弃的测试项目。",
+    "flow": [
+      {
+        "label": "你",
+        "detail": "这段视频有多长？"
+      },
+      {
+        "label": "AI 应用",
+        "detail": "通过 MCP 客户端请求序列信息。"
+      },
+      {
+        "label": "MCP 服务器",
+        "detail": "从剪辑软件读取数据。"
+      },
+      {
+        "label": "返回结果",
+        "detail": "助手告诉你总帧数。"
+      }
+    ],
+    "steps": [
+      {
+        "title": "选一个能自行核对的问题",
+        "text": "先问序列名称和长度。打开时间线，把画面上显示的帧数与助手的回答逐一核对。"
+      },
+      {
+        "title": "确认工具在哪里运行",
+        "text": "本地服务器可以与电脑上的应用通信。远程服务器可能要求登录或使用 API 密钥。查看客户端能否启动本地命令，还是只能连接远程网址。分享素材前，先确认文件会发往哪里。"
+      },
+      {
+        "title": "连接剪辑软件的服务器",
+        "text": "mcp.film 的服务器可以搜索目录并提供配置说明。要读取时间线，还需要连接剪辑软件自己的服务器。按工具页面上的客户端说明操作，凭据只在客户端中填写。"
+      },
+      {
+        "title": "先读后改",
+        "text": "请助手列出可用工具，找出能读取序列的工具，并等你确认后再调用。如果列表中只有目录搜索和教程工具，就还没有连上剪辑软件。"
+      }
+    ],
+    "prompt": "列出当前可用的 MCP 服务器。哪个工具能读取时间线？告诉我工具名，等我确认。获准后，只读取测试项目，返回序列名称和总帧数。如果无法读取，请说明缺少什么。不要修改、上传、渲染或购买任何内容。",
+    "check": "把返回的名称和帧数与测试时间线对照。如果名称不符，先检查服务器打开了哪个项目，再考虑授权写入。",
+    "links": [
+      {
+        "path": "/guides/blender-mcp/",
+        "label": "用 MCP 连接 Blender"
+      },
+      {
+        "path": "/guides/video-with-claude/",
+        "label": "用 Claude Code 读取演示时间线（英文）"
+      },
+      {
+        "path": "/guides/video-with-chatgpt/",
+        "label": "从 ChatGPT 开始（英文）"
+      },
+      {
+        "path": "/clients/",
+        "label": "查看各客户端支持的连接方式（英文）"
+      },
+      {
+        "path": "/glossary/",
+        "label": "查询 MCP 术语（英文）"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "label": "模型上下文协议简介"
+      },
+      {
+        "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+        "label": "MCP 客户端、服务器和传输方式"
+      }
+    ]
+  },
+  {
+    "id": "what-is-mcp",
+    "lang": "es",
+    "title": "¿Qué es MCP y cómo se usa para editar vídeo?",
+    "description": "Descubre cómo un asistente de IA consulta tu editor mediante MCP. Sigue el diagrama y comprueba una conexión sin gastar créditos ni modificar el montaje.",
+    "answer": "MCP significa Model Context Protocol. Es un estándar que permite a una aplicación de IA consultar y usar herramientas de otros programas. Al montar una película, puedes pedirle al asistente que lea la duración de la secuencia abierta directamente en el editor.",
+    "need": "Una aplicación de IA compatible con MCP, un servidor para tu editor y un proyecto de prueba que puedas descartar.",
+    "flow": [
+      {
+        "label": "Tú",
+        "detail": "¿Cuánto dura este montaje?"
+      },
+      {
+        "label": "Aplicación de IA",
+        "detail": "El cliente MCP pide los datos de la secuencia."
+      },
+      {
+        "label": "Servidor MCP",
+        "detail": "Consulta el editor."
+      },
+      {
+        "label": "Resultado",
+        "detail": "El asistente devuelve el total de fotogramas."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Elige un dato que puedas comprobar",
+        "text": "Empieza por el nombre y la duración de una secuencia. Compara el número de fotogramas que te da el asistente con el que muestra la línea de tiempo."
+      },
+      {
+        "title": "Averigua dónde se ejecuta la herramienta",
+        "text": "Un servidor local puede comunicarse con el editor en tu ordenador. Uno remoto puede pedirte que inicies sesión o uses una clave de API. Comprueba si tu cliente admite un comando local o necesita una URL. Antes de compartir el material, averigua adónde se envía."
+      },
+      {
+        "title": "Conecta el servidor del editor",
+        "text": "El servidor de mcp.film permite buscar herramientas y consultar instrucciones de instalación. Para leer una secuencia, conecta también el servidor del editor. Sigue la guía de la ficha y guarda las credenciales en el cliente."
+      },
+      {
+        "title": "Pide una lectura antes de editar",
+        "text": "Pide al asistente que enumere las herramientas, identifique cuál lee la secuencia y espere tu aprobación. Si solo tiene acceso al directorio y a las guías, falta conectar el editor."
+      }
+    ],
+    "prompt": "Enumera los servidores MCP disponibles. ¿Qué herramienta puede leer mi línea de tiempo? Dime su nombre y espera mi aprobación. Después consulta solo el proyecto de prueba y devuelve el nombre de la secuencia y el número de fotogramas. Si no puedes, dime qué falta. No edites, subas ni renderices archivos ni hagas compras.",
+    "check": "Compara el nombre y el número de fotogramas con tu secuencia de prueba. Si el nombre no coincide, comprueba qué proyecto abrió el servidor antes de permitir cambios.",
+    "links": [
+      {
+        "path": "/guides/product-launch-video/",
+        "label": "Crea un vídeo de lanzamiento"
+      },
+      {
+        "path": "/guides/video-with-claude/",
+        "label": "Prueba una secuencia en Claude Code (en inglés)"
+      },
+      {
+        "path": "/guides/video-with-chatgpt/",
+        "label": "Empieza con ChatGPT (en inglés)"
+      },
+      {
+        "path": "/clients/",
+        "label": "Conexiones por cliente (en inglés)"
+      },
+      {
+        "path": "/glossary/",
+        "label": "Glosario de MCP (en inglés)"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "label": "Introducción al Model Context Protocol"
+      },
+      {
+        "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+        "label": "Clientes, servidores y transportes MCP"
+      }
+    ]
+  }
+]

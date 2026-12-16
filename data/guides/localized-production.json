@@ -1,0 +1,50 @@
+[
+  {
+    "id": "product-launch-video",
+    "lang": "es",
+    "title": "¿Cómo hago un video de lanzamiento de producto con agentes de IA?",
+    "description": "Monta un anuncio de 15 segundos con tomas reales del producto. Pasa al agente los planos con sus tiempos, revisa la demostración y prepara el cierre.",
+    "answer": "Elige una acción que muestre por qué el producto merece estar en plano. Para una lámpara de escritorio plegable, muestra en una sola toma cómo se despliega e ilumina un dibujo. Pide al agente que encuentre esa toma, arme un primer montaje de 15 segundos y señale qué promesas del anuncio quedan sin demostrar.",
+    "need": "Tomas aprobadas de la lámpara, una foto limpia del producto, el texto exacto del lanzamiento, el archivo del logotipo y una copia del proyecto de edición.",
+    "flow": [
+      { "label": "0–2 s", "detail": "El lápiz se detiene a oscuras." },
+      { "label": "2–6 s", "detail": "Una mano despliega la lámpara." },
+      { "label": "6–11 s", "detail": "Clic. El lápiz completa el trazo." },
+      { "label": "11–15 s", "detail": "El producto y el texto quedan en pantalla." }
+    ],
+    "steps": [
+      {
+        "title": "Convierte cada promesa en un plano",
+        "text": "Para mostrar que la lámpara queda plana al plegarse, encuadra la bisagra de perfil. Pide al agente que asocie cada frase del anuncio con un archivo de origen y un intervalo de tiempo. Si el encargo menciona la autonomía de la batería, ese plano no la demuestra. Omite el dato hasta que el cliente lo documente."
+      },
+      {
+        "title": "Busca nueve segundos sin cortes",
+        "text": "Elige una toma que empiece con la lámpara plegada, muestre cómo la mano la despliega y dure hasta el primer trazo con la luz encendida. Si grabas una toma adicional, bloquea la exposición. La luz debe cambiar sobre el papel mientras la pared conserva el mismo brillo."
+      },
+      {
+        "title": "Prepara una línea de tiempo que el agente pueda revisar",
+        "text": "Usa una secuencia de 24 fps y coloca marcadores en los segundos 2, 6 y 11. En Premiere, pide al agente la lista de herramientas MCP. Si están disponibles, usa get_sequence_settings para confirmar la frecuencia de fotogramas y add_to_timeline para colocar las tomas elegidas. Si faltan, pide una lista de cortes con los tiempos de origen y de la secuencia."
+      },
+      {
+        "title": "Deja que el clic lo cuente",
+        "text": "Abre con la punta del lápiz suspendida sobre el dibujo a medio hacer. A los dos segundos, corta a un plano más abierto. Mantén el plano mientras se despliega y se enciende la lámpara. Sincroniza el clic grabado con el instante en que el dedo pulsa el interruptor. Después, deja que se oiga el roce del lápiz."
+      },
+      {
+        "title": "Deja editables los últimos cuatro segundos",
+        "text": "Coloca la foto aprobada y el logotipo en pistas distintas. Escribe el nombre del producto y una sola llamada a la acción como texto editable. Revisa el anuncio completo sin sonido al tamaño de la pantalla de un teléfono. Vuelve a verlo con sonido. Pide una copia para revisión y una lista de los archivos utilizados."
+      }
+    ],
+    "prompt": "Planifica un anuncio de 15 segundos a 24 fps para lanzar una lámpara de escritorio plegable. Usa solo las tomas, la foto, el logotipo y el texto que te entregue como archivos locales aprobados. Busca una toma de nueve segundos donde se abre la bisagra, se pulsa el interruptor y se ilumina el dibujo. Detalla archivos, tiempos de entrada y salida, afirmaciones sin respaldo y planos que faltan. Espera mi aprobación. Después edita solo una copia de la secuencia. Muestra el dibujo a medias en el segundo 0, empieza la demostración sin cortes en el 2, ilumina la hoja en el 6 y mantén una cartela editable del 11 al 15. Si no puedes editar, entrega la lista de cortes. Pide permiso antes de subir archivos, gastar dinero o publicar.",
+    "check": "La copia de revisión a 24 fps debe tener 360 fotogramas. Reserva los últimos 96 para la cartela. Compara la pulsación del interruptor fotograma a fotograma en el original y en el montaje. Si la luz se adelanta al contacto o la bisagra da un salto, sustituye toda la demostración por una toma limpia o pide que se vuelva a grabar.",
+    "links": [
+      { "path": "/playbooks/commercial-sprint/", "label": "Planificar el rodaje y el montaje de un anuncio" },
+      { "path": "/apps/premiere-pro/", "label": "Comparar las conexiones de Premiere Pro" },
+      { "path": "/mcps/premiere-pro/", "label": "Configurar el servidor de Premiere Pro de la comunidad" }
+    ],
+    "sources": [
+      { "url": "https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP", "label": "Referencia de herramientas MCP para Premiere Pro" },
+      { "url": "https://helpx.adobe.com/premiere/desktop/organize-media/apply-labeling/overview-of-markers.html", "label": "Guía de Adobe sobre marcadores de clip y de secuencia" },
+      { "url": "https://helpx.adobe.com/premiere/desktop/add-text-images/stylize-text/create-titles.html", "label": "Guía de Adobe sobre títulos editables" }
+    ]
+  }
+]

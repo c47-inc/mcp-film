@@ -23,6 +23,10 @@ const DIST = path.join(ROOT, "dist");
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
 const site = readJson(path.join(DATA, "site.json"));
+const guideDir = path.join(DATA, "guides");
+const guides = fs.readdirSync(guideDir, { withFileTypes: true })
+  .filter((f) => f.isFile() && f.name.endsWith(".json"))
+  .map((f) => f.name).sort().flatMap((f) => readJson(path.join(guideDir, f)));
 const categories = readJson(path.join(DATA, "categories.json"));
 const playbooks = readJson(path.join(DATA, "playbooks.json"));
 const recommendations = readJson(path.join(DATA, "recommendations.json"));
@@ -150,6 +154,7 @@ for (const c of categories) {
   if (c.start_here !== undefined) {
     const pick = servers.find((s) => s.slug === c.start_here);
     if (!pick) errors.push(`${where}: start_here "${c.start_here}" is not a registry slug`);
+    else if (T.isInactive(pick)) errors.push(`${where}: start_here must be an active listing`);
     else if (pick.category !== c.id) errors.push(`${where}: start_here "${c.start_here}" is in category "${pick.category}"`);
     if (!isText(c.start_here_why)) errors.push(`${where}: start_here needs a start_here_why`);
   } else if (c.start_here_why !== undefined) {
@@ -287,6 +292,8 @@ if (health) {
   warnings.push(...checked.warnings);
 }
 
+errors.push(...T.validateGuides(guides, servers));
+
 if (errors.length) {
   console.error(`✗ data validation failed (${errors.length} problem${errors.length > 1 ? "s" : ""}):\n`);
   for (const e of errors) console.error("  - " + e);
@@ -308,6 +315,7 @@ const logos = new Set(
 
 const ctx = {
   site,
+  guides,
   categories,
   playbooks,
   recommendations,
@@ -690,17 +698,29 @@ const write = (rel, content) => {
 
 // pages
 write("index.html", T.renderHome(ctx));
+const guideDoc = T.guideDoc(ctx);
+write("guides/index.html", T.renderGuides(ctx));
+write("guides.md", T.renderGuidesMd(ctx));
+write("api/guides.json", JSON.stringify(guideDoc, null, 2));
+for (const guide of guides) {
+  const rel = T.guidePath(guide).slice(1, -1);
+  write(`${rel}/index.html`, T.renderGuide(ctx, guide));
+  write(`${rel}.md`, T.renderGuideMd(ctx, guide));
+}
 write("router/index.html", T.renderRouter(ctx));
 write("stack/index.html", T.renderStack(ctx));
 write("clients/index.html", T.renderClientProfiles(ctx));
 write("playbooks/index.html", T.renderPlaybooks(ctx));
 write("recommendations/index.html", T.renderRecommendations(ctx));
 write("capabilities/index.html", T.renderCapabilities(ctx));
+write("capabilities.md", T.renderCapabilitiesMd(ctx));
 write("remotes/index.html", T.renderRemotes(ctx));
 write("for-agents/index.html", T.renderForAgents(ctx));
 write("pulse/index.html", T.renderPulse(ctx));
 write("about/index.html", T.renderAbout(ctx));
+write("about.md", T.renderAboutMd(ctx));
 write("submit/index.html", T.renderSubmit(ctx));
+write("submit.md", T.renderSubmitMd(ctx));
 write("404.html", T.render404(ctx));
 write("martini/connect/index.html", renderMartiniConnect(ctx));
 write("martini/connect.md", renderMartiniConnectMd(ctx));
@@ -709,6 +729,21 @@ write("compare.md", T.renderCompareIndexMd(ctx));
 for (const c of comparisons) {
   write(`compare/${c.id}/index.html`, T.renderCompare(ctx, c));
   write(`compare/${c.id}.md`, T.renderCompareMd(ctx, c));
+}
+// Both Dream Machine integrations are deprecated. Keep old bookmarks and
+// Markdown readers pointed to the replacement without listing a retired comparison.
+const oldLuma = "luma-official-vs-community";
+if (!comparisonIds.has(oldLuma) && slugs.has("luma-agents")) {
+  const title = "Luma MCP has moved";
+  const description = "The old official and community servers both depend on the deprecated Dream Machine API.";
+  const md = `/compare/${oldLuma}.md`;
+  write(`compare/${oldLuma}/index.html`, T.layout(ctx, {
+    title, description, path: `/compare/${oldLuma}/`, page: "compare", md, robots: "noindex,follow", canonical: false,
+    body: `<section class="hero"><h1>${title}</h1><p class="hero-sub">${description}</p>
+      <p>For new projects, see the <a href="/mcps/luma-agents/">current Luma connector</a>.</p>
+      <p>For an existing installation, check the old <a href="/mcps/luma-official/">Luma server</a> or <a href="/mcps/luma/">community server</a>.</p></section>`,
+  }));
+  write(md.slice(1), `# ${title}\n\n${description} See the [current Luma connector](${site.url}/mcps/luma-agents.md).\n`);
 }
 write("glossary/index.html", T.renderGlossary(ctx));
 write("glossary.md", T.renderGlossaryMd(ctx));
@@ -816,7 +851,8 @@ write("api/stats.json", JSON.stringify({
 }, null, 2));
 
 // crawler surfaces
-write("sitemap.xml", T.renderSitemap(ctx));
+const sitemap = T.renderSitemap(ctx);
+write("sitemap.xml", sitemap);
 write("robots.txt", T.renderRobots(ctx));
 write("feed.xml", T.renderFeed(ctx));
 
@@ -958,11 +994,15 @@ fs.writeFileSync(
   JSON.stringify(ctx.recommendationDoc),
 );
 fs.writeFileSync(
+  path.join(ROOT, "packages/mcp-server/guides.snapshot.json"),
+  JSON.stringify(guideDoc),
+);
+fs.writeFileSync(
   path.join(ROOT, "packages/mcp-server/pulse.snapshot.json"),
   JSON.stringify(ctx.pulse),
 );
 
-const pages = servers.length + categories.length + ctx.capabilityPages.length + playbooks.length + recommendations.length + comparisons.length + apps.length + 14;
+const pages = sitemap.match(/<loc>/g)?.length ?? 0;
 console.log(`✓ built ${pages} pages + API + agent surfaces → dist/`);
 
 function mcpRegistryResponse(s) {
@@ -988,7 +1028,7 @@ function mcpRegistryResponse(s) {
   if (packages.length) server.packages = packages;
   if (s.install?.remote_url) {
     server.remotes = [{
-      type: /\bsse\b/i.test(new URL(s.install.remote_url).pathname) ? "sse" : "streamable-http",
+      type: T.remoteTransport(s) === "SSE" ? "sse" : "streamable-http",
       url: s.install.remote_url,
     }];
   }

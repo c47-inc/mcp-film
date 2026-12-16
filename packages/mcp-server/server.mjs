@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { TOOLS, isCatalogPulse, makeCallTool, initializeResult, toolResult } from "./core.mjs";
+import { TOOLS, isCatalogPulse, isGuideDocument, makeCallTool, initializeResult, toolResult } from "./core.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // Single source of truth for the version: package.json
@@ -28,6 +28,7 @@ const SOURCES = {
   playbooks: [`${API_BASE}/api/playbooks.json`, "playbooks.snapshot.json"],
   recommendations: [`${API_BASE}/api/recommendations.json`, "recommendations.snapshot.json"],
   pulse: [`${API_BASE}/api/pulse.json`, "pulse.snapshot.json"],
+  guides: [`${API_BASE}/api/guides.json`, "guides.snapshot.json"],
 };
 
 // MCP_FILM_OFFLINE=1 skips the live fetch (tests, air-gapped runs) and serves the bundled snapshots.
@@ -51,6 +52,7 @@ async function fetchLive(key) {
     if (!res.ok) return null;
     const data = await res.json();
     if (key === "pulse" && !isCatalogPulse(data)) return null;
+    if (key === "guides" && !isGuideDocument(data)) return null;
     data._source = "live";
     data._observed_at = new Date().toISOString();
     return data;
@@ -103,6 +105,7 @@ const callTool = makeCallTool(
     loadPlaybooks: loaderFor("playbooks"),
     loadRecommendations: loaderFor("recommendations"),
     loadPulse: loaderFor("pulse"),
+    loadGuides: loaderFor("guides"),
   },
   VERSION,
 );

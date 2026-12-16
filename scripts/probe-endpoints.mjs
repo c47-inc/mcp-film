@@ -320,10 +320,12 @@ export async function checkPackage(ref, { fetchImpl = fetch } = {}) {
 // Answered (ok / auth_required / handshake_only) resets the failure count; anything else adds one.
 export function withHistory(current, previous, today) {
   const answered = ANSWERED.has(current.result);
+  // Success dates and failure streaks belong to the probed URL, even if the listing keeps its slug.
+  const prev = previous?.url === current.url ? previous : null;
   return {
     ...current,
-    consecutive_failures: answered ? 0 : (previous?.consecutive_failures ?? 0) + 1,
-    last_ok: answered ? today : previous?.last_ok ?? null,
+    consecutive_failures: answered ? 0 : (prev?.consecutive_failures ?? 0) + 1,
+    last_ok: answered ? today : prev?.last_ok ?? null,
   };
 }
 
