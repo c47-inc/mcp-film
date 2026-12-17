@@ -310,11 +310,11 @@
     "pricing": "paid",
     "links": { "repo": "https://github.com/meshy-dev/meshy-mcp-server", "docs": null, "site": "https://www.meshy.ai" },
     "added": "2026-06-11",
-    "verified": "2026-10-17",
+    "verified": "2026-12-17",
     "caveats": [
       "API access requires a Meshy Pro plan or above, and every call spends credits, so budget before you loop an agent over it.",
       "The model map moved: latest resolves to meshy-7.1 and meshy-5 is retired, so pin ai_model explicitly in any saved workflow.",
-      "There is no Meshy-hosted endpoint; stdio or self-hosted HTTP only."
+      "The npm package stops working on 15 Mar 2027, when its API version retires. Meshy now runs a hosted server at mcp.meshy.ai/mcp, so plan the switch."
     ],
     "notes": "Official (meshy-dev org), MIT, TypeScript, stdio and self-hosted HTTP transports (`TRANSPORT=http`, `POST /mcp`); there is no Meshy-hosted endpoint. Checked 17 Oct 2026: npm @meshy-ai/meshy-mcp-server is 0.6.4 (13 Oct 2026), repo pushed 14 Oct 2026 after five releases in nine days, 61 stars — vendor-maintained rather than community-loved, and the cadence is now brisk. The README's preferred install is `npx add-mcp @meshy-ai/meshy-mcp-server --env MESHY_API_KEY=msy_...`, which auto-configures detected clients; the Claude Code add-json command above is still documented. The model map moved under everyone's feet: `latest` now resolves to **meshy-7.1** on most 3D endpoints, plain `meshy-7` survives only on retexture and as a deprecated id on generation, `meshy-5` is retired and `meshy-t1` deprecated — pin `ai_model` explicitly in any saved agent workflow. v0.6.x also added meshy-6-lite, meshy-t2.5 Smart Topology, Text to Motion, Auto Split, a usage tool, and stopped duplicate task creation on retries; a bad MESHY_API_KEY no longer crash-loops the server. API access requires a Meshy Pro plan or above, and every call spends credits: 3D generation is 20 mesh / 30 textured / 35 at 8K on meshy-7.1 or meshy-6, while meshy-6-lite and the Smart Topology models (`model_type: \"smart-topology\"`, part-separated triangle meshes) drop to 5 / 15 — the cheapest useful path for previz props. Retexture 10, Creative Lab 36 (keycap 62), remesh 5, rig 5, animate 3 per action, text-to-motion 10 (prime) or 3 (swift), convert 1, UV unwrap 5, images 3–12. Budget before you loop an agent over it."
   },
