@@ -180,27 +180,26 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Hosted OAuth MCP for short vertical video — micro-drama series and UGC ads — with publishing to social.",
-    "description": "AgentMedia's hosted MCP (OAuth, no key) turns a prompt into short vertical video. The vendor's pitch has shifted to serialized micro-dramas — it writes the script, casts two leads, builds locations, shows you cast, Ep1 script and price for approval, then films 9:16 episodes up to 60 s at 480p or 720p with the same cast — while the October 2026 tool table still covers UGC ads from scripts, product shots, actors and saved characters, with captions, lip sync, music, optional b-roll and social publishing. For filmmaker-agents it is an ad- and episode-format machine rather than a raw model endpoint: brief in, finished vertical video URL out, priced before it runs.",
+    "status": "dead",
+    "tagline": "AgentMedia’s hosted video connector is unavailable. The npm proxy depends on the same endpoint.",
+    "description": "The agent-media connector produced vertical videos for short drama series and UGC ads, with captions, lip sync and social publishing. Its documented MCP endpoint now returns HTTP 404, and the former setup pages redirect to Bellamia’s streaming site.",
     "capabilities": ["ugc-video", "talking-head", "product-video", "app-demo", "captions", "lip-sync", "social-publishing", "cost-estimation", "character-consistency"],
-    "tools_sample": ["make_ugc", "quote_ugc", "generate_video", "generate_image", "generate_audio", "quote", "list_models", "list_characters", "upload_image", "get_run_status", "get_account"],
+    "tools_sample": null,
     "install": {
-      "claude_code": "claude mcp add --transport http --scope user agent-media https://api.agent-media.ai/mcp",
+      "claude_code": null,
       "remote_url": "https://api.agent-media.ai/mcp",
-      "stdio_command": "npx -y -p @agentmedia/mcp-server@latest agent-media-mcp (stdio proxy to the same hosted server; needs AGENT_MEDIA_API_KEY)"
+      "stdio_command": null,
+      "generate": false
     },
-    "auth": { "type": "oauth", "env_var": "AGENT_MEDIA_API_KEY", "key_url": "OAuth sign-in in the browser on connect; an ma_* API key (dashboard or agent-media-cli login) is needed only for the npx proxy, CI or scripts, and credits must be on the account" },
+    "auth": { "type": "oauth", "env_var": null, "key_url": null },
     "pricing": "credits",
-    "pricing_note": "100 credits = $1 per the Oct 2026 README; the homepage sells Starter $29, Creator $79 and Pro $199 a month as 30-second episodes at about $0.048 per second of 480p.",
-    "links": { "repo": "https://github.com/agent-media-ai/agent-media", "docs": "https://agent-media.ai/how-it-works", "site": "https://agent-media.ai" },
+    "links": { "repo": "https://github.com/agent-media-ai/agent-media", "docs": null, "site": null },
     "added": "2026-06-29",
-    "verified": "2026-12-16",
+    "verified": "2026-12-20",
     "caveats": [
-      "An episode- and ad-format machine for vertical video, not a raw model endpoint; the vendor's pitch moved to micro-drama series in late 2026.",
-      "The repo moved to agent-media-ai/agent-media and the current README lists no tools; the names here are from the archived Oct 2026 table, so trust tools/list.",
-      "Hosted sign-in is OAuth; the npm proxy (0.8.1, Sep 2026) needs an ma_* key and documents older tool names. Social publishing needs your own OAuth per network."
+      "The hosted endpoint returns HTTP 404 before sign-in. Installing the npm proxy will not restore access."
     ],
-    "notes": "Re-checked 2026-12-16. The public repo moved: gitroomhq/agent-media (Apache-2.0, 82 stars) was archived on 2026-10-25 with a notice pointing at agent-media-ai/agent-media (Apache-2.0, created 2026-10-06, pushed 2026-10-27, 1 star). The vendor now documents a direct hosted connection — Streamable HTTP at https://api.agent-media.ai/mcp with OAuth sign-in and no API key — and gives the exact Claude Code command used above, plus Claude connector, ChatGPT custom-MCP and Codex (codex mcp add agent-media --url …, then codex mcp login agent-media) routes; the endpoint itself was not probed. The current README is a product page for short drama series (micro-dramas, sitcoms, K-drama style; 9:16, up to 60 s, 480p or 720p, captions, no watermark) and lists no tools; the archived repo's last README (Oct 2026) carried the tool table used here — make_ugc and quote_ugc as the UGC shortcut, generate_video/generate_image/generate_audio with a no-charge quote, get_account, list_models, list_characters, upload_image, get_run_status and rate_run — and priced generate_image at 20 credits and generate_audio at 1 credit per 100 characters, with 100 credits = 1 USD. API keys remain for CI, scripts and the local stdio proxy: npm @agentmedia/mcp-server is still 0.8.1 (2026-09-19, Node >=20), describes itself as 'a stdio proxy to the hosted connector at api.agent-media.ai/mcp', and its README still documents the older create_video/show_your_app/product_acting_ugc/list_actors/get_video_status names — so trust tools/list over either README. The homepage (Dec 2026) sells Starter $29, Creator $79 and Pro $199 a month as 20, 55 and 140 thirty-second episodes (600 to 4,200 s of 480p, about $0.048 a second) and publishes to Instagram, TikTok and YouTube; the old /skills docs URL is a 404, and docs.agent-media.ai redirects to agent-media.ai/how-it-works. Social publishing requires the user to complete OAuth for each network."
+    "notes": "On 20 December 2026 an anonymous MCP initialize returned HTTP 404 (Application not found). The official repository and MCP Registry still point to the same address, retained here for health checks. The npm package @agentmedia/mcp-server 0.8.1 forwards requests there. The homepage and setup guide now redirect to Bellamia. No replacement endpoint, current tool list or sign-in page could be verified."
   },
   {
     "slug": "pixverse",
