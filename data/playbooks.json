@@ -15,14 +15,14 @@
       "YouTube OAuth and quota limits can block publishing late; test upload auth before the final cut is due."
     ],
     "constraints": ["Use hosted tools where possible.", "Keep one human review gate before publish.", "Download generated assets before vendor URLs expire."],
-    "primary_slugs": ["runway", "agent-media", "runapi", "elevenlabs", "mureka", "palmier-pro", "topaz", "magnific", "canva", "youtube-yutu"],
+    "primary_slugs": ["runway", "runapi", "elevenlabs", "mureka", "palmier-pro", "topaz", "magnific", "canva", "youtube-yutu"],
     "steps": [
       { "stage": "develop", "intent": "Turn the brief into scenes, shot goals, and edit notes.", "slugs": ["notion"] },
-      { "stage": "shoot", "intent": "Generate hero shots, UGC spots, and alternates with direct video models plus a hub for gaps.", "slugs": ["runway", "agent-media", "runapi", "fal"] },
+      { "stage": "shoot", "intent": "Generate hero shots, UGC spots, and alternates with direct video models plus a hub for gaps.", "slugs": ["runway", "runapi", "fal"] },
       { "stage": "sound", "intent": "Record voiceover and temp score without leaving the agent session.", "slugs": ["elevenlabs", "mureka", "google-genmedia"] },
       { "stage": "cut", "intent": "Assemble, caption, and revise the timeline in an agent-operable editor.", "slugs": ["palmier-pro", "mcp-video"] },
       { "stage": "finish", "intent": "Upscale stills or plates and QC the final master.", "slugs": ["topaz", "magnific", "mcp-video"] },
-      { "stage": "ship", "intent": "Create campaign assets, upload the final cut, publish social variants, and retain metadata control.", "slugs": ["canva", "agent-media", "youtube-yutu", "youtube-data"] }
+      { "stage": "ship", "intent": "Create campaign assets, upload the final cut, publish social variants, and retain metadata control.", "slugs": ["canva", "youtube-yutu", "youtube-data"] }
     ],
     "fallback_slugs": ["pika", "higgsfield", "vimeo", "martini"]
   },

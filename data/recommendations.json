@@ -6,7 +6,6 @@
     "best_for": "Launch videos, UGC-style ads, app promos, product drops, and quick brand spots for a campaign.",
     "tags": ["commercial", "ad", "advert", "ugc", "product-video", "hosted", "campaign", "publish"],
     "primary": [
-      { "slug": "agent-media", "role": "ugc-video", "why": "Strong direct fit for captioned product, app-demo, lip-synced, and social-ready UGC videos." },
       { "slug": "runway", "role": "video-generation", "why": "Hosted first-party video generation for hero shots and polished model output." },
       { "slug": "elevenlabs", "role": "voice-and-sfx", "why": "Voiceover, voice design, sound effects, music, and dialogue isolation in one official audio server." },
       { "slug": "palmier-pro", "role": "edit", "why": "Agent-native Mac timeline editing for assembly, captions, media search, and export." },
@@ -90,7 +89,6 @@
     "best_for": "Avatar explainers, founder-style ads, localized presenters, product walkthroughs, and high-volume social creative.",
     "tags": ["avatar", "talking-head", "ugc", "lip-sync", "localization", "presenter"],
     "primary": [
-      { "slug": "agent-media", "role": "ugc-generator", "why": "Purpose-built for captioned, lip-synced UGC and social publishing from an agent." },
       { "slug": "heygen", "role": "avatar-video", "why": "Hosted avatar videos, lipsync, digital twins, voice library, and translation." },
       { "slug": "d-id", "role": "talking-avatar", "why": "Official hosted MCP for D-ID API and docs around avatar video." },
       { "slug": "tavus", "role": "digital-twin", "why": "Comprehensive community MCP for replicas, personas, video generation, conversations, and lipsync." },
