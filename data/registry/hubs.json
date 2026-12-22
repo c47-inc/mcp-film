@@ -1490,18 +1490,51 @@
     "featured": false,
     "tagline": "Civitai's hosted generation MCP: find a service, read its schema, run image, video and audio steps for Buzz.",
     "description": "Civitai's official remote MCP fronts the same orchestrator as its REST API. Instead of one tool per model, ten generic tools let an agent rank services by speed, cost and success rate, read a service's exact input schema, then run single steps or chained workflows (image, video, TTS, upscaling, conversion, tagging). For a filmmaker-agent the draw is community checkpoints and LoRAs: pass Civitai AIRs and it builds the matching input, which is the shortest route to a consistent house look across shots.",
-    "capabilities": ["text-to-image", "image-to-video", "text-to-video", "tts", "upscaling", "image-captioning", "transcription", "model-search", "cost-estimation", "async-jobs", "job-cancel"],
-    "tools_sample": ["find_services", "get_input_schema", "run_step", "run_workflow", "get_guide", "caption_media", "transcribe_audio", "get_workflow", "list_workflows", "cancel_workflow"],
+    "capabilities": [
+      "text-to-image",
+      "image-to-video",
+      "text-to-video",
+      "tts",
+      "upscaling",
+      "image-captioning",
+      "transcription",
+      "model-search",
+      "cost-estimation",
+      "async-jobs",
+      "job-cancel"
+    ],
+    "tools_sample": [
+      "find_services",
+      "get_input_schema",
+      "run_step",
+      "run_workflow",
+      "get_guide",
+      "caption_media",
+      "transcribe_audio",
+      "get_workflow",
+      "list_workflows",
+      "cancel_workflow"
+    ],
     "install": {
       "claude_code": "claude mcp add civitai-orchestration https://orchestration.civitai.com/mcp/v2 --transport http --header \"Authorization: Bearer YOUR_CIVITAI_API_KEY\"",
       "remote_url": "https://orchestration.civitai.com/mcp/v2",
-      "remote_headers": ["Authorization"],
+      "remote_headers": [
+        "Authorization"
+      ],
       "stdio_command": null
     },
-    "auth": { "type": "api_key", "env_var": null, "key_url": "Generate an API key in your account settings at https://civitai.com, and send it as Authorization: Bearer on every request" },
+    "auth": {
+      "type": "api_key",
+      "env_var": null,
+      "key_url": "Generate an API key in your account settings at https://civitai.com, and send it as Authorization: Bearer on every request"
+    },
     "pricing": "credits",
     "pricing_note": "Runs are charged in Buzz to your Civitai account, and whatif: true prices a call without spending.",
-    "links": { "repo": null, "docs": "https://developer.civitai.com/orchestration/mcp/", "site": "https://civitai.com" },
+    "links": {
+      "repo": null,
+      "docs": "https://developer.civitai.com/orchestration/mcp/",
+      "site": "https://civitai.com"
+    },
     "added": "2026-11-07",
     "verified": "2026-11-07",
     "caveats": [
@@ -1633,17 +1666,48 @@
     "featured": false,
     "tagline": "Official hosted GMI Cloud MCP: search, price and run image, video, voice and music models with OAuth sign-in.",
     "description": "GMI Cloud's official remote MCP gives an agent its inference catalogue through ten tools: find a model by task or provider, read its parameters and pricing, estimate a job, submit it, upload reference media and collect the result. The catalogue covers text- and image-to-video (Seedance 2.5, Wan 3.0), image generation, text-to-speech, voice cloning and music, so a filmmaker-agent can rough out shots, temp voiceover and score from one connector. A connection is read-only by default, and the agent needs a separate write scope before it can spend money.",
-    "capabilities": ["text-to-video", "image-to-video", "text-to-image", "tts", "voice-cloning", "music", "model-search", "cost-estimation", "file-upload", "async-jobs", "docs-search"],
-    "tools_sample": ["search_models", "get_model", "estimate_generation", "submit_generation", "get_generation", "list_generations", "upload_media", "get_account_summary", "search_docs", "create_support_request"],
+    "capabilities": [
+      "text-to-video",
+      "image-to-video",
+      "text-to-image",
+      "tts",
+      "voice-cloning",
+      "music",
+      "model-search",
+      "cost-estimation",
+      "file-upload",
+      "async-jobs",
+      "docs-search"
+    ],
+    "tools_sample": [
+      "search_models",
+      "get_model",
+      "estimate_generation",
+      "submit_generation",
+      "get_generation",
+      "list_generations",
+      "upload_media",
+      "get_account_summary",
+      "search_docs",
+      "create_support_request"
+    ],
     "install": {
       "claude_code": "claude mcp add --transport http gmi https://mcp.gmicloud.ai/mcp",
       "remote_url": "https://mcp.gmicloud.ai/mcp",
       "stdio_command": null
     },
-    "auth": { "type": "oauth", "env_var": null, "key_url": "Browser OAuth with a GMI Cloud account (https://console.gmicloud.ai); generating needs the generation:write scope on top of the default read-only grant" },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "Browser OAuth with a GMI Cloud account (https://console.gmicloud.ai); generating needs the generation:write scope on top of the default read-only grant"
+    },
     "pricing": "paid",
     "pricing_note": "Pay-per-use from your console balance; wan3.0-video runs $0.05-$0.20 per second by resolution, and estimate_generation quotes before you submit.",
-    "links": { "repo": null, "docs": "https://docs.gmicloud.ai/mcp/gmi-mcp-server", "site": "https://www.gmicloud.ai/en/mcp" },
+    "links": {
+      "repo": null,
+      "docs": "https://docs.gmicloud.ai/mcp/gmi-mcp-server",
+      "site": "https://www.gmicloud.ai/en/mcp"
+    },
     "added": "2026-12-01",
     "verified": "2026-12-01",
     "caveats": [
@@ -1662,17 +1726,37 @@
     "featured": false,
     "tagline": "Viddo's hosted remote over its video, image and audio catalogue, OAuth-only and billed to your Viddo credits.",
     "description": "Viddo AI's own hosted MCP puts its aggregated catalogue — video (Seedance, Kling, Veo, Wan, Grok Imagine), image (GPT Image, Nano Banana, Seedream, Midjourney) and audio (Seed Audio, Suno v6) — behind one OAuth connector. An agent lists models, reads the account balance, prices a job before it runs, then submits and polls. For a filmmaker-agent it is one bill across several upstream video and music models with no API keys to handle, in clients that only take a connector URL.",
-    "capabilities": ["multi-model-generation", "text-to-video", "image-to-video", "text-to-image", "music-generation", "model-discovery", "cost-tracking"],
-    "tools_sample": ["viddo_list_models", "viddo_get_account", "viddo_estimate_generation"],
+    "capabilities": [
+      "multi-model-generation",
+      "text-to-video",
+      "image-to-video",
+      "text-to-image",
+      "music-generation",
+      "model-discovery",
+      "cost-tracking"
+    ],
+    "tools_sample": [
+      "viddo_list_models",
+      "viddo_get_account",
+      "viddo_estimate_generation"
+    ],
     "install": {
       "claude_code": null,
       "remote_url": "https://mcp.viddo.ai/mcp",
       "stdio_command": null
     },
-    "auth": { "type": "oauth", "env_var": null, "key_url": "OAuth in the browser with a Viddo account (https://viddo.ai); revoke from account settings" },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "OAuth in the browser with a Viddo account (https://viddo.ai); revoke from account settings"
+    },
     "pricing": "credits",
     "pricing_note": "Per-model credit pricing shared with the web app, e.g. Seedance 2.0 from $0.345 a video and Suno v6 from $0.1035 a song (launch release).",
-    "links": { "repo": null, "docs": "https://viddo.ai/mcp/docs", "site": "https://viddo.ai" },
+    "links": {
+      "repo": null,
+      "docs": "https://viddo.ai/mcp/docs",
+      "site": "https://viddo.ai"
+    },
     "added": "2026-12-02",
     "verified": "2026-12-02",
     "caveats": [
@@ -1929,5 +2013,71 @@
       "The tools quote list prices and promise no charge: the real cost is what get_usage reports afterwards, and it can be higher."
     ],
     "notes": "Checked 5 Dec 2026 against the repo, npm, the official MCP Registry and kunavo.com (llms.txt, pricing, terms, refund and privacy pages); submitted by the vendor in issue #304. The package was not run and no generation was made: the nine tool names are from the README and from src/server.ts. kunavo-mcp 0.1.0 was published to npm on 28 Nov 2026 from cooldk/kunavo-mcp (MIT, a personal account, one week old) and is in the registry as io.github.cooldk/kunavo-mcp; it needs Node 20.3 or newer. The server is stdio only as packaged and knows no model by name: list_models asks the API what the key can call, and a spending tool checks the model against that list first. generate_video and generate_music return a task id at once and get_task polls it; image tools wait up to 45 seconds. Spending tools take an idempotency key, and there is no quote-and-confirm step, so asking before a paid call is left to the agent. The media catalogue on the day: Veo 3.1 (Fast, Quality, Lite), Seedance 2, 2 Fast, 2.5 and 2.0 Mini, Wan 2.7, Gemini Omni 1.2 Flash, MiniMax H3 and Grok Imagine Video 1.5 for video; Nano Banana variants, GPT-Image-2, Ideogram v3 and Grok Imagine Image 2.0 for stills; Suno V5 and V5.5 for music. The vendor publishes its discounts as Claude 30%, GPT 60 to 65% and Veo 50 to 70% under list and does not say on those pages how they are reached; nine chat models were listed as paused. Results copied to files.kunavo.com do not expire, a result marked archived: false is the provider's temporary URL, and tasks stay readable for at least 30 days. Payment is a prepaid wallet from $10 by card or stablecoin; unused paid balance is refundable less the processing fee, bonus credit is not, and failed requests are not billed. Privacy, re-checked 14 Dec 2026 after the operator's correction in issue #379: the policy dated 10 Dec 2026 keeps prompt and output content for up to 180 days for troubleshooting and support, where the earlier version said under 30 days, and says Kunavo trains no model on customer content. That promise covers Kunavo only: content is forwarded to the upstream provider chosen (Anthropic, Google, OpenAI and others), whose own privacy and retention policies govern it there. For unreleased material, that is two retention windows to check, not one. A model is paused when, in the vendor's words, no supplier serves it. Operated by DaoWorks Limited, Wan Chai, Hong Kong, under Hong Kong law. For hubs with a longer record, see fal and replicate."
+  },
+  {
+    "slug": "martllm",
+    "name": "MartLLM MCP",
+    "vendor": "MartLLM",
+    "official": true,
+    "category": "model-hub",
+    "featured": false,
+    "tagline": "Open-market hub: agent prices a shot before it spends, then caps it at a per-call maximum.",
+    "description": "MartLLM is an open marketplace: several sellers offer each model and the cheapest offer serves the request, billed at what that offer charged. Its hosted MCP lists 603 chat, image, video, music and speech models with a current price each, and its quote tool prices one concrete image, video, music or speech request and returns a max_cost_usd before anything runs. A filmmaker-agent can therefore price a shot, take the cheapest model that can make it and send max_cost so the call is never billed above the number it shows a human. It also starts the media jobs, polls them, holds a library, and reports the balance.",
+    "capabilities": [
+      "model-search",
+      "pricing",
+      "quote-before-spend",
+      "per-call-cost-cap",
+      "multi-model-generation",
+      "text-to-image",
+      "image-editing",
+      "text-to-video",
+      "image-to-video",
+      "music-generation",
+      "text-to-speech",
+      "credit-balance",
+      "async-jobs"
+    ],
+    "tools_sample": [
+      "list_models",
+      "get_model",
+      "quote",
+      "generate_image",
+      "edit_image",
+      "start_video",
+      "start_music",
+      "make_speech",
+      "get_job",
+      "wait_job",
+      "balance"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http martllm https://api.martllm.com/mcp --header \"Authorization: Bearer YOUR_ULL_KEY\"",
+      "remote_url": "https://api.martllm.com/mcp",
+      "remote_headers": [
+        "Authorization"
+      ],
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "api_key",
+      "env_var": null,
+      "key_url": "https://martllm.com/dashboard/keys (keys start ull_); a browser sign-in variant lives at https://api.martllm.com/mcp/connect"
+    },
+    "pricing": "credits",
+    "pricing_note": "Prepaid credit from $5, never expires, failed requests and jobs cost $0. Each model is billed at the cheapest live offer per unit.",
+    "links": {
+      "repo": "https://github.com/AL-Global-Org/martllm",
+      "docs": "https://martllm.com/docs/mcp",
+      "site": "https://martllm.com"
+    },
+    "added": "2026-12-22",
+    "verified": "2026-12-22",
+    "caveats": [
+      "The quoted price is not a guarantee: if the cheapest offer cannot make the shot the next offer makes it at a higher price, so send max_cost to hold the number.",
+      "Chat has no fixed price; its list prices are what buyers paid over 7 days or the cheapest offer, and cost_note explains any overage.",
+      "Prices and the model list move through the day as sellers come and go."
+    ],
+    "notes": "Submitted by the vendor 22 Dec 2026. Checked that day against the docs, pricing page and README: the keyless endpoint https://api.martllm.com/mcp/public answers initialize and tools/list without a key and returned the three catalog tools (list_models, get_model, quote); the keyed /mcp and /mcp/connect answer 401/200 as expected and list 48 tools, of which the generators are generate_image, edit_image, image_to_video, start_video, start_videos, start_music, make_speech; model counts on the day were 603 total with at least 50 each of video, image, music and speech. list_models carries a long pricing_note explaining that paid_7d and offers_now are guides, not caps. quote returns cost_usd and max_cost_usd for a concrete request and max_cost caps any call, which is the honest answer to the usual complaint about marketplace pricing. Sign-in variant /mcp/connect opens a browser instead of taking a header, so the entry is remote only, no stdio package. Keys start ull_, are made in Dashboard > Keys, credit is prepaid from $5 and unused credit does not expire; results are readable in the library and sell to the buyer at cost plus the offer's margin. Operated from Poland. The repository (MIT) is the docs and install repo and carries the MCP setup, not a server source tree; the service itself is closed. For hubs with a public source, see fal and replicate."
   }
 ]
