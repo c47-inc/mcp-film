@@ -216,5 +216,6 @@
   "lyric-video-studio": null,
   "freebeat": null,
   "hookcut": "CancelYourSaas",
-  "wordcut": null
+  "wordcut": null,
+  "motionprompt": "dxstudiobiz-oss"
 }

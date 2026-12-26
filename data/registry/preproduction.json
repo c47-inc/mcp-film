@@ -502,5 +502,50 @@
       "One person's project on a domain registered in October 2026, with a daily limit shared by everyone and no uptime promise."
     ],
     "notes": "Checked 7 Dec 2026; submitted by the maker in issue #310. https://takehound.com/mcp answered an anonymous initialize (serverInfo takehound 1.0.0) and tools/list returned one tool, make_shot_list, marked read-only, taking a script of 80 to 15,000 characters. A test call with a three-sentence script returned one shot with the quoted line, what to film and where, plus a `next` field that is a tracked link to takehound.com. On the official MCP Registry as io.github.kyletran77/takehound-broll-shot-list 1.0.0, published 1 Dec 2026. The terms name Kyle Tran as the operator, with no company. The privacy page says the script goes through Takehound's server to Google Gemini via OpenRouter under a zero-data-retention request and is not stored; that is the vendor's statement and was not independently checked. The exact daily limit is not published. For shot planning from a drama script, see Director's Lookbook or a script-breakdown server instead."
+  },
+  {
+    "slug": "motionprompt",
+    "name": "MotionPrompt MCP",
+    "vendor": "DX STUDIO",
+    "official": true,
+    "category": "story-preproduction",
+    "featured": false,
+    "tagline": "Read-only search over 22,816 AI video prompts across 30 models, with source links.",
+    "description": "A read-only MCP server over the public MotionPrompt catalog: 22,816 text-to-video and image-to-video prompts across 30 models. The agent can search by keyword, model, category, aspect ratio, generation mode or clip duration, then pull the original English prompt with its source link and gallery URL. It writes no prompts and renders no video — it is a reference shelf for wording that already worked on Seedance, Kling, Veo, Sora and the rest.",
+    "capabilities": [
+      "prompt-search",
+      "t2v-prompt-generation",
+      "style-reference"
+    ],
+    "tools_sample": [
+      "search_prompts",
+      "get_prompt",
+      "list_models",
+      "catalog_stats"
+    ],
+    "install": {
+      "claude_code": "claude mcp add motionprompt -- node /absolute/path/to/awesome-ai-video-prompts/mcp/server.mjs",
+      "remote_url": null,
+      "stdio_command": "Clone https://github.com/dxstudiobiz-oss/awesome-ai-video-prompts, then run node mcp/server.mjs (Node.js 18+, no install step)."
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": "No account or key."
+    },
+    "pricing": "free",
+    "links": {
+      "repo": "https://github.com/dxstudiobiz-oss/awesome-ai-video-prompts",
+      "docs": "https://github.com/dxstudiobiz-oss/awesome-ai-video-prompts/blob/main/mcp/README.md",
+      "site": "https://dxstudio.dev/prompts/"
+    },
+    "added": "2026-12-25",
+    "verified": "2026-12-25",
+    "caveats": [
+      "No npm package: run it from a clone with node mcp/server.mjs, or install the .mcpb bundle from the v1.1.0 GitHub release.",
+      "Read-only lookup, not a generator: it returns existing prompts from the public catalog and renders nothing.",
+      "Every tool result also appends links to the gallery, the $7 Top-50 PDF pack and the sponsor page."
+    ],
+    "notes": "Checked 25 Dec 2026; submitted by the maker in this PR. Server motionprompt-mcp 1.1.0 — Node.js 18+, zero dependencies, no key or login, MIT — read from mcp/server.mjs and mcp/README.md in the repo. Four read-only tools: search_prompts (keyword, model, category, ratio, mode, min_duration, max_duration, limit 1–50), get_prompt (id), list_models and catalog_stats. It reads public data files under https://dxstudio.dev/prompts/data/ (manifest, gzip catalog chunks and patches) and caches the catalog for 10 minutes per process. Snapshot 20261224a: 22,816 prompts across 30 models; the catalog is built from open-license collections (MIT, CC BY 4.0, Apache-2.0) and each prompt and clip stays with its original creator, so check sourceUrl before reuse. In the Official MCP Registry as io.github.dxstudiobiz-oss/motionprompt-mcp 1.1.0 (active, latest), with a standalone .mcpb on the v1.1.0 GitHub release. Self-test: node mcp/server.mjs --selftest. The catch: there is no npm package, so setup is clone-and-run rather than an npx one-liner; there is no hosted endpoint (remote_url null); and every tool result appends a links object pointing at the gallery, the $7 Top-50 PDF pack and the sponsor page. Made by DX STUDIO, the studio behind dxstudio.dev/prompts/."
   }
 ]
