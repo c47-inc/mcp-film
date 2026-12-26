@@ -295,14 +295,17 @@
     "official": true,
     "category": "video-generation",
     "featured": false,
-    "tagline": "Kling's own hosted MCP: text, image and reference to video or stills, over OAuth on paid Kling credits.",
-    "description": "Kuaishou fronts Kling with a first-party remote MCP at kling.ai/mcp, replacing the key-and-secret dance the community servers require with browser OAuth. Kling's guide lists 18 tools: text and image to video or stills, Omni reference video, motion control with a motion library, reusable Elements, file upload, task polling and a membership and credit check. For a filmmaker-agent this is the shortest verified path to Kling 4.0 without going through a hub and paying a hub's markup.",
+    "tagline": "Kling's own hosted MCP: text, image, audio and reference video over OAuth on paid Kling credits.",
+    "description": "Kuaishou fronts Kling with a first-party remote MCP at kling.ai/mcp, replacing key-and-secret setup with browser OAuth and PKCE. Documented models span Kling 4.5 Preview (3-45s clips with 480p draft-to-1080p final upgrade via draft_to_final_video), Kling 4.0 and 4.0 Flash, Kling Image 4.0, and Kling Audio 1.0 (rolling out gradually), alongside Omni reference video, motion control, reusable Elements and file upload. For a filmmaker-agent this is the shortest verified path to current Kling models without going through a hub.",
     "capabilities": [
       "text-to-video",
       "image-to-video",
       "text-to-image",
       "image-to-image",
       "video-reference",
+      "video-upscaling",
+      "audio-generation",
+      "voice-library",
       "asset-upload",
       "job-polling",
       "credit-balance",
@@ -315,6 +318,7 @@
       "text_to_video",
       "image_to_video",
       "omni_ref_video",
+      "draft_to_final_video",
       "motion_control",
       "motion_library_list",
       "element_create",
@@ -322,6 +326,11 @@
       "element_get",
       "element_update",
       "element_delete",
+      "text_to_audio",
+      "audio_edit",
+      "voice_list",
+      "voice_create",
+      "skill_catalog",
       "query_tasks",
       "file_upload",
       "feedback",
@@ -346,13 +355,13 @@
       "site": "https://kling.ai"
     },
     "added": "2026-09-06",
-    "verified": "2026-12-04",
+    "verified": "2026-12-18",
     "caveats": [
       "Paid credits only: bonus credits and off-peak free generation do not work over MCP, and a started task cannot be cancelled.",
-      "Result URLs last 24 hours, the rate limit is 5 requests a second, and non-subscribers get one video task at a time.",
-      "Kling models only, and still no effects, virtual try-on or KOLORS tools, which the community kling server has."
+      "4.5 Preview defaults vary by tier (members 1080p/30s; non-members 480p/10s), audio and voice tools are rolling out gradually, and URLs last 24h.",
+      "Rate limit is 5 req/s with 1 concurrent video task for non-subscribers; still lacks effects, try-on or KOLORS from community kling."
     ],
-    "notes": "First verified 2026-09-06; re-checked 2026-12-04 after a contributor (PR #241) pointed out that the tool list had grown and Kling had published client repos. https://kling.ai/mcp answers 401, and /.well-known/oauth-protected-resource/mcp names it as the resource behind authorization server https://kling.ai/auth, whose metadata publishes S256 PKCE and a registration_endpoint, so DCR works and no pre-shared credential is needed. The 18 tools are the 'MCP Capabilities' table in Kling's own guide; the guide is a client-rendered app, so the table was read from its JavaScript content bundle. The earlier list here carried `account` and `tool_list`, which are commands of Kling's CLI (@klingai/cli-global, 0.3.0 published 2026-12-02), not MCP tools. The plugin repos also describe an optional `skill_catalog` tool that the guide does not list. Kling now ships client plugins: github.com/klingai-tech/claude-plugin (MIT, copyright KLING AI Pte Ltd) installs with `claude plugin marketplace add klingai-tech/claude-plugin` then `claude plugin install kling-ai@klingai`, and registers https://kling.ai/mcp/plugin, which is also the URL in the official MCP Registry record io.github.klingai-dev/kling-ai. The guide says the plugin reaches the same MCP service with the same tools, and tells you to install only one of plugin, MCP or CLI per assistant. klingai-tech and klingai-dev are personal GitHub accounts, not a verified organisation; they count as first-party here because kling.ai's guide links to them. The guide gives no Claude Code command for the bare endpoint, so the CLI line above is the standard streamable-HTTP form — expect a browser authorization on first connect. Models named in the plugin README: Kling 4.0 (3 to 30 seconds at 720p, 1080p and 4K for eligible accounts), Kling 4.0 Flash (3 to 20 seconds at 720p) and Kling Image 4.0. From the guide's FAQ: only paid credits in the Personal workspace are spent, bonus credits and off-peak free generation are excluded, the limit is 5 QPS with one concurrent video task for non-subscribers, result URLs are valid for 24 hours and tasks cannot be cancelled. China-region accounts use a separate endpoint, https://klingai.com/mcp (plugin: https://klingai.com/mcp/plugin, repo klingai-tech/claude-plugin-cn, registry io.github.klingai-dev/kling-ai-cn), with its own authorization server at klingai.com/auth; accounts, credits and tasks do not carry across regions. Still narrower than the community `kling` server in one respect: no effects, virtual try-on or KOLORS-specific tools. The server itself is closed source; the repos hold plugin manifests and skills."
+    "notes": "First verified 2026-09-06; re-checked 2026-12-18 against https://kling.ai/mcp, https://kling.ai/mcp/plugin, https://klingai.com/mcp and github.com/klingai-tech/claude-plugin (v1.6.3, MIT, copyright KLING AI Pte Ltd). Live endpoints respond HTTP 401 with Bearer protected-resource metadata pointing to authorization server https://kling.ai/auth (Global) or https://klingai.com/auth (China), scopes generation.create, generation.read and account.credit.read via S256 PKCE and DCR. The v1.6.3 plugin skills document Kling 4.5 Preview (kling-video-v4_5_preview: 3-45s in 1s steps, up to 16,000 prompt tokens, 480p draft or 1080p final; draft_to_final_video promotes completed 480p drafts to 1080p; members default 1080p/30s, non-members 480p/10s per live who_am_i, with tier-gated 1080p/30s/31-45s/upscale requiring Kling Membership), Kling 4.0 (3-30s, keyframes, multimodal omni_ref_video, optional HDR), Kling 4.0 Flash (3-20s, 720p), Kling Image 4.0, and Kling Audio 1.0 (text_to_audio fast single-mix up to 3 voices or pro 4-10 voices with 4-track MP3/WAV stem ZIPs, audio_edit, and voice_list/create/update/delete, subject to gradual rollout in live tools/list and who_am_i). Clients may also call skill_catalog on demand when instructed by who_am_i pointers (passing workflowSource). Official client plugin support covers Claude (web, Desktop, Code via `claude plugin marketplace add klingai-tech/claude-plugin`), Qwen Code (`qwen extensions install klingai-tech/claude-plugin:kling-ai`), GitHub Copilot CLI / VS Code, and Antigravity (`agy plugin install kling-ai@antigravity-plugins-partners`). China-region accounts use https://klingai.com/mcp (plugin endpoint https://klingai.com/mcp/plugin, repo klingai-tech/claude-plugin-cn, registry io.github.klingai-dev/kling-ai-cn); accounts, credits and tasks remain separate between regions. Narrower than the community `kling` server on effects, virtual try-on and KOLORS-specific tools; CLI commands (`account`, `tool_list`) belong to @klingai/cli-global rather than MCP."
   },
   {
     "slug": "kling",
