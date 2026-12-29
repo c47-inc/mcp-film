@@ -1131,5 +1131,39 @@
       "The remote server cannot read your disk: songs and photos go in as public links, chat attachments or via the separate Freebeat CLI."
     ],
     "notes": "Verified 14 Dec 2026 against the vendor's plugin repo (github.com/freebeatfit/freebeat-plugin, created 11 Nov 2026, last pushed 6 Dec, with Cursor marketplace packaging) and its skill files. The endpoint was probed: https://freebeat.ai/api/mcp answers an anonymous initialize with 401, and its OAuth protected-resource metadata lists scopes freebeat:generate and freebeat:read. No tools were run, so tool names come from the skills, not a live tools/list. freebeat.ai/mcp-doc rate-limited the fetch (429), so nothing here is from that page. The core is generate_music_video: give it a music_id from upload_audio or generate_music and it runs Freebeat's director agent end to end. Treat the prompt carefully, because the vendor says every word of it becomes an instruction the agent builds. auto_mode is required; false makes the agent stop for your choices, and get_video_session / send_video_agent_message let your agent read the run and steer it. Spending is gated, but not capped: every paid call needs either a user-approved max_credits at or above the quote_generation figure or an explicit accept_unknown_cost, yet agents charge in stages and the skill says neither mode caps the whole run. The song window is the real limit: 10-15 seconds on standard accounts, up to 360 seconds on VIP, defaulting to the first 15 seconds. Output is 720p or 1080p in 16:9, 9:16, 1:1, 4:3 or 3:4. A remove_watermark option exists; which plans honour it was not verified. There is an older stdio package, npm freebeat-mcp (0.1.4, last published Jul 2026, FREEBEAT_API_KEY), but its GitHub repo now 404s; use the hosted remote. Rights to generated music and video were not checked against Freebeat's terms; read them before commercial use."
+  },
+  {
+    "slug": "scenepond",
+    "name": "Scenepond Studio MCP",
+    "vendor": "Scenepond",
+    "official": true,
+    "category": "video-generation",
+    "featured": false,
+    "tagline": "Progressive hosted & npx MCP for Seedance 2.6, Kling 4.5, HappyWan 45s video and 4K images.",
+    "description": "Scenepond's official MCP server exposes five compact tools (scenepond_search, scenepond_schema, scenepond_execute, scenepond_task, scenepond_account) backed by one prepaid API key covering 95+ priced multimodal models (including Seedance 2.6 / 2.5, Kling 4.5 Preview, HappyWan 45s lip-sync long takes, Meta Muse Video 2, Wan 3.0, Gemini Omni 1.2 Flash, Nano Banana 3, and Seedream 5.5). Agents discover exact parameter schemas lazily before calling scenepond_execute with optional dry_run: true cost previews, then poll free read-only scenepond_task calls for finished assets.",
+    "capabilities": ["text-to-video", "image-to-video", "reference-to-video", "text-to-image", "image-editing", "multi-model-generation", "lip-sync", "async-jobs", "cost-estimation", "remote-mcp"],
+    "tools_sample": ["scenepond_search", "scenepond_schema", "scenepond_execute", "scenepond_task", "scenepond_account"],
+    "install": {
+      "claude_code": "claude mcp add --transport http scenepond https://mcp.scenepond.ai/mcp --header \"Authorization: Bearer $SCENEPOND_API_KEY\"",
+      "remote_url": "https://mcp.scenepond.ai/mcp",
+      "remote_headers": ["Authorization"],
+      "stdio_command": "npx -y scenepond mcp"
+    },
+    "auth": { "type": "api_key", "env_var": "SCENEPOND_API_KEY", "key_url": "https://open.scenepond.ai/en/keys" },
+    "pricing": "paid",
+    "pricing_note": "Pay-per-call prepaid USD balance starting at $1 minimum deposit with $0 monthly fee and non-expiring credits; failed async tasks release 100% of the hold automatically (error.charged: false).",
+    "links": {
+      "repo": "https://github.com/lingozhi/scenepond-mcp",
+      "docs": "https://open.scenepond.ai/en/integrations/mcp",
+      "site": "https://open.scenepond.ai"
+    },
+    "added": "2026-12-29",
+    "verified": "2026-12-29",
+    "caveats": [
+      "Requires a prepaid Scenepond balance ($1 min); scenepond_search, scenepond_schema, scenepond_task and dry_run=true are free.",
+      "Generated media artifacts are retained privately for 14 days via signed URLs; download assets locally before expiry.",
+      "Hosted /mcp uses Authorization: Bearer (not OAuth); local stdio supports browser login via npx -y scenepond auth login."
+    ],
+    "notes": "Verified 29 Dec 2026 against primary sources: anonymous POST initialize to https://mcp.scenepond.ai/mcp answered HTTP 200 SSE (protocolVersion 2025-11-25, serverInfo scenepond 0.2.0), npm package scenepond@0.2.0 resolved (bins scenepond and scenepond-mcp), and official MCP Registry lists ai.scenepond/mcp@0.2.1. Also exposes legacy 10-tool mode via ?toolset=legacy or --legacy-tools. Live per-second and per-image rates are published as CC BY 4.0 CSV/JSON at https://open.scenepond.ai/en/benchmarks/ai-video-api-pricing. Submitted by the Scenepond team (official: true)."
   }
 ]
