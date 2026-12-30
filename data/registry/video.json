@@ -1,5 +1,50 @@
 [
   {
+    "slug": "apimaster-mcp",
+    "name": "APIMaster MCP",
+    "vendor": "APIMaster",
+    "official": true,
+    "category": "video-generation",
+    "featured": false,
+    "tagline": "Generate stills and video clips and track renders by task ID.",
+    "description": "List available models, generate reference stills and submit text-to-video jobs from an MCP client. Save the video task ID so an editor can check a render without starting a second billable job.",
+    "capabilities": [
+      "text-to-video",
+      "text-to-image",
+      "multi-model-generation"
+    ],
+    "tools_sample": [
+      "apimaster_list_models",
+      "apimaster_generate_image",
+      "apimaster_create_video",
+      "apimaster_get_video"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http --scope user apimaster https://apimaster.ai/mcp",
+      "remote_url": "https://apimaster.ai/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "oauth",
+      "env_var": null,
+      "key_url": "https://apimaster.ai/mcp/setup"
+    },
+    "pricing": "credits",
+    "pricing_note": "Generation draws on your APIMaster balance. Cost varies by model and settings.",
+    "links": {
+      "repo": "https://github.com/apimaster-ai/apimaster-mcp",
+      "docs": "https://apimaster.ai/docs/guides/apimaster-mcp",
+      "site": "https://apimaster.ai/mcp/setup"
+    },
+    "added": "2026-12-30",
+    "verified": "2026-12-30",
+    "caveats": [
+      "Hosted access requires browser authorization. Anonymous tool discovery returns HTTP 401.",
+      "If a render times out, check its task ID before paying for another submission."
+    ],
+    "notes": "The hosted endpoint uses OAuth. Check which models the account can access before planning a shot. The repository also offers a separate local connector that requires an API key and disables generation by default. Verification covered the public documentation and the hosted authentication challenge. No paid render was run."
+  },
+  {
     "slug": "vivideo",
     "name": "Vivideo MCP",
     "vendor": "Vivideo",
