@@ -616,7 +616,7 @@
     "featured": false,
     "tagline": "Hosted MCP for TTS, voice cloning, music, stem and speaker separation, and denoise.",
     "description": "AudioPod is a browser audio workstation built for podcasts and audiobooks, and its official MCP puts eighteen of those tools behind one hosted endpoint: text-to-speech in many languages, voice cloning from a short reference, voice conversion, prompt-to-music plus an editable-score route (compose, revise in plain language, then record), stem separation, per-speaker isolation, diarized transcription with timestamps, audio-to-MIDI, denoising, and format conversion. For a cutting room the draw is the unglamorous middle of the post chain — pulling a clean dialogue stem off a location mix, splitting overlapping speakers, generating temp VO or ADR, and getting timestamped transcripts an agent can cut against. Nothing installs locally and no GPU is involved; long jobs return a job id you poll.",
-    "capabilities": ["tts", "voice-cloning", "speech-to-speech", "music-generation", "scoring", "midi", "stems", "audio-separation", "transcription", "diarization", "denoising", "format-conversion", "async-jobs", "remote-mcp"],
+    "capabilities": ["tts", "voice-cloning", "speech-to-speech", "music-generation", "scoring", "midi", "stems", "audio-separation", "transcription", "diarization", "denoising", "audio-cleanup", "format-conversion", "async-jobs", "remote-mcp"],
     "tools_sample": ["text_to_speech", "clone_voice", "change_voice", "generate_music", "compose_music", "revise_music_score", "record_music_score", "separate_stems", "separate_speakers", "transcribe_audio", "audio_to_midi", "denoise_audio", "convert_media", "check_job_status"],
     "install": {
       "claude_code": "claude mcp add --transport http audiopod https://mcp.audiopod.ai --header \"X-API-Key: ap_YOUR_KEY\" --scope user",
@@ -626,7 +626,7 @@
     },
     "auth": { "type": "api_key", "env_var": null, "key_url": "https://audiopod.ai/dashboard/account/api-keys — free key, no card; an Authorization: Bearer JWT is also accepted (full user privileges, unlike scoped keys)" },
     "pricing": "freemium",
-    "pricing_note": "Free Basic tier is 1,000 credits a month, no card; Creator $20/mo for 200,000; pay-as-you-go $1 per 7,500 non-expiring credits.",
+    "pricing_note": "Free Basic tier is 1,000 credits a month, no card; Creator $20/mo for 200,000; pay-as-you-go from $5 for 25,000 credits, valid while the account is used at least once a year.",
     "links": { "repo": "https://github.com/AudiopodAI/audiopod-mcp", "docs": "https://docs.audiopod.ai/sdks/mcp", "site": "https://audiopod.ai" },
     "added": "2026-09-21",
     "verified": "2026-11-04",
