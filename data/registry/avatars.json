@@ -414,6 +414,57 @@
     "notes": "Checked 26 Oct 2026 against the repo, npm, the official MCP Registry and clipwright.io; no paid tools were run. Official despite the personal-account repo: seocombat is the founder of Dimantika sp. z o.o., which the clipwright.io footer names as the operator, and the registry entry sits under the domain-verified io.clipwright namespace. The repo mirrors a private monorepo (MIT, created 25 Sep 2026) and @clipwright/mcp-server has shipped 36 versions since July (0.34.0 on 24 Oct 2026), so expect a fast-moving contract. The hosted remote answers 401 with OAuth protected-resource metadata (authorization code, device code, dynamic registration); a cw_ key also works as a Bearer header for CI. The local stdio server exits immediately without CLIPWRIGHT_API_KEY, and the hosted one cannot read local files, so pass a public URL or upload first. Pricing is per second with no plan: UGC clips cost 30 credits per finished second, faceless videos 350 credits up to 66 s and 420 at 90 s, and packs run $10 for 1,000 to $50 for 6,000 before tax; new accounts get 420 trial credits, enough for one faceless video. Output is vertical short-form ad material, not cinema: for dubbing and translation heygen reaches further, and craftstory covers long-form presenters."
   },
   {
+    "slug": "twistavo",
+    "name": "Twistavo MCP",
+    "vendor": "AZERIA IT",
+    "official": true,
+    "category": "avatars-performance",
+    "featured": false,
+    "tagline": "Prices a performer replacement in existing footage before you spend; read-only, no sign-in.",
+    "description": "Twistavo's hosted MCP reads the public catalogue and price list of its AI video studio. The studio's Scene Recast tool replaces one to four people in a real video of 4 to 120 seconds and keeps the set, the movement and the sound. For a filmmaker-agent this is a budgeting step: give a clip length, get the price in credits and a link to the studio, where a person uploads the footage and confirms.",
+    "capabilities": [
+      "character-replacement",
+      "cost-estimate",
+      "model-catalog",
+      "remote-mcp"
+    ],
+    "tools_sample": [
+      "list_capabilities",
+      "quote_replace_person",
+      "quote_video",
+      "quote_image",
+      "list_models",
+      "get_model",
+      "list_presets",
+      "quote_preset"
+    ],
+    "install": {
+      "claude_code": "claude mcp add --transport http twistavo https://twistavo.com/api/mcp",
+      "remote_url": "https://twistavo.com/api/mcp",
+      "stdio_command": null
+    },
+    "auth": {
+      "type": "none",
+      "env_var": null,
+      "key_url": "No credentials to connect; making a video needs a Twistavo account at https://twistavo.com"
+    },
+    "pricing": "paid",
+    "pricing_note": "The MCP server is free to query. Making videos in the studio is paid; plans start at $3.99 a month.",
+    "links": {
+      "repo": "https://github.com/AZERIA-IT/twistavo-mcp",
+      "docs": "https://twistavo.com/mcp",
+      "site": "https://twistavo.com"
+    },
+    "added": "2026-12-30",
+    "verified": "2026-12-30",
+    "caveats": [
+      "Quotes only: no tool starts a generation, takes a file or returns a video. The work happens in the web studio.",
+      "The public repo holds documentation and the registry manifest; the server code is not published.",
+      "Replacing a person needs that person's consent and the rights to the footage."
+    ],
+    "notes": "Checked 30 Dec 2026 by the vendor: an anonymous initialize answers without credentials and tools/list returns eight tools, all marked read-only. Registered as com.twistavo/creative in the official MCP registry. An agent cannot finish a shot here: every answer ends at a studio link that a person opens. The studio also takes up to eight characters on a clip of 4 to 15 seconds."
+  },
+  {
     "slug": "talkpix",
     "name": "TalkPix MCP",
     "vendor": "TalkPix (Ege Alp)",
